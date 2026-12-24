@@ -66,7 +66,7 @@ export default function SetupProfilePage() {
                     <h1 className="text-4xl font-black bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent mb-2">
                         What should we call you?
                     </h1>
-                    <p className="text-gray-400">
+                    <p className="text-gray-300">
                         Type your name, then press the button.
                     </p>
                 </div>
@@ -81,11 +81,11 @@ export default function SetupProfilePage() {
                         )}
 
                         <div className="space-y-2">
-                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
+                            <label className="text-sm font-bold text-gray-300 ml-1">
                                 Your Name
                             </label>
                             <div className="relative">
-                                <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                                <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300" />
                                 <input
                                     type="text"
                                     required
@@ -97,7 +97,7 @@ export default function SetupProfilePage() {
                                     maxLength={20}
                                 />
                             </div>
-                            <p className="text-xs text-gray-400 ml-1">
+                            <p className="text-sm text-gray-300 ml-1">
                                 {username.length}/20 characters
                             </p>
                         </div>

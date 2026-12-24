@@ -11,8 +11,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
         const variants = {
             primary: "bg-gradient-to-r from-teal-400 to-lime-400 text-white shadow-lg shadow-teal-500/20 hover:shadow-teal-500/30 hover:scale-[1.01]",
-            secondary: "bg-gray-100 text-gray-400 hover:bg-gray-200",
-            ghost: "bg-transparent text-gray-400 hover:text-gray-400 hover:bg-gray-50"
+            secondary: "bg-gray-100 text-gray-300 hover:bg-gray-200",
+            ghost: "bg-transparent text-gray-300 hover:text-gray-400 hover:bg-gray-50"
         };
 
         return (

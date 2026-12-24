@@ -7,11 +7,11 @@ export function LeftPromoPanel() {
             <div className="bg-gray-50 border border-gray-100 p-6 rounded-3xl">
                 <div className="flex items-center gap-2 mb-2">
                     <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-teal-400 to-blue-500"></div>
-                    <span className="font-bold text-gray-900">Prime-it <span className="text-xs bg-green-100 text-green-700 px-1 py-0.5 rounded uppercase">Beta</span></span>
-                    <span className="text-xs text-gray-400 ml-auto">(v2.5.57)</span>
+                    <span className="font-bold text-gray-900">Prime-it <span className="text-sm bg-green-100 text-green-700 px-1 py-0.5 rounded uppercase">Beta</span></span>
+                    <span className="text-sm text-gray-300 ml-auto">(v2.5.57)</span>
                 </div>
                 <p className="font-bold text-sm text-gray-900 mb-2">Plan: Free Trial</p>
-                <p className="text-xs text-gray-400 leading-relaxed">
+                <p className="text-sm text-gray-300 leading-relaxed">
                     You have 6 more days left before your trial finishes. After that all features will be locked until you upgrade.
                 </p>
             </div>
@@ -29,12 +29,12 @@ export function LeftPromoPanel() {
                             <div className="bg-gray-100 rounded-lg px-2 py-1 text-xl font-mono text-gray-800 font-bold shadow-inner">
                                 {num}
                             </div>
-                            <span className="text-xs text-gray-400 mt-1">{['Days', 'Hours', 'Minutes'][i]}</span>
+                            <span className="text-sm text-gray-300 mt-1">{['Days', 'Hours', 'Minutes'][i]}</span>
                         </div>
                     ))}
                 </div>
 
-                <div className="bg-gray-100/50 p-2 rounded-lg text-xs text-gray-400 mb-4 flex items-center justify-center gap-1">
+                <div className="bg-gray-100/50 p-2 rounded-lg text-sm text-gray-300 mb-4 flex items-center justify-center gap-1">
                     Use <span className="bg-green-200 text-green-800 px-1 rounded font-bold">NY26</span> get 20% off
                 </div>
 

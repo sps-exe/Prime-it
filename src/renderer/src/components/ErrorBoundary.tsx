@@ -33,7 +33,7 @@ export class ErrorBoundary extends Component<Props, State> {
                     <h1 className="text-2xl font-bold mb-2">Something went wrong</h1>
                     <p className="text-gray-300 mb-4">Your tasks are saved. Press the button to start again.</p>
                     <button className="btn btn-main" onClick={() => window.location.reload()}>Start again</button>
-                    <details className="whitespace-pre-wrap text-xs text-left mt-6 text-gray-400">
+                    <details className="whitespace-pre-wrap text-sm text-left mt-6 text-gray-300">
                         <summary>Details for a grown-up</summary>
                         {this.state.error?.toString()}
                         {this.state.errorInfo?.componentStack}

@@ -36,8 +36,8 @@ export default function WelcomePage() {
                 ))}
             </ol>
             <button className="btn btn-main w-full !min-h-14 text-lg" onClick={start} autoFocus>Let’s go <ArrowRight className="w-5 h-5" /></button>
-            {!hasAccounts && <p className="mt-3 text-sm text-gray-400">This copy has no account server, so everything stays on this computer.</p>}
-            <p className="mt-4 text-sm text-gray-400">
+            {!hasAccounts && <p className="mt-3 text-sm text-gray-300">This copy has no account server, so everything stays on this computer.</p>}
+            <p className="mt-4 text-sm text-gray-300">
                 <button className="underline" onClick={() => openExternal(`${SITE}terms.html`)}>Terms</button>
                 {' · '}
                 <button className="underline" onClick={() => openExternal(`${SITE}privacy.html`)}>Privacy</button>

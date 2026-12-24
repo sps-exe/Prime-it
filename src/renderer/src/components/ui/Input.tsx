@@ -17,7 +17,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
                     className
                 )}>
                     {icon && (
-                        <div className="mr-3 text-gray-400 group-focus-within:text-blue-500 transition-colors">
+                        <div className="mr-3 text-gray-300 group-focus-within:text-blue-500 transition-colors">
                             {icon}
                         </div>
                     )}

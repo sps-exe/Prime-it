@@ -49,7 +49,7 @@ export default function AICoachPage() {
             saveApiKey(trimmed);
             setShowKeyInput(false);
             setApiKeyInput('');
-            setMessages(prev => [...prev, { role: 'assistant', content: "✅ Key saved! I'm ready to help. What's the plan?" }]);
+            setMessages(prev => [...prev, { role: 'assistant', content: "Key saved! I'm ready to help. What's the plan?" }]);
         } else {
             setMessages(prev => [...prev, { role: 'assistant', content: 'That does not look like a Gemini key. It starts with AIza.' }]);
         }
@@ -76,7 +76,7 @@ export default function AICoachPage() {
                 role: 'system',
                 content: `You are an expert productivity coach named 'Prime'.
                 ${context}
-                Keep responses under 3 sentences unless asked for a detailed plan. Use emojis.`
+                Keep responses under 3 sentences unless asked for a detailed plan. Use plain words.`
             };
 
             const history = messages.slice(1).map(m => ({ role: m.role, content: m.content }));
@@ -87,16 +87,16 @@ export default function AICoachPage() {
             const error = e as Error & { status?: number };
             console.error('Chat Error:', error);
             if (error.message === 'MISSING_API_KEY' || error.status === 401) {
-                setMessages(prev => [...prev, { role: 'assistant', content: "🔑 I need a Gemini API key to function. It's free!" }]);
+                setMessages(prev => [...prev, { role: 'assistant', content: "I need a Gemini API key to function. It's free!" }]);
                 setShowKeyInput(true);
             } else if (error.status === 429) {
-                setMessages(prev => [...prev, { role: 'assistant', content: "⏳ Your API key's quota is exhausted. This usually means your Google Cloud project hit its daily limit. Try creating a **new API key** from a new project at aistudio.google.com/apikey, or wait until tomorrow for the limit to reset." }]);
+                setMessages(prev => [...prev, { role: 'assistant', content: "Your API key's quota is exhausted. This usually means your Google Cloud project hit its daily limit. Try creating a **new API key** from a new project at aistudio.google.com/apikey, or wait until tomorrow for the limit to reset." }]);
                 setShowKeyInput(true);
             } else if (error.status === 400) {
-                setMessages(prev => [...prev, { role: 'assistant', content: "❌ Invalid API key. Please check your key and try again." }]);
+                setMessages(prev => [...prev, { role: 'assistant', content: "Invalid API key. Please check your key and try again." }]);
                 setShowKeyInput(true);
             } else {
-                setMessages(prev => [...prev, { role: 'assistant', content: `⚠️ ${error?.message || 'Something went wrong'}. Please try again.` }]);
+                setMessages(prev => [...prev, { role: 'assistant', content: `${error?.message || 'Something went wrong'}. Please try again.` }]);
             }
         } finally {
             setIsLoading(false);
@@ -106,9 +106,9 @@ export default function AICoachPage() {
     if (!isPremium) return <Navigate to="/dashboard" replace />;
 
     const QuickPrompts = [
-        { label: "📅 Plan my day", prompt: "Based on my pending tasks, suggest a schedule for today." },
-        { label: "🔨 Break down current task", prompt: "Help me break down my top priority task into smaller steps." },
-        { label: "🚀 Motivation boost", prompt: "I'm feeling stuck. Give me a quick motivation boost based on my streak." },
+        { label: "Plan my day", prompt: "Based on my pending tasks, suggest a schedule for today." },
+        { label: "Break down current task", prompt: "Help me break down my top priority task into smaller steps." },
+        { label: "Motivation boost", prompt: "I'm feeling stuck. Give me a quick motivation boost based on my streak." },
     ];
 
     return (
@@ -127,7 +127,7 @@ export default function AICoachPage() {
                             <h1 className="text-sm font-bold">AI Coach</h1>
                             <div className="flex items-center gap-1.5">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                <span className="text-xs text-emerald-400 font-medium">
+                                <span className="text-sm text-emerald-400 font-medium">
                                     {isDemo ? 'Demo' : hasApiKey() ? 'Ready' : 'Needs a key'}
                                 </span>
                             </div>
@@ -170,7 +170,7 @@ export default function AICoachPage() {
                         </div>
                         <div className="bg-[#1E2028] rounded-2xl rounded-tl-none px-4 py-3 border border-white/5 flex items-center gap-2">
                             <Loader2 className="w-4 h-4 text-purple-400 animate-spin" />
-                            <span className="text-xs text-gray-400">Thinking...</span>
+                            <span className="text-sm text-gray-300">Thinking...</span>
                         </div>
                     </div>
                 )}
@@ -186,7 +186,7 @@ export default function AICoachPage() {
                             <button
                                 key={i}
                                 onClick={() => handleSend(qp.prompt)}
-                                className="whitespace-nowrap px-3 py-1.5 rounded-full bg-[#1E2028] border border-white/10 text-xs text-gray-400 hover:text-white hover:border-purple-500/50 hover:bg-purple-500/10 transition-all flex items-center gap-1.5"
+                                className="whitespace-nowrap px-3 py-1.5 rounded-full bg-[#1E2028] border border-white/10 text-sm text-gray-300 hover:text-white hover:border-purple-500/50 hover:bg-purple-500/10 transition-all flex items-center gap-1.5"
                             >
                                 <Sparkles className="w-3 h-3 text-purple-400" />
                                 {qp.label}
@@ -209,7 +209,7 @@ export default function AICoachPage() {
                     </button>
                 </div>
                 <div className="text-center mt-2">
-                    <p className="text-xs text-gray-400">
+                    <p className="text-sm text-gray-300">
                         Powered by Gemini · AI can make mistakes. Review generated plans.
                     </p>
                 </div>
@@ -225,14 +225,14 @@ export default function AICoachPage() {
                             </div>
                             <div>
                                 <h3 className="text-lg font-bold">Connect AI Coach</h3>
-                                <p className="text-xs text-emerald-400 font-medium">Free from Google. A grown-up should do this.</p>
+                                <p className="text-sm text-emerald-400 font-medium">Free from Google. A grown-up should do this.</p>
                             </div>
                         </div>
 
                         {/* Instructions */}
-                        <div className="bg-black/20 rounded-xl p-4 mb-4 text-xs text-gray-300 space-y-2">
+                        <div className="bg-black/20 rounded-xl p-4 mb-4 text-sm text-gray-300 space-y-2">
                             <p className="font-medium text-white">Get your free key:</p>
-                            <ol className="list-decimal list-inside space-y-1 text-gray-400">
+                            <ol className="list-decimal list-inside space-y-1 text-gray-300">
                                 <li>Go to <button onClick={() => openExternal('https://aistudio.google.com/apikey')} className="text-emerald-400 hover:underline">aistudio.google.com/apikey</button></li>
                                 <li>Sign in with your Google account</li>
                                 <li>Click "Create API key"</li>
@@ -252,18 +252,18 @@ export default function AICoachPage() {
                         <div className="flex gap-2">
                             <button
                                 onClick={() => setShowKeyInput(false)}
-                                className="flex-1 py-2.5 rounded-xl text-xs font-medium text-gray-400 hover:bg-white/5 transition-colors"
+                                className="flex-1 py-2.5 rounded-xl text-sm font-medium text-gray-300 hover:bg-white/5 transition-colors"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleSaveKey}
-                                className="flex-1 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 transition-colors"
+                                className="flex-1 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-500 transition-colors"
                             >
                                 Connect Coach
                             </button>
                         </div>
-                        <p className="text-xs text-gray-400 text-center mt-4">
+                        <p className="text-sm text-gray-300 text-center mt-4">
                             Your key stays on this computer and goes only to Google, with your task list.
                         </p>
                     </div>

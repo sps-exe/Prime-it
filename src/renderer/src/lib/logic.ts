@@ -141,3 +141,12 @@ export function mergeData(a: UserData, b: UserData): UserData {
         level: levelFor(xp),
     };
 }
+
+/** A sign-in error in words a child can act on. */
+export function authMessage(error: unknown) {
+    const text = error instanceof Error ? error.message : '';
+    if (/invalid login credentials/i.test(text)) return 'Wrong email or password. Try again.';
+    if (/already registered/i.test(text)) return 'That email already has an account. Press Log in.';
+    if (/failed to fetch|network/i.test(text)) return 'No internet. Check it and try again.';
+    return text || 'Something went wrong. Try again.';
+}

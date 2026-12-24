@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { X, Image as ImageIcon } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
+import { Modal } from '../ui/Modal';
 import { clsx } from "clsx"; // Using clsx for conditional classes
 import { List } from '../../types';
 
@@ -64,18 +65,14 @@ export function CreateListModal({ isOpen, onClose, onConfirm, listToEdit }: Crea
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-            <div
-                className="bg-[#1a1a20] border border-white/10 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200"
-                onClick={(e) => e.stopPropagation()}
-            >
+        <Modal label={listToEdit ? 'Edit list' : 'Create a new list'} onClose={onClose}>
                 {/* Header */}
                 <div className="flex justify-end p-3">
                     <button onClick={onClose} className="btn"><X className="w-4 h-4" /> Close</button>
                 </div>
 
-                <div className="px-8 pb-8 text-center">
-                    <h2 className="text-xl font-bold text-white mb-8">
+                <div className="px-2 pb-2 text-center">
+                    <h2 className="text-xl font-bold text-white mb-5">
                         {listToEdit ? 'Edit list' : 'Create a new list'}
                     </h2>
 
@@ -87,11 +84,11 @@ export function CreateListModal({ isOpen, onClose, onConfirm, listToEdit }: Crea
                         <span className="text-sm font-bold text-gray-200 underline">{icon ? 'Change picture' : 'Add a picture (optional)'}</span>
                         <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && shrink(e.target.files[0]).then(setIcon, () => setIcon(undefined))} />
                     </label>
-                    {icon && <button type="button" className="text-sm underline text-gray-400 mb-3" onClick={() => setIcon(undefined)}>Remove picture</button>}
+                    {icon && <button type="button" className="text-sm underline text-gray-300 mb-3" onClick={() => setIcon(undefined)}>Remove picture</button>}
 
                     {/* Color Picker */}
                     <div className="mb-6">
-                        <p className="text-sm text-gray-400 mb-3 text-left">Pick a list color</p>
+                        <p className="text-sm text-gray-300 mb-3 text-left">Pick a list color</p>
                         <div className="flex gap-3 justify-center sm:justify-start flex-wrap">
                             {COLORS.map((color) => (
                                 <button
@@ -142,7 +139,6 @@ export function CreateListModal({ isOpen, onClose, onConfirm, listToEdit }: Crea
                         </div>
                     </form>
                 </div>
-            </div>
-        </div>
+        </Modal>
     );
 }

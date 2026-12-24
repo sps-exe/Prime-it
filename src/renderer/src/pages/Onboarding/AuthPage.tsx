@@ -4,6 +4,7 @@ import { useNavigate, Navigate } from 'react-router-dom';
 import { auth } from '../../lib/auth';
 import { hasAccounts } from '../../lib/env';
 import { useUserStore } from '../../store/useUserStore';
+import { authMessage } from '../../lib/logic';
 import { Loader2, Mail, Lock, ArrowRight, AlertCircle } from 'lucide-react';
 
 export default function AuthPage() {
@@ -49,12 +50,12 @@ export default function AuthPage() {
                 }
             } else if (!isLogin && data.user && !data.session) {
                 // Handle case where email confirmation is required (if enabled in Supabase)
-                setInfo('Check your email and confirm your account, then sign in.');
+                setInfo('Check your email and confirm your account, then log in.');
                 setIsLogin(true);
             }
         } catch (err) {
             console.error('Auth Error:', err);
-            setError(err instanceof Error ? err.message : 'Something went wrong');
+            setError(authMessage(err));
         } finally {
             setLoading(false);
         }
@@ -67,8 +68,8 @@ export default function AuthPage() {
                         Prime-it
                         <span className="text-purple-500">.</span>
                     </h1>
-                    <p className="text-gray-400">
-                        {isLogin ? "Sign in to see your tasks." : "Make your account. It is free."}
+                    <p className="text-gray-300">
+                        {isLogin ? "Log in to see your tasks." : "Make your account. It is free."}
                     </p>
                 </div>
 
@@ -83,9 +84,9 @@ export default function AuthPage() {
                         {info && <div role="status" className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-300 text-sm">{info}</div>}
 
                         <div className="space-y-2">
-                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Email</label>
+                            <label className="text-sm font-bold text-gray-300 ml-1">Email</label>
                             <div className="relative">
-                                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300" />
                                 <input
                                     type="email"
                                     required
@@ -98,9 +99,9 @@ export default function AuthPage() {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Password</label>
+                            <label className="text-sm font-bold text-gray-300 ml-1">Password</label>
                             <div className="relative">
-                                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300" />
                                 <input
                                     type="password"
                                     required
@@ -122,7 +123,7 @@ export default function AuthPage() {
                                 <Loader2 className="w-5 h-5 animate-spin" />
                             ) : (
                                 <>
-                                    {isLogin ? 'Sign In' : 'Create Account'}
+                                    {isLogin ? 'Log in' : 'Make my account'}
                                     <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                                 </>
                             )}
@@ -130,13 +131,13 @@ export default function AuthPage() {
                     </form>
 
                     <div className="mt-6 text-center">
-                        <p className="text-sm text-gray-400">
-                            {isLogin ? "Don't have an account?" : "Already have an account?"}
+                        <p className="text-sm text-gray-300">
+                            {isLogin ? "New here?" : "Have an account?"}
                             <button
                                 onClick={() => setIsLogin(!isLogin)}
                                 className="ml-2 text-white font-bold hover:text-purple-400 transition-colors"
                             >
-                                {isLogin ? "Sign Up" : "Log In"}
+                                {isLogin ? "Make an account" : "Log in"}
                             </button>
                         </p>
                     </div>

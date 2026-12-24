@@ -22,7 +22,7 @@ const CELEBRATION_GIFS = [
     "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExY3dhNGt0NzV3eDlsY2ZxZ2h4cG14djB5bjl1aWhrcnpjbGppMWpieSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/11sBLVxNs7v6WA/giphy.gif" // Minions
 ];
 
-const row = 'btn !flex-col !gap-0.5 !px-1 !py-1.5 text-xs';
+const row = 'btn !flex-col !gap-0.5 !px-1 !py-1.5 text-sm';
 
 export default function FocusModePage() {
     const navigate = useNavigate();
@@ -124,7 +124,7 @@ export default function FocusModePage() {
                         <SkipForward className="w-5 h-5" /> {next ? 'Next task' : 'All done'}
                     </button>
                     <button className="btn w-full" onClick={() => nextTask(true)}><Coffee className="w-4 h-4" /> Take a 10 minute break</button>
-                    <p className="text-sm text-gray-400">Planned {reward.estimate} min · worked {Math.round(reward.taken / 60)} min</p>
+                    <p className="text-sm text-gray-300">Planned {reward.estimate} min · worked {Math.round(reward.taken / 60)} min</p>
                 </div>
             </div>
         );
@@ -166,7 +166,7 @@ export default function FocusModePage() {
                     {onBreak || activeTask ? (
                         <>
                             <h2 className="text-lg font-bold break-words">{title}</h2>
-                            {list && !onBreak && <span className="inline-block text-xs px-2 py-0.5 rounded-full bg-blue-500/25 text-blue-200">{list.name}</span>}
+                            {list && !onBreak && <span className="inline-block text-sm px-2 py-0.5 rounded-full bg-blue-500/25 text-blue-200">{list.name}</span>}
                             <div className="text-6xl">{time}</div>
                             <p className="text-sm text-gray-300">{over ? 'Time is up! Press Done, or add 5 minutes.' : timerState.isRunning ? 'Counting down…' : 'Press Start when you are ready.'}</p>
                             {onBreak ? (
@@ -204,18 +204,18 @@ export default function FocusModePage() {
                     </form>
                 )}
 
-                {todayTasks.some((t) => t.id !== activeTaskId) && <h3 className="text-sm font-bold text-gray-400">Up next</h3>}
+                {todayTasks.some((t) => t.id !== activeTaskId) && <h3 className="text-sm font-bold text-gray-300">Up next</h3>}
                 {todayTasks.filter((t) => t.id !== activeTaskId).map((task) => (
                     <button key={task.id} onClick={() => setActiveTask(task.id)} className="w-full flex items-center gap-3 p-3 rounded-xl bg-[#1a1a1a] border border-white/10 hover:border-blue-500 text-left">
                         <Play className="w-4 h-4 shrink-0" />
                         <span className="flex-1 min-w-0 break-words">{task.title}</span>
-                        <span className="text-sm text-gray-400 whitespace-nowrap">{task.duration} min</span>
+                        <span className="text-sm text-gray-300 whitespace-nowrap">{task.duration} min</span>
                     </button>
                 ))}
 
-                {doneTasks.length > 0 && <h3 className="text-sm font-bold text-gray-400">{doneTasks.length} done</h3>}
+                {doneTasks.length > 0 && <h3 className="text-sm font-bold text-gray-300">{doneTasks.length} done</h3>}
                 {doneTasks.map((task) => (
-                    <p key={task.id} className="flex items-center gap-3 px-3 text-gray-400">
+                    <p key={task.id} className="flex items-center gap-3 px-3 text-gray-300">
                         <Check className="w-4 h-4 shrink-0 text-emerald-400" /><span className="line-through break-words">{task.title}</span>
                     </p>
                 ))}

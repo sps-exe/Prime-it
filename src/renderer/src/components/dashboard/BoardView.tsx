@@ -1,9 +1,8 @@
-import { ArrowLeft, Search, LayoutGrid, Settings, Plus, Zap, Flame, Brain, Crown, Play, X, Check } from 'lucide-react';
+import { ArrowLeft, Search, LayoutGrid, MoreHorizontal, Plus, Zap, Flame, Brain, Play, X, Check } from 'lucide-react';
 import { useTaskStore } from '../../store/useTaskStore';
 import { TaskCard } from './TaskCard';
 import { SortableTask } from './SortableTask';
 import { ListBadge } from './ListBadge';
-import { PaywallModal } from '../common/PaywallModal';
 import { clsx } from 'clsx';
 import { useState } from 'react';
 import { ColumnId, Task, Difficulty } from '../../types';
@@ -24,13 +23,11 @@ interface BoardViewProps {
 
 export function BoardView({ listId, onBack }: BoardViewProps) {
     const activeList = useTaskStore((state) => state.lists.find((l) => l.id === listId));
-    const { tasks, moveTask, reorderTasks, userTier } = useTaskStore();
-    const navigate = useNavigate();
+    const { tasks, moveTask, reorderTasks } = useTaskStore();
     const [activeId, setActiveId] = useState<string | null>(null);
     const [doneFilter, setDoneFilter] = useState<'today' | 'weekly'>('today');
     const [search, setSearch] = useState<string | null>(null);
     const [grid, setGrid] = useState(false);
-    const [isPaywallOpen, setIsPaywallOpen] = useState(false);
 
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -79,11 +76,10 @@ export function BoardView({ listId, onBack }: BoardViewProps) {
                         <button onClick={onBack} className="btn"><ArrowLeft className="w-4 h-4" /> Home</button>
                         <ListBadge list={activeList} />
                         <h1 className="font-bold text-xl truncate">{activeList.name}</h1>
-                        <span className="text-sm text-gray-400 whitespace-nowrap">{inList.length} task{inList.length === 1 ? '' : 's'}</span>
+                        <span className="text-sm text-gray-300 whitespace-nowrap">{inList.length} task{inList.length === 1 ? '' : 's'}</span>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                        {userTier === 'free' && <button className="btn" onClick={() => setIsPaywallOpen(true)}><Crown className="w-4 h-4 text-amber-400" /> Upgrade</button>}
                         {search === null
                             ? <button className="btn" onClick={() => setSearch('')}><Search className="w-4 h-4" /> Find</button>
                             : (
@@ -92,12 +88,16 @@ export function BoardView({ listId, onBack }: BoardViewProps) {
                                     <button className="btn" aria-label="Stop finding" onClick={() => setSearch(null)}><X className="w-4 h-4" /></button>
                                 </span>
                             )}
-                        <button className="btn" aria-pressed={grid} onClick={() => setGrid(!grid)}><LayoutGrid className="w-4 h-4" /> {grid ? 'In a row' : 'Grid'}</button>
-                        <button className="btn" onClick={() => navigate('/settings')}><Settings className="w-4 h-4" /> Settings</button>
+                        <details className="relative">
+                            <summary className="btn list-none" aria-label="More" title="More"><MoreHorizontal className="w-5 h-5" /></summary>
+                            <div className="absolute right-0 top-12 z-40 rounded-xl border border-white/15 bg-[#1a1a20] p-2 shadow-2xl">
+                                <button className="btn" aria-pressed={grid} onClick={(e) => { setGrid(!grid); e.currentTarget.closest('details')!.open = false; }}><LayoutGrid className="w-4 h-4" /> {grid ? 'In a row' : 'Grid'}</button>
+                            </div>
+                        </details>
                     </div>
                 </div>
 
-                <div className={clsx('flex-1 min-h-0 grid gap-3 overflow-y-auto', grid ? 'grid-cols-2 auto-rows-max' : 'grid-cols-2 auto-rows-max min-[1100px]:auto-rows-fr min-[1100px]:grid-cols-4 min-[1100px]:overflow-hidden')}>
+                <div className={clsx('flex-1 min-h-0 grid gap-3 overflow-y-auto', grid ? 'grid-cols-1 min-[600px]:grid-cols-2 auto-rows-max' : 'grid-cols-1 min-[600px]:grid-cols-2 auto-rows-max min-[1100px]:auto-rows-fr min-[1100px]:grid-cols-4 min-[1100px]:overflow-hidden')}>
                     {COLUMNS.map((c) => (
                         <KanbanColumn key={c.id} {...c} listId={listId} tasks={column(c.id)}
                             progress={c.id === 'today' ? { done: doneToday, total: doneToday + column('today').length } : undefined}
@@ -112,7 +112,6 @@ export function BoardView({ listId, onBack }: BoardViewProps) {
                 </div>
 
                 <DragOverlay>{dragged ? <TaskCard task={dragged} /> : null}</DragOverlay>
-                <PaywallModal isOpen={isPaywallOpen} onClose={() => setIsPaywallOpen(false)} />
             </div>
         </DndContext>
     );
@@ -156,11 +155,11 @@ function KanbanColumn({ id, title, hint, listId, tasks, progress, headerAction }
     };
 
     return (
-        <section ref={setNodeRef} aria-label={title} className={clsx('flex flex-col rounded-[20px] min-h-[260px] overflow-hidden border bg-[#0f0f13]', id === 'today' ? 'border-purple-500/60' : 'border-white/10', isOver && '!border-blue-400')}>
+        <section ref={setNodeRef} aria-label={title} className={clsx('flex flex-col rounded-[20px] min-h-[260px] overflow-hidden border bg-[#0f0f13]', id === 'today' ? 'border-purple-500/60 order-first min-[1100px]:order-none' : 'border-white/10', isOver && '!border-blue-400')}>
             {id === 'today' && <div className="h-1 shrink-0 bg-gradient-to-r from-purple-500 to-blue-500" />}
             <div className="p-3 flex-1 min-h-0 flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-bold text-lg">{title} <span className="block text-sm font-normal text-gray-400">{hint}</span></h3>
+                    <h3 className="font-bold text-lg">{title} <span className="block text-sm font-normal text-gray-300">{hint}</span></h3>
                     {headerAction}
                 </div>
 
@@ -171,6 +170,12 @@ function KanbanColumn({ id, title, hint, listId, tasks, progress, headerAction }
                     </div>
                 )}
 
+                {id === 'today' && sorted.length > 0 && (
+                    <button onClick={() => startOn(sorted[0].id, navigate)} className="btn btn-main w-full shrink-0">
+                        <Play className="w-4 h-4 fill-current" /> Start first task
+                    </button>
+                )}
+
                 {id !== 'done' && !isAdding && (
                     <button onClick={() => setIsAdding(true)} className="btn w-full"><Plus className="w-4 h-4" /> Add task</button>
                 )}
@@ -178,17 +183,20 @@ function KanbanColumn({ id, title, hint, listId, tasks, progress, headerAction }
                 {isAdding && (
                     <form onSubmit={handleAddTask} onKeyDown={(e) => e.key === 'Escape' && setIsAdding(false)} className="bg-[#1a1a20] p-3 rounded-xl border border-white/15 space-y-3">
                         <input autoFocus aria-label="Task name" className="field w-full" placeholder="What to do?" maxLength={120} value={newTaskTitle} onChange={(e) => setNewTaskTitle(e.target.value)} />
-                        <div className="grid grid-cols-3 gap-1" role="group" aria-label="How hard">
-                            {DIFFICULTIES.map((d) => (
-                                <button key={d.id} type="button" aria-pressed={difficulty === d.id} onClick={() => setDifficulty(d.id)} className={clsx('btn !flex-col !gap-0 !px-1 !py-1 text-sm', difficulty === d.id && d.on)}>
-                                    <d.icon className="w-4 h-4" /> {d.label}
-                                </button>
-                            ))}
-                        </div>
-                        <label className="flex items-center gap-2 text-sm text-gray-300">
-                            Minutes
-                            <input aria-label="Minutes" inputMode="numeric" className="field w-full min-w-0 text-center" placeholder={String(usual)} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
-                        </label>
+                        <details className="space-y-3">
+                            <summary className="btn w-full list-none">How long? (optional)</summary>
+                            <div className="grid grid-cols-3 gap-1" role="group" aria-label="How hard">
+                                {DIFFICULTIES.map((d) => (
+                                    <button key={d.id} type="button" aria-pressed={difficulty === d.id} onClick={() => setDifficulty(d.id)} className={clsx('btn !flex-col !gap-0 !px-1 !py-1 text-sm', difficulty === d.id && d.on)}>
+                                        <d.icon className="w-4 h-4" /> {d.label}
+                                    </button>
+                                ))}
+                            </div>
+                            <label className="flex items-center gap-2 text-sm text-gray-300">
+                                Minutes
+                                <input aria-label="Minutes" inputMode="numeric" className="field w-full min-w-0 text-center" placeholder={String(usual)} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+                            </label>
+                        </details>
                         <div className="flex gap-2">
                             <button type="button" className="btn flex-1" onClick={() => setIsAdding(false)}><X className="w-4 h-4" /> Cancel</button>
                             <button type="submit" className="btn btn-main flex-1" disabled={!newTaskTitle.trim()}><Check className="w-4 h-4" /> Add</button>
@@ -199,15 +207,9 @@ function KanbanColumn({ id, title, hint, listId, tasks, progress, headerAction }
                 <SortableContext items={sorted.map((t) => t.id)} strategy={verticalListSortingStrategy}>
                     <div className="flex-1 min-h-0 overflow-y-auto space-y-2 pt-1">
                         {sorted.map((task) => <SortableTask key={task.id} task={task} />)}
-                        {sorted.length === 0 && <p className="py-6 text-center text-sm text-gray-400">{id === 'done' ? 'Finished tasks land here.' : 'Nothing here.'}</p>}
+                        {sorted.length === 0 && <p className="py-6 text-center text-sm text-gray-300">{id === 'done' ? 'Finished tasks land here.' : 'Nothing here.'}</p>}
                     </div>
                 </SortableContext>
-
-                {id === 'today' && (
-                    <button onClick={() => startOn(sorted[0]?.id, navigate)} disabled={!sorted.length} className="btn btn-main w-full shrink-0">
-                        <Play className="w-4 h-4 fill-current" /> Prime-it now
-                    </button>
-                )}
             </div>
         </section>
     );

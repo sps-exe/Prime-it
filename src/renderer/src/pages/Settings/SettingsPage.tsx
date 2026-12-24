@@ -85,19 +85,23 @@ export default function SettingsPage() {
                         </div>
                         <div>
                             <div className="font-bold text-lg">{user?.user_metadata?.first_name || 'User'}</div>
-                            <div className="text-gray-400 text-sm">{user?.email}</div>
-                            <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-xs font-medium">
+                            <div className="text-gray-300 text-sm">{user?.email}</div>
+                            <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-sm font-medium">
                                 {isPremium() ? (
                                     <>
                                         <Zap className="w-3 h-3 text-yellow-400 fill-yellow-400" />
                                         <span className="text-yellow-100">Pro Plan</span>
                                     </>
                                 ) : (
-                                    <span className="text-gray-400">Free Plan</span>
+                                    <span className="text-gray-300">Free Plan</span>
                                 )}
                             </div>
                         </div>
                     </div>
+
+                    {!isDemo && (
+                        <button onClick={handleLogout} className="btn !text-red-300 mb-4"><LogOut className="w-4 h-4" /> Log out</button>
+                    )}
 
                     {!isPremium() && (
                         <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-xl p-4 flex items-center justify-between">
@@ -124,10 +128,10 @@ export default function SettingsPage() {
                 <div className="bg-[#1a1a20] rounded-2xl border border-white/5 p-6">
                     <div className="flex items-start gap-4">
                         <div className="flex-1">
-                            <label className="block text-sm font-medium text-gray-300 mb-2">Gemini API Key</label>
+                            <label className="block text-sm font-medium text-gray-300 mb-2">AI Coach key (grown-ups)</label>
                             <div className="flex gap-2">
                                 <div className="relative flex-1">
-                                    <Key className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                                    <Key className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300" />
                                     <input
                                         type="password"
                                         value={apiKey}
@@ -143,7 +147,7 @@ export default function SettingsPage() {
                                     Save
                                 </button>
                             </div>
-                            <p className="text-xs text-gray-400 mt-2">
+                            <p className="text-sm text-gray-300 mt-2">
                                 Free from Google. Only kept on this computer. Save an empty box to remove it.
                                 <button onClick={() => openExternal('https://aistudio.google.com/apikey')} className="text-emerald-400 hover:underline ml-1">Get a free key</button>
                             </p>
@@ -152,16 +156,16 @@ export default function SettingsPage() {
                 </div>
             </section>
 
-            {/* Data Management */}
+            {/* Your backup */}
             <section className="mb-8">
                 <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-                    <Database className="w-5 h-5 text-blue-400" /> Data Management
+                    <Database className="w-5 h-5 text-blue-400" /> Your backup
                 </h2>
                 <div className="bg-[#1a1a20] rounded-2xl border border-white/5 p-6">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <div className="font-medium text-white">Backup file</div>
-                            <div className="text-sm text-gray-400">All your tasks and history, on your computer.</div>
+                            <div className="text-sm text-gray-300">All your tasks and history, on your computer.</div>
                         </div>
                         <div className="flex gap-2">
                             <button onClick={handleExportData} className="btn"><Download className="w-4 h-4" /> Save backup</button>
@@ -174,7 +178,7 @@ export default function SettingsPage() {
                     <div className="flex flex-wrap items-center justify-between gap-3 mt-5 pt-5 border-t border-white/10">
                         <div>
                             <div className="font-medium text-white">Cloud sync (Pro)</div>
-                            <div className="text-sm text-gray-400" role="status">
+                            <div className="text-sm text-gray-300" role="status">
                                 {isDemo ? 'Not part of the demo.' : !hasAccounts ? 'This copy has no account server.' : !isPremium() ? 'Keeps your tasks the same on your computers.'
                                     : sync.state === 'saved' ? `Saved online at ${new Date(sync.at).toLocaleTimeString()}.` : sync.state === 'saving' ? 'Saving…'
                                     : sync.state === 'error' ? 'Could not reach the cloud. Your tasks are safe on this computer.' : 'Not synced yet.'}
@@ -187,18 +191,8 @@ export default function SettingsPage() {
                 </div>
             </section>
 
-            {!isDemo && <div className="flex justify-center mt-6 mb-4">
-                <button
-                    onClick={handleLogout}
-                    className="btn !text-red-300"
-                >
-                    <LogOut className="w-4 h-4" />
-                    Sign out
-                </button>
-            </div>}
-
-            <div className="text-center text-xs text-gray-400">
-                v1.0.0 • Made with ❤️ by Prime-it
+            <div className="text-center text-sm text-gray-300">
+                v1.0.0
             </div>
 
             <PaywallModal

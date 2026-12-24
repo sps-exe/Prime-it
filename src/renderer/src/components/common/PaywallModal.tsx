@@ -1,6 +1,6 @@
 import { X, Check, Loader2, CreditCard } from 'lucide-react';
-import { createPortal } from 'react-dom';
 import { useState } from 'react';
+import { Modal } from '../ui/Modal';
 import QRCode from 'react-qr-code';
 import { useUserStore } from '../../store/useUserStore';
 import { supabase } from '../../lib/supabase';
@@ -49,9 +49,9 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
     const card = getCheckoutUrl();
     const canPay = !isDemo && hasAccounts;
 
-    return createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 bg-black/80" onClick={(e) => e.stopPropagation()}>
-            <div role="dialog" aria-label="Prime-it Pro" className="bg-[#1a1a20] w-full max-w-md max-h-full overflow-y-auto rounded-3xl border border-white/10 shadow-2xl p-5 space-y-4">
+    return (
+        <Modal label="Prime-it Pro" onClose={onClose}>
+            <div className="space-y-4">
                 <div className="flex items-start justify-between gap-3">
                     <div>
                         <h2 className="text-2xl font-bold">Prime-it Pro</h2>
@@ -105,7 +105,6 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
                     </>
                 )}
             </div>
-        </div>,
-        document.body
+        </Modal>
     );
 }

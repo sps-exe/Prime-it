@@ -6,6 +6,8 @@ import { FocusSession, Task } from '../../types';
 import type { TaskState } from '../../store/useTaskStore';
 import { dayKey, daysBefore, startOfDay, minutesText as formatTime, liveStreak } from '../../lib/logic';
 import { escapeHtml } from '../../lib/report';
+import { HeatMap } from '../../components/dashboard/HeatMap';
+import { ListBadge } from '../../components/dashboard/ListBadge';
 import { PaywallModal } from '../../components/common/PaywallModal';
 
 const RANGES = [{ days: 7, label: 'Last 7 days' }, { days: 30, label: 'Last 30 days' }, { days: 365, label: 'Last year' }, { days: 0, label: 'All time' }];
@@ -127,7 +129,7 @@ export default function ReportsPage() {
                     </div>
                     <div style="text-align: right;">
                         <div class="streak-label">Longest</div>
-                        <div style="font-size: 20px; font-weight: 600;">${longestStreak} day{longestStreak === 1 ? '' : 's'}</div>
+                        <div style="font-size: 20px; font-weight: 600;">${longestStreak} ${longestStreak === 1 ? 'day' : 'days'}</div>
                     </div>
                 </div>
                 
@@ -244,7 +246,7 @@ export default function ReportsPage() {
                     onClick={() => setActiveTab('overview')}
                     className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-colors ${activeTab === 'overview'
                         ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30'
-                        : 'text-gray-400 hover:text-white hover:bg-white/5'
+                        : 'text-gray-300 hover:text-white hover:bg-white/5'
                         }`}
                 >
                     <BarChart3 className="w-4 h-4" /> Summary
@@ -253,7 +255,7 @@ export default function ReportsPage() {
                     onClick={() => setActiveTab('sessions')}
                     className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-colors ${activeTab === 'sessions'
                         ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30'
-                        : 'text-gray-400 hover:text-white hover:bg-white/5'
+                        : 'text-gray-300 hover:text-white hover:bg-white/5'
                         }`}
                 >
                     <List className="w-4 h-4" /> Every session
@@ -270,12 +272,12 @@ export default function ReportsPage() {
                                 <Flame className="w-6 h-6 text-orange-500" />
                             </div>
                             <div>
-                                <div className="text-orange-400 text-sm font-bold uppercase tracking-wider">Days in a row</div>
+                                <div className="text-orange-400 text-sm font-bold">Days in a row</div>
                                 <div className="text-2xl font-bold text-white">{streak} {streak === 1 ? 'day' : 'days'}</div>
                             </div>
                             <div className="ml-auto text-right">
-                                <div className="text-gray-400 text-xs font-bold uppercase">Longest</div>
-                                <div className="text-lg font-bold text-gray-400">{longestStreak} days</div>
+                                <div className="text-gray-300 text-sm font-bold uppercase">Longest</div>
+                                <div className="text-lg font-bold text-gray-300">{longestStreak} {longestStreak === 1 ? 'day' : 'days'}</div>
                             </div>
                         </div>
 
@@ -309,7 +311,7 @@ export default function ReportsPage() {
 
                         {/* Bar Chart */}
                         <div className="bg-[#0f0f13] border border-white/5 rounded-2xl p-6">
-                            <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-6">Time worked each day</h3>
+                            <h3 className="text-sm font-bold text-gray-300 mb-6">Time worked each day</h3>
                             <div className="flex items-end justify-between h-40 gap-2">
                                 {chartData.map((day, i) => (
                                     <div key={i} className="flex-1 h-full flex flex-col justify-end items-center gap-2" title={formatTime(day.value)}>
@@ -321,17 +323,19 @@ export default function ReportsPage() {
                                                 opacity: day.value > 0 ? 1 : 0.2
                                             }}
                                         />
-                                        <span className="text-xs text-gray-400 font-bold">{day.label}</span>
+                                        <span className="text-sm text-gray-300 font-bold">{day.label}</span>
                                     </div>
                                 ))}
                             </div>
                         </div>
+
+                        <HeatMap />
                     </div>
                 ) : (
-                    <div className="space-y-4">
+                    <div className="space-y-4 max-w-3xl mx-auto">
                         {/* Sessions List */}
                         {filteredSessions.length === 0 ? (
-                            <div className="text-center py-16 text-gray-400">
+                            <div className="text-center py-16 text-gray-300">
                                 <Clock className="w-12 h-12 mx-auto mb-4 opacity-50" />
                                 <p className="font-bold">Nothing here yet</p>
                                 <p className="text-sm">Start a task and it shows up here.</p>
@@ -341,11 +345,13 @@ export default function ReportsPage() {
                                 {filteredSessions.slice().reverse().map(session => {
                                     const list = lists.find(l => l.id === session.listId);
                                     const startDate = new Date(session.startedAt);
+
                                     const endDate = new Date(session.endedAt);
 
                                     return (
                                         <div
                                             key={session.id}
+                                            title={`${startDate.toLocaleTimeString()} to ${endDate.toLocaleTimeString()}`}
                                             className="bg-[#0f0f13] border border-white/5 rounded-xl p-4 flex items-center gap-4 hover:border-white/10 transition-colors"
                                         >
                                             {/* Task Info */}
@@ -353,25 +359,15 @@ export default function ReportsPage() {
                                                 <div className="font-bold text-white truncate">{session.taskTitle}</div>
                                                 {list && (
                                                     <div className="flex items-center gap-2 mt-1">
-                                                        <div
-                                                            className="w-2 h-2 rounded-full"
-                                                            style={{ backgroundColor: list.color }}
-                                                        />
-                                                        <span className="text-xs text-gray-400">{list.name}</span>
+                                                        <ListBadge list={list} small />
+                                                        <span className="text-sm text-gray-300">{list.name}</span>
                                                     </div>
                                                 )}
                                             </div>
 
                                             {/* Date */}
-                                            <div className="text-xs text-gray-400">
+                                            <div className="text-sm text-gray-300">
                                                 {startDate.toLocaleDateString('en-US', { day: '2-digit', month: 'short' })}
-                                            </div>
-
-                                            {/* Time Range */}
-                                            <div className="text-xs text-gray-400">
-                                                {startDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
-                                                <span className="mx-1">→</span>
-                                                {endDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                                             </div>
 
                                             {/* Duration */}
@@ -403,7 +399,7 @@ function StatCard({ icon, label, value, color }: { icon: React.ReactNode; label:
         <div className={`rounded-2xl border p-5 ${colorClasses[color]}`}>
             <div className="flex items-center gap-2 mb-3">
                 {icon}
-                <span className="text-xs font-bold uppercase tracking-wider opacity-70">{label}</span>
+                <span className="text-sm font-bold opacity-70">{label}</span>
             </div>
             <div className="text-3xl font-bold text-white">{value}</div>
         </div>
