@@ -19,7 +19,8 @@
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--lime); color: var(--ink); font: 500 17px/1.5 Mukta, sans-serif; }
 #root { min-height: 100vh; display: flex; flex-direction: column; }
-main { flex: 1; }
+main { flex: 1; display: flex; flex-direction: column; }
+main > .hours:last-child { flex: 1; }
 main:focus { outline: none; }
 h1, h2, .brand, .clock { font-family: Yatra, Mukta, serif; font-weight: 400; line-height: 1.1; text-wrap: balance; }
 h1 { font-size: clamp(2.1rem, 4.4vw, 3.6rem); margin: 0; }
@@ -131,7 +132,7 @@ nav a:hover, nav a[aria-current] { text-decoration: underline; text-decoration-t
 .task-words b { font-size: 1.12rem; }
 .task-more { padding: .2rem 0 .8rem 70px; }
 .split { margin-top: 1rem; max-width: 40rem; }
-.split .row { margin: .6rem 0; }
+.split .row { margin: .6rem 0; align-items: end; }
 summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
 .tanks { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .8rem; margin-top: 1.4rem; }
