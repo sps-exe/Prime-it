@@ -2,21 +2,13 @@ import { Outlet } from 'react-router-dom';
 
 export function OnboardingLayout() {
     return (
-        <div className="h-screen w-screen overflow-hidden bg-gray-100 relative flex items-center justify-center">
-            {/* Background Wallpaper */}
-            <div className="absolute inset-0 bg-cover bg-center z-0 opacity-100" style={{
-                backgroundImage: 'url("https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=2940&auto=format&fit=crop")',
-                // Using a similar vibrant red/abstract wallpaper as placeholder or we can use a generic nice one. 
-                // Logic: The user has a custom wallpaper in screenshot, we'll try to simulate a 'desktop' feel
-                // or just use a nice blurred abstract background.
-                // For now, let's use a blurred abstract gradient or image.
-            }}>
-                <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" />
-            </div>
-
-            {/* Content Container (The Modal) */}
-            <div className="relative z-10 w-full max-w-[480px] p-4 animate-in fade-in zoom-in-95 duration-300">
-                <Outlet />
+        <div className="h-screen w-full overflow-auto bg-[#0a0a0f] text-white relative">
+            <div className="fixed top-[-20%] left-[-10%] w-[600px] h-[600px] bg-purple-600/15 rounded-full blur-[120px] pointer-events-none" />
+            <div className="fixed bottom-[-20%] right-[-10%] w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[100px] pointer-events-none" />
+            <div className="relative min-h-full flex items-center justify-center p-4">
+                <div className="w-full max-w-[480px]">
+                    <Outlet />
+                </div>
             </div>
         </div>
     );

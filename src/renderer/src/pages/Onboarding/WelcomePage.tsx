@@ -1,61 +1,48 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Mail, CheckCircle2 } from 'lucide-react';
-import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
+import { Link, useNavigate, Navigate } from 'react-router-dom';
+import { ArrowRight, PencilLine, Play, PartyPopper } from 'lucide-react';
+import { useUserStore } from '../../store/useUserStore';
+import { hasAccounts, openExternal } from '../../lib/env';
+import { localUser } from '../../lib/auth';
 
+const STEPS = [
+    { icon: PencilLine, title: '1. Write what to do', text: 'One small thing, like “Math homework”.' },
+    { icon: Play, title: '2. Press Start', text: 'A small window counts down while you work.' },
+    { icon: PartyPopper, title: '3. Press Done', text: 'You get a cheer, points and a streak.' },
+];
+const SITE = 'https://sps-exe.github.io/Prime-it/';
 
 export default function WelcomePage() {
     const navigate = useNavigate();
-    const [email, setEmail] = useState('');
+    const { user, isOnboarded, setUser, completeOnboarding } = useUserStore();
+    if (user && isOnboarded) return <Navigate to="/dashboard" replace />;
 
-    const handleContinue = (e: React.FormEvent) => {
-        e.preventDefault();
-        navigate('/auth');
+    const start = () => {
+        if (hasAccounts) return navigate('/auth');
+        setUser(localUser);
+        completeOnboarding();
+        navigate('/dashboard');
     };
 
     return (
-        <div className="h-screen w-full flex items-center justify-center bg-gray-100">
-            <div className="bg-white/80 backdrop-blur-md p-8 rounded-2xl shadow-xl w-[400px] text-center">
-                {/* Header Section */}
-                <div className="flex flex-col items-center mb-6">
-                    <div className="w-16 h-16 bg-gradient-to-tr from-teal-400 to-blue-500 rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-teal-500/30">
-                        <CheckCircle2 className="w-8 h-8 text-white" />
-                    </div>
-
-                    <h1 className="text-2xl font-bold text-gray-900 mb-2">Welcome to Prime-it</h1>
-                    <p className="text-gray-500 text-sm">
-                        Time to <span className="text-purple-600 font-semibold">focus</span> and prime your tasks.
-                    </p>
-                </div>
-
-                {/* Form Section */}
-                <form onSubmit={handleContinue} className="space-y-4">
-                    <Input
-                        type="email"
-                        placeholder="Login/Signup via email"
-                        icon={<Mail className="w-5 h-5" />}
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        required
-                        autoFocus
-                    />
-
-                    <Button
-                        fullWidth
-                        disabled={!email}
-                        className="w-full py-3 rounded-lg bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-bold mt-4 hover:opacity-90 transition"
-                    >
-                        CONTINUE
-                    </Button>
-
-                    <div className="pt-4 text-center">
-                        <p className="text-[10px] text-gray-400">
-                            By clicking "Continue", you agree to Prime-it's <a href="#" className="underline">Terms</a> and <a href="#" className="underline">Privacy Policy</a>
-                        </p>
-                    </div>
-                </form>
-            </div>
+        <div className="text-center">
+            <h1 className="text-5xl font-black mb-1">Prime-it<span className="text-purple-500">.</span></h1>
+            <p className="text-gray-300 mb-6">Do one thing at a time.</p>
+            <ol className="space-y-3 text-left mb-6">
+                {STEPS.map(({ icon: Icon, title, text }) => (
+                    <li key={title} className="flex items-center gap-4 rounded-2xl border border-white/10 bg-[#13141b] p-4">
+                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 to-blue-600"><Icon className="w-6 h-6" /></span>
+                        <span><span className="block font-bold">{title}</span><span className="text-sm text-gray-300">{text}</span></span>
+                    </li>
+                ))}
+            </ol>
+            <button className="btn btn-main w-full !min-h-14 text-lg" onClick={start} autoFocus>Let’s go <ArrowRight className="w-5 h-5" /></button>
+            {!hasAccounts && <p className="mt-3 text-sm text-gray-400">This copy has no account server, so everything stays on this computer.</p>}
+            <p className="mt-4 text-sm text-gray-400">
+                <button className="underline" onClick={() => openExternal(`${SITE}terms.html`)}>Terms</button>
+                {' · '}
+                <button className="underline" onClick={() => openExternal(`${SITE}privacy.html`)}>Privacy</button>
+                {hasAccounts && <> · <Link className="underline" to="/auth">I already have an account</Link></>}
+            </p>
         </div>
     );
 }

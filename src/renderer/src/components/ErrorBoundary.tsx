@@ -29,20 +29,15 @@ export class ErrorBoundary extends Component<Props, State> {
     public render() {
         if (this.state.hasError) {
             return (
-                <div className="p-8 bg-red-50 text-red-900 h-screen overflow-auto">
-                    <h1 className="text-2xl font-bold mb-4">Something went wrong</h1>
-                    <pre className="bg-white p-4 rounded border border-red-200 text-xs font-mono mb-4 overflow-auto">
+                <div className="p-8 h-screen overflow-auto text-center">
+                    <h1 className="text-2xl font-bold mb-2">Something went wrong</h1>
+                    <p className="text-gray-300 mb-4">Your tasks are saved. Press the button to start again.</p>
+                    <button className="btn btn-main" onClick={() => window.location.reload()}>Start again</button>
+                    <details className="whitespace-pre-wrap text-xs text-left mt-6 text-gray-400">
+                        <summary>Details for a grown-up</summary>
                         {this.state.error?.toString()}
-                    </pre>
-                    <details className="whitespace-pre-wrap text-xs">
                         {this.state.errorInfo?.componentStack}
                     </details>
-                    <button
-                        className="mt-4 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
-                        onClick={() => window.location.reload()}
-                    >
-                        Reload App
-                    </button>
                 </div>
             );
         }

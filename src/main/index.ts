@@ -1,175 +1,88 @@
-import { app, BrowserWindow, shell } from 'electron'
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
+import { autoUpdater } from 'electron-updater'
 
 import { setupStoreHandlers } from './store'
 import { windowManager } from './windowManager'
-import { ipcMain } from 'electron'
-
-// Handler to open external URLs (for payment checkout)
-ipcMain.handle('open-external', async (_, url: string) => {
-  console.log('[MAIN] Opening external URL:', url);
-  await shell.openExternal(url);
-});
-
-ipcMain.handle('set-overlay-mode', (_, enabled: boolean) => {
-  console.log('[MAIN] set-overlay-mode IPC received, enabled:', enabled);
-  windowManager.toggleOverlayMode(enabled);
-  console.log('[MAIN] toggleOverlayMode called successfully');
-});
-
-ipcMain.handle('set-mini-mode', (_, enabled: boolean) => {
-  console.log('[MAIN] set-mini-mode IPC received, enabled:', enabled);
-  windowManager.toggleMiniMode(enabled);
-  console.log('[MAIN] toggleMiniMode called successfully');
-});
-
-ipcMain.handle('set-mini-mode-height', (_, height: number) => {
-  console.log('[MAIN] set-mini-mode-height IPC received, height:', height);
-  windowManager.setMiniModeHeight(height);
-});
-
-ipcMain.handle('minimize-window', () => {
-  if (win) win.minimize();
-});
-
-
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const APP_ROOT = path.join(__dirname, '..')
+const DEV_URL = process.env['VITE_DEV_SERVER_URL']
+const RENDERER_DIST = path.join(APP_ROOT, 'dist')
+const PUBLIC = DEV_URL ? path.join(APP_ROOT, 'public') : RENDERER_DIST
 
-// The built directory structure
-//
-// ├─┬─┬ dist
-// │ │ └── index.html
-// │ │
-// │ ├─┬ dist-electron
-// │ │ ├── main.js
-// │ │ └── preload.mjs
-// │
-process.env.APP_ROOT = path.join(__dirname, '..')
+let win: BrowserWindow | null = null
 
-// 🚧 Use ['ENV_NAME'] avoid vite:define plugin - Vite@2.x
-export const VITE_DEV_SERVER_URL = process.env['VITE_DEV_SERVER_URL']
-export const MAIN_DIST = path.join(process.env.APP_ROOT, 'dist-electron')
-export const RENDERER_DIST = path.join(process.env.APP_ROOT, 'dist')
+const openWeb = (url: string) => {
+  if (/^https:\/\//i.test(url)) void shell.openExternal(url)
+}
 
-process.env.VITE_PUBLIC = VITE_DEV_SERVER_URL ? path.join(process.env.APP_ROOT, 'public') : RENDERER_DIST
+ipcMain.handle('open-external', (_, url: string) => openWeb(String(url)))
+ipcMain.handle('set-overlay-mode', (_, enabled: boolean) => windowManager.toggleOverlayMode(enabled === true))
+ipcMain.handle('set-mini-mode', (_, enabled: boolean) => windowManager.toggleMiniMode(enabled === true))
+ipcMain.handle('set-mini-mode-height', (_, height: number) => windowManager.setMiniModeHeight(Number(height) || 150))
+ipcMain.handle('minimize-window', () => win?.minimize())
+ipcMain.handle('install-update', () => autoUpdater.quitAndInstall())
 
-setupStoreHandlers();
-
-
-let win: BrowserWindow | null
+setupStoreHandlers()
 
 function createWindow() {
-  console.log('[MAIN] Creating BrowserWindow...');
-  console.log('[MAIN] Preload path:', path.join(__dirname, 'index.mjs'));
-
   win = new BrowserWindow({
-    icon: path.join(process.env.VITE_PUBLIC, 'icon.png'),
-    width: 1200,
+    icon: path.join(PUBLIC, 'icon.png'),
+    width: 1280,
     height: 800,
-    titleBarStyle: 'hidden',  // Hide title bar completely
-    trafficLightPosition: { x: -100, y: -100 }, // Move traffic lights off-screen
-    transparent: true,             // Enable transparency for shaped windows
-    backgroundColor: '#00000000',  // Ensure background starts transparent
+    minWidth: 800,
+    minHeight: 600,
+    autoHideMenuBar: true,
+    // Windows and Linux keep their normal title bar, so the window can always be moved and closed.
+    ...(process.platform === 'darwin' ? { titleBarStyle: 'hiddenInset' as const } : {}),
+    backgroundColor: '#0a0a0f',
     webPreferences: {
       preload: path.join(__dirname, 'index.mjs'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false, // Required for preload scripts to work
+      sandbox: false, // Required for the ES module preload
+      backgroundThrottling: false, // the timer rings on time behind other windows
     },
   })
+  windowManager.setWindow(win)
+  win.on('closed', () => { win = null })
 
-  console.log('[MAIN] BrowserWindow created, setting windowManager...');
-  windowManager.setWindow(win);
-
-  // Test active push message to Renderer-process.
-  win.webContents.on('did-finish-load', () => {
-    win?.webContents.send('main-process-message', (new Date).toLocaleString())
+  // Links open in the normal browser; the app window never leaves its own page.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    openWeb(url)
+    return { action: 'deny' }
+  })
+  win.webContents.on('will-navigate', (event, url) => {
+    if (DEV_URL && url.startsWith(DEV_URL)) return
+    event.preventDefault()
+    openWeb(url)
   })
 
-  if (VITE_DEV_SERVER_URL) {
-    win.loadURL(VITE_DEV_SERVER_URL)
-  } else {
-    // win.loadFile('dist/index.html')
-    win.loadFile(path.join(RENDERER_DIST, 'index.html'))
-  }
+  if (DEV_URL) void win.loadURL(DEV_URL)
+  else void win.loadFile(path.join(RENDERER_DIST, 'index.html'))
 }
 
-// Quit when all windows are closed, except on macOS. There, it's common
-// for applications and their menu bar to stay active until the user quits
-// explicitly with Cmd + Q.
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') {
-    app.quit()
-    win = null
-  }
-})
+// Updates: download quietly, then ask before restarting. Failures are only logged.
+for (const name of ['update-available', 'update-downloaded'] as const) {
+  autoUpdater.on(name as 'update-available', (info: unknown) => win?.webContents.send(name, info))
+}
+autoUpdater.on('error', (err) => console.error('[Updater]', err.message))
 
-app.on('activate', () => {
-  // On OS X it's common to re-create a window in the app when the
-  // dock icon is clicked and there are no other windows open.
-  if (BrowserWindow.getAllWindows().length === 0) {
+// Two copies would overwrite each other's saved data.
+if (!app.requestSingleInstanceLock()) app.quit()
+else {
+  app.on('second-instance', () => {
+    if (win?.isMinimized()) win.restore()
+    win?.focus()
+  })
+  void app.whenReady().then(() => {
     createWindow()
-  }
-})
-
-import { autoUpdater } from 'electron-updater'
-
-// Configure logging
-autoUpdater.logger = console;
-// autoUpdater.logger.transports.file.level = "info";
-autoUpdater.autoDownload = false; // We want to ask the user first, or just notify them. Or keeping it true/false and handling events. 
-// Let's keep it simple: autoDownload=true (default) but notify when downloaded.
-// Actually, let's set it to true so it downloads in background, then we notify "Ready to install".
-autoUpdater.autoDownload = true;
-
-app.whenReady().then(() => {
-  createWindow()
-
-  // Check for updates immediately on startup
-  try {
-    autoUpdater.checkForUpdatesAndNotify();
-  } catch (err) {
-    console.error('Failed to check for updates:', err);
-  }
-})
-
-// Auto-Updater Events
-autoUpdater.on('checking-for-update', () => {
-  console.log('[Updater] Checking for update...');
-});
-
-autoUpdater.on('update-available', (info) => {
-  console.log('[Updater] Update available:', info);
-  win?.webContents.send('update-available', info);
-});
-
-autoUpdater.on('update-not-available', () => {
-  console.log('[Updater] Update not available.');
-});
-
-autoUpdater.on('error', (err) => {
-  console.error('[Updater] Error in auto-updater:', err);
-  win?.webContents.send('update-error', err.toString());
-});
-
-autoUpdater.on('download-progress', (progressObj) => {
-  let log_message = "Download speed: " + progressObj.bytesPerSecond;
-  log_message = log_message + ' - Downloaded ' + progressObj.percent + '%';
-  log_message = log_message + ' (' + progressObj.transferred + "/" + progressObj.total + ')';
-  console.log('[Updater] ' + log_message);
-  win?.webContents.send('update-download-progress', progressObj);
-});
-
-autoUpdater.on('update-downloaded', (info) => {
-  console.log('[Updater] Update downloaded:', info);
-  win?.webContents.send('update-downloaded', info);
-});
-
-// IPC Handler to install update
-ipcMain.handle('install-update', () => {
-  console.log('[Updater] User requested install. Quitting and installing...');
-  autoUpdater.quitAndInstall();
-});
-
+    app.on('activate', () => { if (!win) createWindow() })
+    if (app.isPackaged) autoUpdater.checkForUpdates().catch((e) => console.error('[Updater]', e.message))
+  })
+  app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin') app.quit()
+  })
+}

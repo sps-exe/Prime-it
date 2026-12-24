@@ -1,24 +1,24 @@
 
 import { useTaskStore } from '../../store/useTaskStore';
 import { Task } from '../../types';
+import { dayKey, startOfDay } from '../../lib/logic';
 
 export function gatherUserContext(): string {
     const state = useTaskStore.getState();
     const tasks: Task[] = state.tasks;
     const streak = state.streak;
-    const focusTimeToday = state.todayFocusTime;
+    const focusTimeToday = state.dailyFocusHistory[dayKey()] ?? 0;
 
     // Filter for today's tasks
-    const todayTasks = tasks.filter((t: Task) => t.columnId === 'today');
-    const doneToday = todayTasks.filter((t: Task) => t.completedAt).length;
-    const pendingTasks = todayTasks.filter((t: Task) => !t.completedAt);
+    const pendingTasks = tasks.filter((t: Task) => t.columnId === 'today');
+    const doneTasks = tasks.filter((t: Task) => t.columnId === 'done' && (t.completedAt ?? 0) >= startOfDay());
 
     // Sort pending by priority/difficulty if available, else just title
     const pendingList = pendingTasks.map((t: Task) =>
         `- ${t.title} (${t.duration || 25}m)${t.difficulty ? ` [${t.difficulty}]` : ''}`
     ).join('\n');
 
-    const doneList = todayTasks.filter((t: Task) => t.completedAt).map((t: Task) =>
+    const doneList = doneTasks.map((t: Task) =>
         `- ${t.title} (Done)`
     ).join('\n');
 
@@ -26,7 +26,7 @@ export function gatherUserContext(): string {
 User Context:
 - Current Streak: ${streak} days
 - Focus Time Today: ${Math.round(focusTimeToday / 60)} minutes
-- Tasks Completed Today: ${doneToday}
+- Tasks Completed Today: ${doneTasks.length}
 - Tasks Remaining Today: ${pendingTasks.length}
 
 Pending Tasks:

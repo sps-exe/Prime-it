@@ -1,5 +1,6 @@
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
+import type { User } from '@supabase/supabase-js';
 import { OnboardingLayout } from './layouts/OnboardingLayout';
 import { DashboardLayout } from './layouts/DashboardLayout';
 import WelcomePage from './pages/Onboarding/WelcomePage';
@@ -14,148 +15,137 @@ import FocusModePage from './pages/Overlay/FocusModePage';
 import { useUserStore } from './store/useUserStore';
 import { useTaskStore } from './store/useTaskStore';
 import { supabase } from './lib/supabase';
-
 import { verifySubscription } from './services/payment/lemonsqueezy';
-
 import { UpdateNotification } from './components/UpdateNotification';
+import { Notices } from './components/Notices';
+import { hasAccounts, isDemo } from './lib/env';
+import { demoUser, localUser } from './lib/auth';
+import { startSync } from './lib/sync';
 
-function App() {
-  const { isOnboarded, setUser, setSession, completeOnboarding } = useUserStore();
-  const markDailyLogin = useTaskStore((state) => state.markDailyLogin);
-  const [isCheckingSession, setIsCheckingSession] = useState(true);
+/** Loads the plan of a signed-in account and shows that account's data. */
+async function openAccount(user: User) {
+    useTaskStore.getState().switchOwner(user.id);
+    useTaskStore.getState().markVisit();
+    useTaskStore.getState().rolloverTasks();
+    const tier = await verifySubscription(user.id);
+    useUserStore.getState().setProfile({ email: user.email ?? '', tier });
+    useTaskStore.getState().setTier(tier);
+}
 
-  // Mark daily login on app start
-  useEffect(() => {
-    markDailyLogin();
-  }, [markDailyLogin]);
-
-  // Helper to sync subscription status
-  const syncSubscription = async (user: any) => {
-    try {
-      const tier = await verifySubscription(user.id);
-      // console.log(`[App] Syncing subscription for ${user.email}: ${tier.toUpperCase()}`);
-
-      const { setProfile } = useUserStore.getState();
-      setProfile({
-        email: user.email,
-        tier: tier
-      });
-
-      // Sync to TaskStore (which controls UI features)
-      const { setTier } = await import('./store/useTaskStore').then(m => m.useTaskStore.getState());
-      setTier(tier);
-
-    } catch (e) {
-      console.error('[App] Error syncing subscription:', e);
-    }
-  };
-
-  // Check for existing Supabase session on app load
-  useEffect(() => {
-    const checkSession = async () => {
-      console.log('[App] Starting checkSession...');
-      try {
-        // Timeout after 5 seconds to prevent infinite hanging
-        const sessionPromise = supabase.auth.getSession();
-        const timeoutPromise = new Promise((_, reject) =>
-          setTimeout(() => reject(new Error('Session check timed out')), 5000)
-        );
-
-        const { data: { session }, error } = await Promise.race([
-          sessionPromise,
-          timeoutPromise
-        ]) as any;
-
-        if (error) throw error;
-
-        if (session?.user) {
-          console.log('[App] Found existing session, syncing...');
-          setUser(session.user);
-          setSession(session);
-          try {
-            await syncSubscription(session.user);
-          } catch (subError) {
-            console.error('[App] Sync subscription warning:', subError);
-          }
-          completeOnboarding();
-        }
-      } catch (error) {
-        console.error('[App] Error checking session:', error);
-
-        // FALLBACK: If session check failed but we have a persisted user in the store,
-        // still try to sync their subscription via direct REST API
-        const { user: persistedUser } = useUserStore.getState();
-        if (persistedUser?.id) {
-          console.log('[App] Session timed out, but found persisted user. Syncing subscription...');
-          try {
-            await syncSubscription(persistedUser);
-            completeOnboarding();
-          } catch (subError) {
-            console.error('[App] Fallback sync failed:', subError);
-          }
-        }
-      } finally {
-        setIsCheckingSession(false);
-      }
-    };
-
-    checkSession();
-
-    // Listen for auth state changes (e.g., sign in, sign out)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      // console.log('[App] Auth state changed:', event);
-      if (session?.user) {
-        setUser(session.user);
-        setSession(session);
-        await syncSubscription(session.user); // Sync sub
-        completeOnboarding();
-      }
+const hydrated = (store: { persist: { hasHydrated(): boolean; onFinishHydration(fn: () => void): () => void } }) =>
+    new Promise<void>((done) => {
+        if (store.persist.hasHydrated()) done();
+        else store.persist.onFinishHydration(() => done());
     });
 
-    return () => subscription.unsubscribe();
-  }, []);
+function App() {
+    const user = useUserStore((state) => state.user);
+    const isOnboarded = useUserStore((state) => state.isOnboarded);
+    const userTier = useTaskStore((state) => state.userTier);
+    const [isReady, setIsReady] = useState(false);
 
-  // Show loading while checking session
-  if (isCheckingSession) {
+    useEffect(() => {
+        let subscription: { unsubscribe(): void } | undefined;
+        let closed = false;
+        const load = async () => {
+            await Promise.all([hydrated(useTaskStore), hydrated(useUserStore)]);
+            if (closed) return;
+            const { setUser, setSession, completeOnboarding } = useUserStore.getState();
+            useTaskStore.getState().markVisit();
+            useTaskStore.getState().rolloverTasks();
+            if (isDemo) {
+                setUser(demoUser);
+                completeOnboarding();
+                setIsReady(true);
+                return;
+            }
+            if (!hasAccounts) {
+                if (useUserStore.getState().user?.id === localUser.id) completeOnboarding();
+                setIsReady(true);
+                return;
+            }
+            // Open with what is saved at once; check the account in the background.
+            const enter = (next: User) => openAccount(next).catch((e) => console.error('Account check failed:', e));
+            subscription = supabase.auth.onAuthStateChange((event, session) => {
+                // Calling Supabase inside this callback deadlocks, so leave it first.
+                setTimeout(() => {
+                    if (!session?.user) {
+                        if (event === 'INITIAL_SESSION' || event === 'SIGNED_OUT') useUserStore.getState().logout();
+                        setIsReady(true);
+                        return;
+                    }
+                    setUser(session.user);
+                    setSession(session);
+                    if (event === 'INITIAL_SESSION') completeOnboarding();
+                    if (event !== 'TOKEN_REFRESHED') void enter(session.user);
+                    setIsReady(true);
+                }, 0);
+            }).data.subscription;
+            // Never hang on the loading screen.
+            setTimeout(() => setIsReady(true), 5000);
+        };
+        void load();
+        return () => {
+            closed = true;
+            subscription?.unsubscribe();
+        };
+    }, []);
+
+    // The clock runs on every page, and the day rolls over while the app stays open.
+    useEffect(() => {
+        let day = new Date().getDate();
+        const timer = setInterval(() => {
+            useTaskStore.getState().syncTimer();
+            if (new Date().getDate() !== day) {
+                day = new Date().getDate();
+                useTaskStore.getState().markVisit();
+                useTaskStore.getState().rolloverTasks();
+            }
+        }, 1000);
+        return () => clearInterval(timer);
+    }, []);
+
+    useEffect(() => {
+        if (isReady && !isDemo && hasAccounts && user && userTier !== 'free') return startSync();
+    }, [isReady, user?.id, userTier]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    if (!isReady) {
+        return (
+            <div className="h-screen w-full flex items-center justify-center bg-[#0a0a0f]">
+                <div className="text-white text-lg animate-pulse">Loading…</div>
+            </div>
+        );
+    }
+
     return (
-      <div className="h-screen w-full flex items-center justify-center bg-[#0a0a0f]">
-        <div className="text-white text-lg animate-pulse">Loading...</div>
-      </div>
+        <HashRouter>
+            <UpdateNotification />
+            <Notices />
+            <Routes>
+                {/* Onboarding Flow */}
+                <Route element={<OnboardingLayout />}>
+                    <Route path="/welcome" element={<WelcomePage />} />
+                    <Route path="/auth" element={<AuthPage />} />
+                    <Route path="/setup-profile" element={<SetupProfilePage />} />
+                </Route>
+
+                {/* Main App */}
+                <Route element={<DashboardLayout />}>
+                    <Route path="/dashboard" element={<DashboardPage />} />
+                    <Route path="/reports" element={<ReportsPage />} />
+                    <Route path="/ai" element={<AICoachPage />} />
+                    <Route path="/settings" element={<SettingsPage />} />
+                </Route>
+
+                {/* Overlay / Focus Mode */}
+                <Route element={<OverlayLayout />}>
+                    <Route path="/focus" element={<FocusModePage />} />
+                </Route>
+
+                <Route path="*" element={<Navigate to={user && isOnboarded ? '/dashboard' : '/welcome'} replace />} />
+            </Routes>
+        </HashRouter>
     );
-  }
-
-  return (
-    <HashRouter>
-      <UpdateNotification />
-      <Routes>
-        {/* Onboarding Flow */}
-        <Route element={<OnboardingLayout />}>
-          <Route path="/welcome" element={<WelcomePage />} />
-          <Route path="/auth" element={<AuthPage />} />
-          <Route path="/setup-profile" element={<SetupProfilePage />} />
-        </Route>
-
-        {/* Main App */}
-        <Route element={<DashboardLayout />}>
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/reports" element={<ReportsPage />} />
-          <Route path="/ai" element={<AICoachPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-        </Route>
-
-        {/* Overlay / Focus Mode */}
-        <Route element={<OverlayLayout />}>
-          <Route path="/focus" element={<FocusModePage />} />
-        </Route>
-
-        {/* Redirects - Skip Welcome, go directly to Auth */}
-        <Route path="/" element={
-          isOnboarded ? <Navigate to="/dashboard" replace /> : <Navigate to="/auth" replace />
-        } />
-      </Routes>
-    </HashRouter>
-  );
 }
 
 export default App;
-

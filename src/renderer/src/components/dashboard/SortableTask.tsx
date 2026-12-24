@@ -30,7 +30,7 @@ export function SortableTask({ task }: SortableTaskProps) {
     };
 
     return (
-        <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
+        <div ref={setNodeRef} style={style} {...attributes} {...listeners} role="group" aria-label={task.title}>
             <TaskCard task={task} />
         </div>
     );

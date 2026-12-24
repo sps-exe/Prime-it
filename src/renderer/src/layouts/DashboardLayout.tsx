@@ -1,26 +1,28 @@
 import { Outlet, Navigate } from 'react-router-dom';
 import { BottomNav } from '../components/dashboard/BottomNav';
+import { DemoBar } from '../components/DemoBar';
 import { useUserStore } from '../store/useUserStore';
 
 export function DashboardLayout() {
     const { user, isOnboarded } = useUserStore();
 
-    // Redirect to auth if not logged in
+    // Redirect to the first-run guide if not signed in
     if (!user || !isOnboarded) {
-        return <Navigate to="/auth" replace />;
+        return <Navigate to="/welcome" replace />;
     }
 
     return (
-        <div className="h-screen w-screen bg-[#0a0a0f] text-white flex flex-col overflow-hidden">
+        <div className="h-screen w-full bg-[#0a0a0f] text-white flex flex-col overflow-hidden">
+            <DemoBar />
             {/* Main Scrollable Area */}
-            <div className="flex-1 overflow-auto p-6 flex justify-center">
-                <div className="w-full max-w-7xl">
+            <div className="flex-1 min-h-0 overflow-auto p-4 lg:p-6">
+                <div className="w-full max-w-7xl mx-auto h-full">
                     <Outlet />
                 </div>
             </div>
 
-            {/* Fixed Bottom Nav - now static footer */}
-            <div className="flex justify-center pb-6 pt-2 z-50">
+            {/* Bottom Nav: a real footer, so it never covers the page */}
+            <div className="flex justify-center py-2">
                 <BottomNav />
             </div>
         </div>

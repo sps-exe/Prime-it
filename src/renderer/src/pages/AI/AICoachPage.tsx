@@ -4,12 +4,20 @@ import { ArrowLeft, Send, Sparkles, Bot, User, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { chatWithAI, hasApiKey, saveApiKey, ChatMessage } from '../../services/ai/gemini';
 import { gatherUserContext } from '../../services/ai/context';
+import { Navigate } from 'react-router-dom';
+import { useTaskStore } from '../../store/useTaskStore';
+import { isDemo, openExternal } from '../../lib/env';
+
+// The chat stays while you look at other pages.
+let savedChat: ChatMessage[] = [];
 
 export default function AICoachPage() {
     const navigate = useNavigate();
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
-    const [messages, setMessages] = useState<ChatMessage[]>([]);
+    const [messages, setMessages] = useState<ChatMessage[]>(savedChat);
+    const isPremium = useTaskStore((state) => state.isPremium());
+    useEffect(() => { savedChat = messages; }, [messages]);
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     const scrollToBottom = () => {
@@ -43,12 +51,18 @@ export default function AICoachPage() {
             setApiKeyInput('');
             setMessages(prev => [...prev, { role: 'assistant', content: "✅ Key saved! I'm ready to help. What's the plan?" }]);
         } else {
-            alert("That doesn't look like a valid Gemini API key (starts with AIza...)");
+            setMessages(prev => [...prev, { role: 'assistant', content: 'That does not look like a Gemini key. It starts with AIza.' }]);
         }
     };
 
     const handleSend = async (text: string = input) => {
         if (!text.trim() || isLoading) return;
+        if (isDemo) {
+            setMessages(prev => [...prev, { role: 'user', content: text }, { role: 'assistant', content: 'This is the demo, so nothing is sent to an AI. In the app, the coach reads your task list and answers here.' }]);
+            setInput('');
+            return;
+        }
+        if (!hasApiKey()) return setShowKeyInput(true);
 
         const userMessage: ChatMessage = { role: 'user', content: text };
         setMessages(prev => [...prev, userMessage]);
@@ -65,11 +79,12 @@ export default function AICoachPage() {
                 Keep responses under 3 sentences unless asked for a detailed plan. Use emojis.`
             };
 
-            const history = messages.map(m => ({ role: m.role, content: m.content }));
+            const history = messages.slice(1).map(m => ({ role: m.role, content: m.content }));
             const response = await chatWithAI([systemMessage, ...history, userMessage]);
 
             setMessages(prev => [...prev, { role: 'assistant', content: response }]);
-        } catch (error: any) {
+        } catch (e) {
+            const error = e as Error & { status?: number };
             console.error('Chat Error:', error);
             if (error.message === 'MISSING_API_KEY' || error.status === 401) {
                 setMessages(prev => [...prev, { role: 'assistant', content: "🔑 I need a Gemini API key to function. It's free!" }]);
@@ -88,6 +103,8 @@ export default function AICoachPage() {
         }
     };
 
+    if (!isPremium) return <Navigate to="/dashboard" replace />;
+
     const QuickPrompts = [
         { label: "📅 Plan my day", prompt: "Based on my pending tasks, suggest a schedule for today." },
         { label: "🔨 Break down current task", prompt: "Help me break down my top priority task into smaller steps." },
@@ -99,11 +116,8 @@ export default function AICoachPage() {
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-white/5 bg-[#0a0a0f]/50 backdrop-blur-md sticky top-0 z-10">
                 <div className="flex items-center gap-4">
-                    <button
-                        onClick={() => navigate('/dashboard')}
-                        className="flex items-center gap-1 text-xs font-bold text-gray-400 hover:text-white uppercase tracking-wider transition-colors"
-                    >
-                        <ArrowLeft className="w-4 h-4" /> Back
+                    <button onClick={() => navigate('/dashboard')} className="btn">
+                        <ArrowLeft className="w-4 h-4" /> Home
                     </button>
                     <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-blue-600 flex items-center justify-center">
@@ -113,8 +127,8 @@ export default function AICoachPage() {
                             <h1 className="text-sm font-bold">AI Coach</h1>
                             <div className="flex items-center gap-1.5">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                <span className="text-[10px] text-emerald-400 font-medium">
-                                    {hasApiKey() ? 'Online' : 'Needs Setup'}
+                                <span className="text-xs text-emerald-400 font-medium">
+                                    {isDemo ? 'Demo' : hasApiKey() ? 'Ready' : 'Needs a key'}
                                 </span>
                             </div>
                         </div>
@@ -156,7 +170,7 @@ export default function AICoachPage() {
                         </div>
                         <div className="bg-[#1E2028] rounded-2xl rounded-tl-none px-4 py-3 border border-white/5 flex items-center gap-2">
                             <Loader2 className="w-4 h-4 text-purple-400 animate-spin" />
-                            <span className="text-xs text-gray-500">Thinking...</span>
+                            <span className="text-xs text-gray-400">Thinking...</span>
                         </div>
                     </div>
                 )}
@@ -188,18 +202,14 @@ export default function AICoachPage() {
                         onChange={(e) => setInput(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                         placeholder="Ask your coach anything..."
-                        className="w-full bg-[#1E2028] border border-white/10 rounded-xl pl-4 pr-12 py-3 text-sm text-white focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all"
+                        className="w-full bg-[#1E2028] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all"
                     />
-                    <button
-                        onClick={() => handleSend()}
-                        disabled={!input.trim() || isLoading}
-                        className="absolute right-2 p-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                    >
-                        <Send className="w-4 h-4" />
+                    <button onClick={() => handleSend()} disabled={!input.trim() || isLoading} className="btn btn-main shrink-0">
+                        <Send className="w-4 h-4" /> Send
                     </button>
                 </div>
                 <div className="text-center mt-2">
-                    <p className="text-[10px] text-gray-600">
+                    <p className="text-xs text-gray-400">
                         Powered by Gemini · AI can make mistakes. Review generated plans.
                     </p>
                 </div>
@@ -215,15 +225,15 @@ export default function AICoachPage() {
                             </div>
                             <div>
                                 <h3 className="text-lg font-bold">Connect AI Coach</h3>
-                                <p className="text-xs text-emerald-400 font-medium">100% Free · No credit card needed</p>
+                                <p className="text-xs text-emerald-400 font-medium">Free from Google. A grown-up should do this.</p>
                             </div>
                         </div>
 
                         {/* Instructions */}
                         <div className="bg-black/20 rounded-xl p-4 mb-4 text-xs text-gray-300 space-y-2">
-                            <p className="font-medium text-white">Get your free API key (30 seconds):</p>
+                            <p className="font-medium text-white">Get your free key:</p>
                             <ol className="list-decimal list-inside space-y-1 text-gray-400">
-                                <li>Go to <button onClick={() => (window as any).ipcRenderer?.invoke('open-external', 'https://aistudio.google.com/apikey')} className="text-emerald-400 hover:underline">aistudio.google.com/apikey</button></li>
+                                <li>Go to <button onClick={() => openExternal('https://aistudio.google.com/apikey')} className="text-emerald-400 hover:underline">aistudio.google.com/apikey</button></li>
                                 <li>Sign in with your Google account</li>
                                 <li>Click "Create API key"</li>
                                 <li>Copy and paste it below</li>
@@ -253,8 +263,8 @@ export default function AICoachPage() {
                                 Connect Coach
                             </button>
                         </div>
-                        <p className="text-[10px] text-gray-600 text-center mt-4">
-                            🔒 Your key is stored locally on your device and never sent to our servers.
+                        <p className="text-xs text-gray-400 text-center mt-4">
+                            Your key stays on this computer and goes only to Google, with your task list.
                         </p>
                     </div>
                 </div>

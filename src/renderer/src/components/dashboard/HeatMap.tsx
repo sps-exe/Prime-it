@@ -4,19 +4,9 @@ import { useMemo, useState } from 'react';
 
 export function HeatMap() {
     const dailyFocusHistory = useTaskStore((state) => state.dailyFocusHistory);
+    const visits = useTaskStore((state) => state.visits);
     const [viewMode, setViewMode] = useState<'year' | 'month'>('year');
     const [currentDate, setCurrentDate] = useState(new Date());
-
-    // Calculate start date
-    const userStartDate = useMemo(() => {
-        const dates = Object.keys(dailyFocusHistory).sort();
-        if (dates.length > 0) {
-            // Parse YYYY-MM-DD manually to avoid UTC conversion
-            const [y, m, d] = dates[0].split('-').map(Number);
-            return new Date(y, m - 1, d);
-        }
-        return new Date(new Date().getFullYear(), 0, 1);
-    }, [dailyFocusHistory]);
 
     // Generate data
     const {
@@ -89,7 +79,7 @@ export function HeatMap() {
         let currentWeek: { date: string; value: number; intensity: number; month: number }[] = [];
 
         // Pad first week
-        const firstDayOfWeek = new Date(data[0].date).getDay(); // 0 = Sunday
+        const firstDayOfWeek = startDate.getDay(); // 0 = Sunday
         for (let i = 0; i < firstDayOfWeek; i++) {
             currentWeek.push({ date: '', value: 0, intensity: -1, month: -1 });
         }
@@ -118,7 +108,7 @@ export function HeatMap() {
                 if (validDays.length === 0) return;
                 const m = validDays[0].month;
                 if (m !== lastMonth) {
-                    const d = new Date(validDays[0].date);
+                    const d = new Date(currentDate.getFullYear(), m, 1);
                     monthLabels.push({
                         name: d.toLocaleString('default', { month: 'short' }),
                         index
@@ -129,7 +119,7 @@ export function HeatMap() {
         }
 
         return { weeks, months: monthLabels, totalMinutes, activeDays, viewLabel: label };
-    }, [dailyFocusHistory, viewMode, currentDate, userStartDate]);
+    }, [dailyFocusHistory, viewMode, currentDate]);
 
     // Navigation handlers
     const handlePrev = () => {
@@ -155,7 +145,7 @@ export function HeatMap() {
     const getColor = (intensity: number) => {
         switch (intensity) {
             case -1: return 'opacity-0';
-            case 0: return 'bg-[#1a1a20] border border-white/5';
+            case 0: return 'bg-[#262630] border border-white/10';
             case 1: return 'bg-green-900/40 border border-green-500/30';
             case 2: return 'bg-green-700/60 border border-green-500/50';
             case 3: return 'bg-green-500/80 border border-green-400/50 shadow-[0_0_8px_rgba(34,197,94,0.3)]';
@@ -183,8 +173,9 @@ export function HeatMap() {
                 <div className="flex flex-col gap-1 w-full sm:w-auto">
                     <h3 className="text-white font-medium text-lg flex items-center gap-2">
                         <Calendar className="w-5 h-5 text-purple-400" />
-                        Activity
+                        Your work days
                     </h3>
+                    <p className="text-sm text-gray-400">Greener means more work. A purple edge means you opened the app.</p>
 
                 </div>
 
@@ -209,13 +200,13 @@ export function HeatMap() {
 
                     {/* Date Navigation */}
                     <div className="flex items-center gap-1 bg-[#1a1a20] rounded-lg border border-white/10 px-1 py-1">
-                        <button onClick={handlePrev} className="p-1 hover:bg-white/5 rounded text-gray-400 hover:text-white">
+                        <button onClick={handlePrev} aria-label="Earlier" className="p-2 hover:bg-white/5 rounded text-gray-400 hover:text-white">
                             <ChevronLeft className="w-4 h-4" />
                         </button>
                         <span className="text-xs font-medium text-white min-w-[80px] text-center">
                             {viewLabel}
                         </span>
-                        <button onClick={handleNext} className="p-1 hover:bg-white/5 rounded text-gray-400 hover:text-white">
+                        <button onClick={handleNext} aria-label="Later" className="p-2 hover:bg-white/5 rounded text-gray-400 hover:text-white">
                             <ChevronRight className="w-4 h-4" />
                         </button>
                     </div>
@@ -227,9 +218,9 @@ export function HeatMap() {
                 <div className={`${viewMode === 'year' ? 'min-w-max' : 'w-full'}`}>
                     {/* Header Labels */}
                     {viewMode === 'year' && (
-                        <div className="flex mb-2 text-[10px] text-gray-500 h-4 relative">
+                        <div className="flex mb-2 text-xs text-gray-400 h-4 relative">
                             {months.map((month, i) => (
-                                <div key={i} className="absolute transform -translate-x-1" style={{ left: `${month.index * 14 + (i * 12)}px` }}>
+                                <div key={i} className="absolute" style={{ left: `${month.index * 14 + i * 8}px` }}>
                                     {month.name}
                                 </div>
                             ))}
@@ -239,7 +230,7 @@ export function HeatMap() {
                     {viewMode === 'month' && (
                         <div className="grid grid-cols-7 gap-1 mb-2 w-full">
                             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => (
-                                <div key={d} className="text-center text-[10px] text-gray-500 font-medium py-1">{d}</div>
+                                <div key={d} className="text-center text-xs text-gray-400 font-medium py-1">{d}</div>
                             ))}
                         </div>
                     )}
@@ -254,14 +245,9 @@ export function HeatMap() {
                                         {week.map((day, dIndex) => (
                                             <div
                                                 key={`${wIndex}-${dIndex}`}
-                                                className={`w-2.5 h-2.5 rounded-sm transition-all duration-300 group relative ${getColor(day.intensity)}`}
+                                                className={`w-2.5 h-2.5 rounded-sm group relative ${getColor(day.intensity)} ${day.intensity === 0 && visits[day.date] ? '!border-purple-400' : ''}`}
+                                                title={day.date ? `${day.date}: ${day.value} min` : undefined}
                                             >
-                                                {day.date && (
-                                                    <div className="absolute opacity-0 group-hover:opacity-100 bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded whitespace-nowrap z-50 pointer-events-none border border-white/10 shadow-xl">
-                                                        <div className="font-bold">{day.value} mins</div>
-                                                        <div className="text-[10px] text-gray-400">{day.date}</div>
-                                                    </div>
-                                                )}
                                             </div>
                                         ))}
                                     </div>
@@ -276,8 +262,9 @@ export function HeatMap() {
                                     {week.map((day, dIndex) => (
                                         <div
                                             key={`${wIndex}-${dIndex}`}
-                                            className={`h-8 w-full rounded-md flex items-center justify-center text-xs transition-all duration-300 group relative border ${day.intensity === -1 ? 'border-transparent text-transparent' :
-                                                day.intensity === 0 ? 'bg-[#1a1a20] border-white/5 text-gray-600' :
+                                            title={day.date ? `${day.date}: ${day.value} min` : undefined}
+                                            className={`${day.intensity === 0 && visits[day.date] ? '!border-purple-400 ' : ''}h-8 w-full rounded-md flex items-center justify-center text-xs transition-all duration-300 group relative border ${day.intensity === -1 ? 'border-transparent text-transparent' :
+                                                day.intensity === 0 ? 'bg-[#1a1a20] border-white/5 text-gray-400' :
                                                     day.intensity === 1 ? 'bg-green-900/40 border-green-500/30 text-green-100' :
                                                         day.intensity === 2 ? 'bg-green-800/60 border-green-500/50 text-white font-medium' :
                                                             day.intensity === 3 ? 'bg-green-600/80 border-green-400/50 text-white font-bold' :

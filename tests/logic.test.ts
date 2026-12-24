@@ -1,0 +1,52 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { clock, dayKey, daysBefore, emptyData, levelFor, liveStreak, mergeData, parseDay, parseMinutes, readData, rollover, streakAfter } from '../src/renderer/src/lib/logic.ts';
+import { escapeHtml } from '../src/renderer/src/lib/report.ts';
+import type { Task } from '../src/renderer/src/types.ts';
+
+const now = new Date(2026, 2, 10, 2, 30).getTime(); // 02:30 at night: UTC would give the day before in India
+const task = (id: string, more: Partial<Task> = {}): Task => ({ id, title: id, duration: 25, columnId: 'today', createdAt: daysBefore(20, now), ...more });
+
+test('days are local days', () => {
+    assert.equal(dayKey(now), '2026-03-10');
+    assert.equal(dayKey(parseDay('2026-03-10')), '2026-03-10');
+});
+
+test('streak counts once a day and breaks after a missed day', () => {
+    assert.equal(streakAfter(3, '2026-03-09', now), 4);
+    assert.equal(streakAfter(4, '2026-03-10', now), 4);
+    assert.equal(streakAfter(4, '2026-03-07', now), 1);
+    assert.equal(liveStreak(4, '2026-03-07', now), 0);
+});
+
+test('rollover uses the day a task entered its column, and scheduled tasks come to Today', () => {
+    const [moved, old, due, late] = rollover([
+        task('moved', { columnSince: now }),
+        task('old', { columnSince: daysBefore(1, now) }),
+        task('due', { columnId: 'backlog', scheduledDate: now }),
+        task('week', { columnId: 'this-week', columnSince: daysBefore(9, now) }),
+    ], now);
+    assert.deepEqual([moved.columnId, old.columnId, due.columnId, late.columnId], ['today', 'this-week', 'today', 'backlog']);
+});
+
+test('times and typed minutes', () => {
+    assert.deepEqual([clock(1500), clock(3723), clock(-65)], ['25:00', '1:02:03', '+01:05']);
+    assert.deepEqual([parseMinutes('00:25', 45), parseMinutes('1:30', 1), parseMinutes('abc', 15), parseMinutes('', 15)], [25, 90, 15, 15]);
+    assert.equal(levelFor(100), 2);
+});
+
+test('merging two computers loses nothing and keeps deletes', () => {
+    const a = { ...emptyData(), tasks: [task('x', { title: 'new', updatedAt: 5 }), task('only-a')], xp: 100, dailyFocusHistory: { d: 60 } };
+    const b = { ...emptyData(), tasks: [task('x', { title: 'old', updatedAt: 1 }), task('only-b'), task('gone', { updatedAt: 2 })], xp: 40, dailyFocusHistory: { d: 90 } };
+    a.deleted = { gone: 3 };
+    const m = mergeData(a, b);
+    assert.deepEqual(m.tasks.map((t) => t.title), ['new', 'only-a', 'only-b']);
+    assert.deepEqual([m.xp, m.dailyFocusHistory.d, m.lists.length], [100, 90, 2]);
+});
+
+test('a backup that is not ours is refused; an old export still loads', () => {
+    assert.equal(readData({ hello: 1 }), null);
+    assert.equal(readData('x'), null);
+    assert.equal(readData({ tasks: [task('a'), 5], sessions: [], xp: 250 })!.tasks.length, 1);
+    assert.equal(escapeHtml('<img src=x>'), '&#60;img src=x&#62;');
+});

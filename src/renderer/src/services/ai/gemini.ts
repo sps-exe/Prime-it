@@ -40,7 +40,7 @@ export async function chatWithAI(messages: ChatMessage[]): Promise<string> {
     const chatMessages = messages.filter(m => m.role !== 'system');
 
     // Build Gemini request body
-    const body: any = {
+    const body: Record<string, unknown> = {
         contents: chatMessages.map(msg => ({
             role: msg.role === 'assistant' ? 'model' : 'user',
             parts: [{ text: msg.content }]
@@ -58,22 +58,18 @@ export async function chatWithAI(messages: ChatMessage[]): Promise<string> {
         };
     }
 
-    const url = `${GEMINI_API_BASE}/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+    const url = `${GEMINI_API_BASE}/${GEMINI_MODEL}:generateContent`;
 
     try {
         const response = await fetch(url, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
             body: JSON.stringify(body),
         });
 
         if (!response.ok) {
             const errorData = await response.json().catch(() => ({}));
-            console.error('Gemini API full error:', JSON.stringify(errorData, null, 2));
-            const error: any = new Error(errorData?.error?.message || `API error ${response.status}`);
-            error.status = response.status;
-            error.code = errorData?.error?.code;
-            error.details = errorData?.error?.details;
+            const error = Object.assign(new Error(errorData?.error?.message || `API error ${response.status}`), { status: response.status });
             throw error;
         }
 
@@ -85,7 +81,7 @@ export async function chatWithAI(messages: ChatMessage[]): Promise<string> {
         }
 
         return text;
-    } catch (error: any) {
+    } catch (error) {
         console.error('Gemini API Error:', error);
         throw error;
     }

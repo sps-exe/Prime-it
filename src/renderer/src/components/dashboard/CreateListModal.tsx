@@ -24,9 +24,19 @@ const COLORS = [
     { id: 'orange', value: 'bg-orange-500' },
 ];
 
+const shrink = async (file: File) => {
+    const image = await createImageBitmap(file);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 64;
+    const side = Math.min(image.width, image.height);
+    canvas.getContext('2d')!.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 64, 64);
+    return canvas.toDataURL('image/png');
+};
+
 export function CreateListModal({ isOpen, onClose, onConfirm, listToEdit }: CreateListModalProps) {
     const [title, setTitle] = useState('');
     const [selectedColor, setSelectedColor] = useState(COLORS[3]); // Default Purple
+    const [icon, setIcon] = useState<string | undefined>();
 
     useEffect(() => {
         if (isOpen) {
@@ -34,9 +44,11 @@ export function CreateListModal({ isOpen, onClose, onConfirm, listToEdit }: Crea
                 setTitle(listToEdit.name);
                 const colorObj = COLORS.find(c => c.value === listToEdit.color) || COLORS[3];
                 setSelectedColor(colorObj);
+                setIcon(listToEdit.icon);
             } else {
                 setTitle('');
                 setSelectedColor(COLORS[3]);
+                setIcon(undefined);
             }
         }
     }, [isOpen, listToEdit]);
@@ -47,7 +59,7 @@ export function CreateListModal({ isOpen, onClose, onConfirm, listToEdit }: Crea
         e.preventDefault();
         if (!title.trim()) return;
 
-        onConfirm(title, selectedColor.value);
+        onConfirm(title, selectedColor.value, icon);
         onClose();
     };
 
@@ -58,27 +70,24 @@ export function CreateListModal({ isOpen, onClose, onConfirm, listToEdit }: Crea
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
-                <div className="flex justify-end p-4">
-                    <button onClick={onClose} className="text-gray-500 hover:text-white transition-colors">
-                        <X className="w-5 h-5" />
-                    </button>
+                <div className="flex justify-end p-3">
+                    <button onClick={onClose} className="btn"><X className="w-4 h-4" /> Close</button>
                 </div>
 
-                <div className="px-10 pb-10 text-center">
+                <div className="px-8 pb-8 text-center">
                     <h2 className="text-xl font-bold text-white mb-8">
                         {listToEdit ? 'Edit list' : 'Create a new list'}
                     </h2>
 
-                    {/* Icon Upload Placeholder */}
-                    <div className="flex flex-col items-center mb-8 group cursor-pointer">
-                        <div className="w-16 h-16 rounded-full bg-purple-500/20 flex items-center justify-center mb-3 group-hover:bg-purple-500/30 transition-colors">
-                            <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center text-white">
-                                <ImageIcon className="w-4 h-4" />
-                            </div>
-                        </div>
-                        <span className="text-xs font-bold text-gray-300">UPLOAD AN ICON</span>
-                        <span className="text-[10px] text-gray-500">Optional (jpg, png, svg)</span>
-                    </div>
+                    {/* Picture for the list: shrunk to 64px so it stays small in storage */}
+                    <label className="flex flex-col items-center mb-5 cursor-pointer">
+                        {icon
+                            ? <img src={icon} alt="" className="w-16 h-16 rounded-full object-cover mb-2" />
+                            : <span className="w-16 h-16 rounded-full bg-purple-500/20 flex items-center justify-center mb-2"><ImageIcon className="w-6 h-6" /></span>}
+                        <span className="text-sm font-bold text-gray-200 underline">{icon ? 'Change picture' : 'Add a picture (optional)'}</span>
+                        <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && shrink(e.target.files[0]).then(setIcon, () => setIcon(undefined))} />
+                    </label>
+                    {icon && <button type="button" className="text-sm underline text-gray-400 mb-3" onClick={() => setIcon(undefined)}>Remove picture</button>}
 
                     {/* Color Picker */}
                     <div className="mb-6">
@@ -88,9 +97,11 @@ export function CreateListModal({ isOpen, onClose, onConfirm, listToEdit }: Crea
                                 <button
                                     key={color.id}
                                     type="button"
+                                    aria-label={color.id}
+                                    aria-pressed={selectedColor.id === color.id}
                                     onClick={() => setSelectedColor(color)}
                                     className={clsx(
-                                        "w-6 h-6 rounded-full transition-transform hover:scale-110",
+                                        "w-9 h-9 rounded-full border border-white/20 transition-transform hover:scale-110",
                                         color.value,
                                         selectedColor.id === color.id ? "ring-2 ring-offset-2 ring-offset-[#1a1a20] ring-purple-400 scale-110" : ""
                                     )}
@@ -100,12 +111,13 @@ export function CreateListModal({ isOpen, onClose, onConfirm, listToEdit }: Crea
                     </div>
 
                     {/* Form */}
-                    <form onSubmit={handleConfirm} className="space-y-8">
+                    <form onSubmit={handleConfirm} className="space-y-5">
                         <Input
-                            placeholder="Enter your list title"
+                            placeholder="Name your list, like School"
+                            maxLength={40}
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
-                            className="text-center bg-[#0f0f13] border-white/10 text-white placeholder:text-gray-500 focus:border-purple-500"
+                            className="text-center bg-[#0f0f13] border-white/10 text-white placeholder:text-gray-400 focus:border-purple-500"
                             autoFocus
                         />
 

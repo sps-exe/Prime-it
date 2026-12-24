@@ -43,9 +43,9 @@ export default function SetupProfilePage() {
 
             completeOnboarding();
             navigate('/dashboard');
-        } catch (err: any) {
+        } catch (err) {
             console.error('Profile Setup Error:', err);
-            setError(err.message || 'Failed to save username');
+            setError(err instanceof Error ? err.message : 'Could not save your name');
         } finally {
             setLoading(false);
         }
@@ -57,14 +57,8 @@ export default function SetupProfilePage() {
     }
 
     return (
-        <div className="h-screen w-full flex items-center justify-center bg-[#0a0a0f] text-white overflow-hidden relative">
-            {/* Background Blobs */}
-            <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] bg-purple-600/20 rounded-full blur-[120px] pointer-events-none" />
-            <div className="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[100px] pointer-events-none" />
-            <div className="absolute top-[30%] right-[20%] w-[300px] h-[300px] bg-pink-600/10 rounded-full blur-[80px] pointer-events-none" />
-
-            <div className="w-full max-w-md z-10 p-8">
-                <div className="text-center mb-10">
+        <div>
+                <div className="text-center mb-6">
                     <div className="inline-flex items-center gap-2 bg-purple-500/10 border border-purple-500/20 rounded-full px-4 py-1.5 mb-4">
                         <Sparkles className="w-4 h-4 text-purple-400" />
                         <span className="text-sm text-purple-300 font-medium">Almost there!</span>
@@ -73,7 +67,7 @@ export default function SetupProfilePage() {
                         What should we call you?
                     </h1>
                     <p className="text-gray-400">
-                        Pick a display name for your dashboard
+                        Type your name, then press the button.
                     </p>
                 </div>
 
@@ -87,23 +81,23 @@ export default function SetupProfilePage() {
                         )}
 
                         <div className="space-y-2">
-                            <label className="text-xs font-bold text-gray-500 uppercase tracking-wider ml-1">
+                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">
                                 Your Name
                             </label>
                             <div className="relative">
-                                <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+                                <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                                 <input
                                     type="text"
                                     required
                                     value={username}
                                     onChange={(e) => setUsername(e.target.value)}
-                                    className="w-full bg-[#0a0a0f] border border-white/10 rounded-xl py-3.5 pl-12 pr-4 text-white focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all placeholder:text-gray-600 text-lg"
+                                    className="w-full bg-[#0a0a0f] border border-white/10 rounded-xl py-3.5 pl-12 pr-4 text-white focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all placeholder:text-gray-400 text-lg"
                                     placeholder="Enter your name"
                                     autoFocus
                                     maxLength={20}
                                 />
                             </div>
-                            <p className="text-xs text-gray-500 ml-1">
+                            <p className="text-xs text-gray-400 ml-1">
                                 {username.length}/20 characters
                             </p>
                         </div>
@@ -124,7 +118,6 @@ export default function SetupProfilePage() {
                         </button>
                     </form>
                 </div>
-            </div>
         </div>
     );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Download, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { bridge, invoke } from '../lib/env';
 
 export function UpdateNotification() {
     const [updateReady, setUpdateReady] = useState(false);
@@ -8,27 +9,25 @@ export function UpdateNotification() {
 
     useEffect(() => {
         const handleUpdateAvailable = () => {
-            console.log('Update available!');
             setShow(true);
         };
 
         const handleUpdateDownloaded = () => {
-            console.log('Update downloaded and ready to install!');
             setUpdateReady(true);
             setShow(true);
         };
 
-        window.ipcRenderer?.on('update-available', handleUpdateAvailable);
-        window.ipcRenderer?.on('update-downloaded', handleUpdateDownloaded);
+        bridge?.on('update-available', handleUpdateAvailable);
+        bridge?.on('update-downloaded', handleUpdateDownloaded);
 
         return () => {
-            window.ipcRenderer?.off('update-available', handleUpdateAvailable);
-            window.ipcRenderer?.off('update-downloaded', handleUpdateDownloaded);
+            bridge?.off('update-available', handleUpdateAvailable);
+            bridge?.off('update-downloaded', handleUpdateDownloaded);
         };
     }, []);
 
     const installUpdate = () => {
-        window.ipcRenderer?.invoke('install-update');
+        void invoke('install-update');
     };
 
     const close = () => {
@@ -80,14 +79,14 @@ export function UpdateNotification() {
                         {!updateReady && (
                             <button
                                 onClick={close}
-                                className="text-xs text-gray-500 hover:text-white underline"
+                                className="text-xs text-gray-400 hover:text-white underline"
                             >
                                 Dismiss
                             </button>
                         )}
                     </div>
 
-                    <button onClick={close} className="text-gray-500 hover:text-white">
+                    <button onClick={close} className="text-gray-400 hover:text-white">
                         <X className="w-4 h-4" />
                     </button>
                 </div>

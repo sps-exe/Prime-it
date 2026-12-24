@@ -49,14 +49,7 @@ export async function openCheckout(config: PaymentConfig): Promise<void> {
         url.searchParams.set('checkout[custom][user_id]', userId);
     }
 
-    // Open in external browser (Electron shell)
-    if (typeof window !== 'undefined' && (window as any).ipcRenderer) {
-        // Electron: use shell.openExternal
-        await (window as any).ipcRenderer.invoke('open-external', url.toString());
-    } else {
-        // Fallback: open in new tab
-        window.open(url.toString(), '_blank');
-    }
+    openExternal(url.toString());
 }
 
 /**
@@ -74,13 +67,13 @@ export function getCheckoutUrl(): string {
 }
 
 import { supabase } from '../../lib/supabase';
+import { openExternal } from '../../lib/env';
 
 /**
  * Verify subscription status from Supabase
  * Uses direct REST API to avoid Supabase JS client session timeout issues
  */
 export async function verifySubscription(userId: string): Promise<'free' | 'pro' | 'lifetime'> {
-    console.log('[Payment] Checking subscription for user:', userId);
 
     const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
     const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -96,7 +89,7 @@ export async function verifySubscription(userId: string): Promise<'free' | 'pro'
             accessToken = sessionData.session.access_token;
         }
     } catch {
-        console.log('[Payment] Session timeout, using anon key');
+        console.warn('No session yet; asking without one.');
     }
 
     try {
@@ -114,12 +107,10 @@ export async function verifySubscription(userId: string): Promise<'free' | 'pro'
         );
 
         if (!res.ok) {
-            console.log('[Payment] Subscription check returned:', res.status);
             return 'free';
         }
 
         const data = await res.json();
-        console.log('[Payment] Subscription data:', data);
 
         if (data && data.status === 'active') {
             if (data.variant_id === 'lifetime_license') {

@@ -1,27 +1,31 @@
 {
   "name": "prime-it",
   "productName": "Prime-it",
-  "description": "The ultimate productivity app for high achievers.",
+  "description": "Plan your tasks, focus on one at a time, and see your progress.",
   "author": "Prime It Team",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sps-exe/House-Of-Phoenix.git"
+    "url": "https://github.com/sps-exe/Prime-it.git"
   },
   "bugs": {
-    "url": "https://github.com/sps-exe/House-Of-Phoenix/issues"
+    "url": "https://github.com/sps-exe/Prime-it/issues"
   },
   "scripts": {
     "dev": "vite",
+    "test": "node --experimental-strip-types --test \"tests/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
     "build": "tsc && vite build && electron-builder",
     "build:mac": "tsc && vite build && electron-builder --mac",
     "build:win": "tsc && vite build && electron-builder --win",
     "build:linux": "tsc && vite build && electron-builder --linux",
     "build:all": "tsc && vite build && electron-builder -mwl",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:app": "tsc && vite build",
+    "build:demo": "vite build --config vite.demo.config.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -42,6 +46,7 @@
     "zustand": "^5.0.11"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@tailwindcss/postcss": "^4.1.18",
     "@types/react": "^18.2.64",
     "@types/react-dom": "^18.2.21",
@@ -63,5 +68,8 @@
     "vite-plugin-electron": "^0.28.6",
     "vite-plugin-electron-renderer": "^0.14.5"
   },
-  "main": "dist-electron/main.js"
+  "main": "dist-electron/main.js",
+  "engines": {
+    "node": ">=22.6"
+  }
 }

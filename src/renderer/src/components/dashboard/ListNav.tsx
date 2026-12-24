@@ -1,4 +1,5 @@
-import { Plus } from 'lucide-react';
+import { Plus, Folders, Archive } from 'lucide-react';
+import { clsx } from 'clsx';
 
 interface ListNavProps {
     onCreateList: () => void;
@@ -7,32 +8,12 @@ interface ListNavProps {
 }
 
 export function ListNav({ onCreateList, currentView, onViewChange }: ListNavProps) {
-
+    const tab = (view: ListNavProps['currentView']) => clsx('btn w-full !justify-start', currentView === view && '!border-purple-500');
     return (
-        <div className="space-y-3">
-            <button
-                onClick={onCreateList}
-                className="w-full bg-[#0f0f13] border border-purple-500/20 hover:bg-[#1a1a20] rounded-xl p-4 flex items-center justify-between group transition-all"
-            >
-                <span className="text-white font-medium">Create List (+)</span>
-                <div className="w-6 h-6 rounded-full border border-gray-600 flex items-center justify-center group-hover:border-white transition-colors">
-                    <Plus className="w-4 h-4 text-gray-400 group-hover:text-white" />
-                </div>
-            </button>
-
-            <button
-                onClick={() => onViewChange('active')}
-                className={`w-full bg-[#0f0f13] border ${currentView === 'active' ? 'border-purple-500/50 bg-[#1a1a20]' : 'border-purple-500/20'} hover:bg-[#1a1a20] rounded-xl p-4 flex items-center justify-between group transition-all text-left`}
-            >
-                <span className={`${currentView === 'active' ? 'text-white' : 'text-gray-400'} group-hover:text-white font-medium`}>List</span>
-            </button>
-
-            <button
-                onClick={() => onViewChange('archived')}
-                className={`w-full bg-[#0f0f13] border ${currentView === 'archived' ? 'border-purple-500/50 bg-[#1a1a20]' : 'border-purple-500/20'} hover:bg-[#1a1a20] rounded-xl p-4 flex items-center justify-between group transition-all text-left`}
-            >
-                <span className={`${currentView === 'archived' ? 'text-white' : 'text-gray-400'} group-hover:text-white font-medium`}>Archived</span>
-            </button>
+        <div className="space-y-2">
+            <button onClick={onCreateList} className="btn w-full !justify-start"><Plus className="w-4 h-4" /> New list</button>
+            <button onClick={() => onViewChange('active')} aria-pressed={currentView === 'active'} className={tab('active')}><Folders className="w-4 h-4" /> My lists</button>
+            <button onClick={() => onViewChange('archived')} aria-pressed={currentView === 'archived'} className={tab('archived')}><Archive className="w-4 h-4" /> Archived</button>
         </div>
     );
 }

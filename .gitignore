@@ -26,3 +26,8 @@ dist-ssr
 .env.*
 release
 
+website/demo
+.env
+.smoke
+!.env.example
+dist-electron
