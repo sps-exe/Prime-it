@@ -119,7 +119,7 @@ export default function FocusModePage() {
                     {!isDemo && <img src={reward.gif} alt="" className="w-full max-h-48 object-cover rounded-xl mx-auto" onError={(e) => (e.currentTarget.hidden = true)} />}
                     <p className="text-emerald-300">{early >= 1 && reward.taken >= 60 ? `You finished ${early} min early!` : 'You finished it!'}</p>
                     {reward.milestone > 0 && <p className="rounded-full bg-gradient-to-r from-purple-600 to-blue-600 py-2 font-bold">{reward.milestone} tasks done in total!</p>}
-                    <p className="font-bold">+{reward.xp} points{reward.multiplier > 1 && ` (${reward.multiplier}x streak bonus)`} · {reward.streak} day streak</p>
+                    <p className="font-bold">+{reward.xp} points{reward.multiplier > 1 && ` (extra for your streak)`} · {reward.streak} days in a row</p>
                     <button className="btn btn-main w-full !min-h-14 text-lg" autoFocus onClick={() => nextTask(false)}>
                         <SkipForward className="w-5 h-5" /> {next ? 'Next task' : 'All done'}
                     </button>
