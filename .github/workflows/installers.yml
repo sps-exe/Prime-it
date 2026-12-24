@@ -1,0 +1,46 @@
+name: Installers
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - name: Open the app and use it
+        run: |
+          npm run build:app
+          npm install --no-save playwright-core@1
+          node tests/smoke.mjs
+      - name: Build the installer
+        shell: bash
+        run: npm run build:app && npx electron-builder --publish never
+        env:
+          # Public client settings, set under Settings > Secrets and variables > Actions > Variables.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_UPI_ID: ${{ vars.VITE_UPI_ID }}
+          VITE_PAYEE_NAME: ${{ vars.VITE_PAYEE_NAME }}
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Prime-it-${{ runner.os }}
+          path: |
+            release/*/*.exe
+            release/*/*.dmg
+            release/*/latest*.yml
+          if-no-files-found: error

@@ -24,53 +24,33 @@
 
     <div class="space-y-8 text-gray-400">
         <section>
-            <h2 class="text-2xl font-bold text-white mb-4">1. Overview</h2>
-            <p>Prime-it ("the App") is a productivity tool designed to respect your privacy. We believe your data
-                belongs to you. This policy outlines what data we collect and how we use it.</p>
+            <h2 class="text-xl font-bold text-white mb-2">1. Where your data lives</h2>
+            <p>Tasks, lists, history and points are saved on your computer. If you have Pro, a copy is also saved to our database (Supabase) so it can be synced; database rules let only your account read it. It is not end-to-end encrypted. The browser demo keeps its sample data in your browser and sends nothing.</p>
         </section>
 
         <section>
-            <h2 class="text-2xl font-bold text-white mb-4">2. Data Collection & Storage</h2>
-            <ul class="list-disc list-inside space-y-3 ml-2">
-                <li><strong class="text-indigo-400">Local Data:</strong> Your tasks, settings, and focus history are
-                    stored primarily on your local device. We do not have access to this raw data by default.</li>
-                <li><strong class="text-indigo-400">Cloud Sync (Encrypted):</strong> If you enable Cloud Sync, your
-                    tasks and lists are stored securely in our database (Supabase). This data is protected by Row Level
-                    Security (RLS), meaning only you can access it.</li>
-                <li><strong class="text-indigo-400">Account Info:</strong> We store your email address and subscription
-                    status to manage your Pro access.</li>
-            </ul>
+            <h2 class="text-xl font-bold text-white mb-2">2. Account</h2>
+            <p>Signing in stores your email address, display name and plan in Supabase.</p>
         </section>
 
         <section>
-            <h2 class="text-2xl font-bold text-white mb-4">3. Third-Party Services</h2>
-            <p class="mb-4">We partner with trusted services to provide Prime-it's features:</p>
-            <ul class="list-disc list-inside space-y-3 ml-2">
-                <li><strong class="text-white">Supabase:</strong> Provides secure authentication and database hosting.
-                </li>
-                <li><strong class="text-white">LemonSqueezy:</strong> Handles all payments and subscriptions. We
-                    <strong>never</strong> see or store your credit card information.</li>
-                <li><strong class="text-white">OpenAI:</strong> Powers the "AI Coach". When you use this feature, your
-                    task data is sent to OpenAI for processing. This data is <strong>not</strong> used to train their
-                    models.</li>
-            </ul>
+            <h2 class="text-xl font-bold text-white mb-2">3. Payments</h2>
+            <p>You pay by UPI (or by card through LemonSqueezy, where offered). The app never sees card or bank details. For UPI you email us a screenshot of the payment, and we read it to send you a key.</p>
         </section>
 
         <section>
-            <h2 class="text-2xl font-bold text-white mb-4">4. Your Rights</h2>
-            <p>You maintain full ownership of your data.</p>
-            <ul class="list-disc list-inside space-y-2 ml-4 mt-2">
-                <li>You can export or delete your account at any time.</li>
-                <li>You can request a copy of all data synced to our cloud.</li>
-                <li>Local data can be wiped by uninstalling the application.</li>
-            </ul>
+            <h2 class="text-xl font-bold text-white mb-2">4. AI Coach</h2>
+            <p>The AI Coach is optional. With your own Google Gemini key, your question and your task list are sent from your computer to Google, under Google's terms for your key.</p>
         </section>
 
         <section>
-            <h2 class="text-2xl font-bold text-white mb-4">5. Contact Us</h2>
-            <p>If you have any questions about this policy, please reach out to us at <a
-                    href="mailto:support@prime-it.app"
-                    class="text-indigo-400 hover:text-indigo-300 underline">support@prime-it.app</a>.</p>
+            <h2 class="text-xl font-bold text-white mb-2">5. Your choices</h2>
+            <p>You can save a backup file at any time. Uninstalling may leave the data folder behind. To delete your account and the online copy, email us.</p>
+        </section>
+
+        <section>
+            <h2 class="text-xl font-bold text-white mb-2">6. Contact</h2>
+            <p>Write to the email address shown on the app's Upgrade screen.</p>
         </section>
     </div>
 </body>

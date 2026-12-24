@@ -1,48 +1,29 @@
-# Prime-it 🚀
+# Prime-it
 
-**Master Your Chaos.**
-Prime-it is a high-performance productivity command center for desktop. It combines task management, focus timers, AI coaching, and gamification into a single, beautiful interface.
+**Master your chaos.** A desktop app for Windows and Mac: plan tasks, do one at a time with a timer in a small always-on-top window, and see your progress.
 
-![Dashboard](website/dashboard.png)
+[Website](https://sps-exe.github.io/Prime-it/) · [Try it in your browser](https://sps-exe.github.io/Prime-it/demo/) (sample data) · [Releases](https://github.com/sps-exe/Prime-it/releases)
 
-## ✨ Features
+![Prime-it home screen with sample data](website/dashboard.png)
 
-- **🎯 Command Center:** A unified Kanban board for all your tasks, habits, and goals.
-- **⏱️ Hyper-Focus Mode:** Built-in Pomodoro timer that blocks distractions and tracks your flow state.
-- **🤖 AI Coach:** Intelligent insights to prevent burnout and optimize your schedule.
-- **📊 Analytics:** Visualize your productivity peaks and trends over time.
-- **🎮 Gamification:** Earn XP, level up, and unlock achievements as you complete tasks.
-- **📱 Mobile Payment:** Seamless "Scan to Pay" integration for Pro features.
+## What it does
 
-## 🛠️ Tech Stack
+- Lists with a board: Later, This Week, Today, Done. Notes, small steps, due dates, voice typing where the system allows it.
+- Timer as a side panel or tiny window, breaks, points, levels, streaks, activity map, reports with PDF.
+- Backup file you can save and load.
+- Pro (₹399 once, UPI, key sent by hand): AI coach with your own Google Gemini key, reports for all history, cloud sync.
 
-- **Core:** Electron, React, TypeScript, Vite
-- **State:** Zustand (Local + IPC Persistence)
-- **Database:** Supabase (PostgreSQL + RLS)
-- **Payments:** LemonSqueezy (Webhooks + API)
-- **Styling:** TailwindCSS, Framer Motion
-
-## 📦 Installation
-
-To build the app locally:
+## Run it
 
 ```bash
-# Install dependencies
 npm install
-
-# Run in development mode
-npm run dev
-
-# Build for production (Mac/Windows)
-npm run build
+npm run dev          # the desktop app
+npm test && npm run lint
+npm run build        # installers, in release/
 ```
 
-## 🔐 Security
+Node 22.6 or newer. Accounts and Pro need a Supabase project: copy `.env.example` to `.env` and run the files in `supabase/migrations` in order. Without it the app works on one computer, with no sign-in.
 
-- **RLS Enabled:** All user data is row-level secured in Supabase.
-- **Secure Payments:** Handled via LemonSqueezy's secure checkout.
-- **Local-First feel:** Optimistic UI updates for instant feedback.
+Built with Electron, React, TypeScript, Vite, Zustand, Tailwind and Supabase. Installers are not code-signed, so Windows and macOS warn on first start.
 
-## 📄 License
-
-Copyright © 2026 Prime-it Inc. All rights reserved.
+Copyright © 2026 Prime-it. All rights reserved.
