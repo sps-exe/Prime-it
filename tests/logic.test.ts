@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { clock, dayKey, daysBefore, emptyData, levelFor, liveStreak, mergeData, parseDay, parseMinutes, readData, rollover, streakAfter } from '../src/renderer/src/lib/logic.ts';
-import { authMessage } from '../src/renderer/src/lib/logic.ts';
+import { authMessage, countersOf, forgetSession, restoreBackup, signedOut, stable, undoRestore } from '../src/renderer/src/lib/logic.ts';
+import { change } from '../supabase/functions/lemonsqueezy-webhook/event.ts';
 import { escapeHtml } from '../src/renderer/src/lib/report.ts';
 import type { Task } from '../src/renderer/src/types.ts';
 
@@ -56,4 +57,41 @@ test('sign-in errors are said in plain words', () => {
     assert.equal(authMessage(new Error('Invalid login credentials')), 'Wrong email or password. Try again.');
     assert.equal(authMessage(new Error('Password should be at least 6 characters')), 'Password should be at least 6 characters');
     assert.equal(authMessage(undefined), 'Something went wrong. Try again.');
+});
+
+test('two devices offline add up, and the longer streak of the same day wins', () => {
+    const base = { ...emptyData(), xp: 100, totalTasksCompleted: 10, dailyFocusHistory: { d: 1800 } };
+    const a = { ...base, xp: 150, totalTasksCompleted: 12, dailyFocusHistory: { d: 3600 }, streak: 1, lastStreakDate: '2026-03-10' };
+    const b = { ...base, xp: 125, totalTasksCompleted: 11, dailyFocusHistory: { d: 3600 }, streak: 10, lastStreakDate: '2026-03-10' };
+    const m = mergeData(a, b, countersOf(base));
+    assert.deepEqual([m.xp, m.totalTasksCompleted, m.dailyFocusHistory.d, m.streak], [175, 13, 5400, 10]);
+    assert.equal(mergeData(m, m, countersOf(m)).xp, 175, 'syncing again adds nothing');
+    assert.equal(stable({ b: 1, a: [{ d: 1, c: 2 }] }), stable({ a: [{ c: 2, d: 1 }], b: 1 }));
+});
+
+test('a restored backup survives sync, and so does undoing it', () => {
+    const backup = { ...emptyData(), tasks: [task('t', { updatedAt: 1 })] };
+    const before = { ...emptyData(), deleted: { t: 5 } };
+    const cloud = before;
+    const after = restoreBackup(before, backup, 10);
+    assert.equal(mergeData(after, cloud).tasks.length, 1);
+    assert.equal(mergeData(undoRestore(before, after, 20), after).tasks.length, 0);
+});
+
+test('offline is not signed out, sign-out forgets the login, old done tasks are already paid', () => {
+    assert.equal(signedOut('INITIAL_SESSION', false), false);
+    assert.equal(signedOut('SIGNED_OUT', false), true);
+    const removed: string[] = [];
+    forgetSession({ removeItem: (k) => removed.push(k) }, ['sb-abc-auth-token', 'prime-it-task-storage']);
+    assert.deepEqual(removed, ['sb-abc-auth-token']);
+    assert.equal(readData({ tasks: [task('x', { columnId: 'done' })] })!.tasks[0].rewarded, true);
+});
+
+test('webhook: orders, other products and cancelled subscriptions', () => {
+    const order = { id: 77, attributes: { customer_id: 3, first_order_item: { variant_id: 5 } } };
+    const saved = change('order_created', order, ['5']);
+    assert.equal(saved.kind === 'save' && saved.row.order_id, '77');
+    assert.equal(change('order_created', order, ['6']).kind, 'ignore');
+    const cancelled = change('subscription_cancelled', { attributes: { variant_id: 5, status: 'cancelled' } }, ['5']);
+    assert.equal(cancelled.kind === 'update' && cancelled.row.status, 'active');
 });

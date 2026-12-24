@@ -1,5 +1,6 @@
 import type { User } from '@supabase/supabase-js';
 import { supabase } from './supabase';
+import { forgetSession } from './logic';
 
 const person = (id: string, name: string, email: string) =>
     ({ id, email, user_metadata: { first_name: name }, app_metadata: {}, aud: 'none', created_at: '' }) as unknown as User;
@@ -23,7 +24,8 @@ export const auth = {
             useTaskStore.getState().pauseTimer();
             if (useUserStore.getState().user?.id !== localUser.id) {
                 await Promise.race([syncNow(), new Promise((r) => setTimeout(r, 4000))]);
-                await Promise.race([supabase.auth.signOut(), new Promise((r) => setTimeout(r, 4000))]);
+                await Promise.race([supabase.auth.signOut({ scope: 'local' }), new Promise((r) => setTimeout(r, 4000))]);
+                forgetSession(localStorage, Object.keys(localStorage));
                 localStorage.removeItem('gemini_api_key');
                 useTaskStore.getState().switchOwner('signed-out');
                 useTaskStore.getState().setTier('free');

@@ -105,12 +105,19 @@ export function readData(raw: unknown): UserData | null {
         .map((t) => ({ ...t, columnId: COLUMN_IDS.includes(t.columnId) ? t.columnId : 'backlog', duration: Number(t.duration) || 25, createdAt: Number(t.createdAt) || Date.now() }));
     out.lists = Array.isArray(out.lists) ? out.lists.filter((l) => ok(l) && typeof l.name === 'string') : emptyData().lists;
     out.sessions = Array.isArray(out.sessions) ? out.sessions.filter((s: FocusSession) => ok(s)) : [];
+    out.tasks = markRewarded(out.tasks);
     out.level = levelFor(Number(out.xp) || 0);
     return out;
 }
 
-/** Puts two copies together: nothing is lost, the newer edit wins, deletes stay deleted. */
-export function mergeData(a: UserData, b: UserData): UserData {
+type Counters = Pick<UserData, 'xp' | 'totalTasksCompleted' | 'dailyFocusHistory'>;
+export const countersOf = (d: UserData): Counters => ({ xp: d.xp, totalTasksCompleted: d.totalTasksCompleted, dailyFocusHistory: d.dailyFocusHistory });
+
+/**
+ * Puts two copies together: nothing is lost, the newer edit wins, deletes stay deleted.
+ * With `base` (what both sides last agreed on) points, finished tasks and time add up.
+ */
+export function mergeData(a: UserData, b: UserData, base?: Counters): UserData {
     const deleted = { ...b.deleted };
     for (const [id, at] of Object.entries(a.deleted)) deleted[id] = Math.max(at, deleted[id] ?? 0);
     const byId = <T extends { id: string; updatedAt?: number }>(x: T[], y: T[]) => {
@@ -121,10 +128,12 @@ export function mergeData(a: UserData, b: UserData): UserData {
         }
         return [...map.values()].filter((i) => !(deleted[i.id] >= (i.updatedAt ?? 0)));
     };
+    // shortcut: the same task finished on two devices counts twice; keep per-task awards if that matters.
+    const sum = (x: number, y: number, old?: number) => (base ? Math.max(0, x + y - (old ?? 0)) : Math.max(x, y));
     const history = { ...a.dailyFocusHistory };
-    for (const [day, secs] of Object.entries(b.dailyFocusHistory)) history[day] = Math.max(secs, history[day] ?? 0);
-    const newer = a.lastStreakDate >= b.lastStreakDate ? a : b;
-    const xp = Math.max(a.xp, b.xp);
+    for (const [day, secs] of Object.entries(b.dailyFocusHistory)) history[day] = sum(history[day] ?? 0, secs, base?.dailyFocusHistory[day]);
+    const newer = a.lastStreakDate > b.lastStreakDate || (a.lastStreakDate === b.lastStreakDate && a.streak >= b.streak) ? a : b;
+    const xp = sum(a.xp, b.xp, base?.xp);
     return {
         tasks: byId(a.tasks, b.tasks),
         lists: byId(a.lists, b.lists),
@@ -134,12 +143,51 @@ export function mergeData(a: UserData, b: UserData): UserData {
         deleted,
         streak: newer.streak,
         lastStreakDate: newer.lastStreakDate,
-        longestStreak: Math.max(a.longestStreak, b.longestStreak),
-        totalTasksCompleted: Math.max(a.totalTasksCompleted, b.totalTasksCompleted),
+        longestStreak: Math.max(a.longestStreak, b.longestStreak, newer.streak),
+        totalTasksCompleted: sum(a.totalTasksCompleted, b.totalTasksCompleted, base?.totalTasksCompleted),
         lastMilestone: Math.max(a.lastMilestone, b.lastMilestone),
         xp,
         level: levelFor(xp),
     };
+}
+
+/** JSON with sorted keys: the database hands keys back in its own order. */
+export const stable = (value: unknown) => JSON.stringify(value, (_, v) =>
+    (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([x], [y]) => (x < y ? -1 : 1))) : v));
+
+/** Adds a backup to what is here. What it brings back is stamped now, so an old delete cannot remove it again. */
+export function restoreBackup(before: UserData, backup: UserData, now = Date.now()): UserData {
+    const merged = mergeData({ ...before, deleted: {} }, { ...backup, deleted: {} });
+    const stamp = <T extends { id: string }>(items: T[], old: T[]) => {
+        const had = new Set(old);
+        return items.map((i) => (had.has(i) ? i : { ...i, updatedAt: now }));
+    };
+    const deleted = { ...before.deleted };
+    for (const item of [...merged.tasks, ...merged.lists]) delete deleted[item.id];
+    return { ...merged, deleted, tasks: stamp(merged.tasks, before.tasks), lists: stamp(merged.lists, before.lists) };
+}
+
+/** Takes a restore back in a way that sync does not undo. */
+export function undoRestore(before: UserData, after: UserData, now = Date.now()): UserData {
+    const deleted = { ...before.deleted };
+    const back = <T extends { id: string }>(old: T[], restored: T[]) => {
+        const had = new Map(old.map((i) => [i.id, i]));
+        for (const i of restored) if (!had.has(i.id)) deleted[i.id] = now;
+        const changed = new Set(restored.filter((i) => had.has(i.id) && had.get(i.id) !== i).map((i) => i.id));
+        return old.map((i) => (changed.has(i.id) ? { ...i, updatedAt: now } : i));
+    };
+    return { ...before, tasks: back(before.tasks, after.tasks), lists: back(before.lists, after.lists), deleted };
+}
+
+/** Tasks finished before points were tracked have had their reward. */
+export const markRewarded = (tasks: Task[]) => tasks.map((t) => (t.columnId === 'done' && !t.rewarded ? { ...t, rewarded: true } : t));
+
+/** Only a real sign-out logs out. No session at start can simply mean no internet. */
+export const signedOut = (event: string, hasSession: boolean) => !hasSession && event === 'SIGNED_OUT';
+
+/** Removes the saved login, which supabase keeps when its sign-out call cannot reach the server. */
+export function forgetSession(storage: Pick<Storage, 'removeItem'>, keys: string[]) {
+    for (const key of keys) if (/^sb-.+-auth-token/.test(key)) storage.removeItem(key);
 }
 
 /** A sign-in error in words a child can act on. */

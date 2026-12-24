@@ -21,6 +21,7 @@ import { Notices } from './components/Notices';
 import { hasAccounts, isDemo } from './lib/env';
 import { demoUser, localUser } from './lib/auth';
 import { startSync } from './lib/sync';
+import { signedOut } from './lib/logic';
 
 /** Loads the plan of a signed-in account and shows that account's data. */
 async function openAccount(user: User) {
@@ -28,6 +29,7 @@ async function openAccount(user: User) {
     useTaskStore.getState().markVisit();
     useTaskStore.getState().rolloverTasks();
     const tier = await verifySubscription(user.id);
+    if (!tier || useTaskStore.getState().ownerId !== user.id) return;
     useUserStore.getState().setProfile({ email: user.email ?? '', tier });
     useTaskStore.getState().setTier(tier);
 }
@@ -70,7 +72,7 @@ function App() {
                 // Calling Supabase inside this callback deadlocks, so leave it first.
                 setTimeout(() => {
                     if (!session?.user) {
-                        if (event === 'INITIAL_SESSION' || event === 'SIGNED_OUT') useUserStore.getState().logout();
+                        if (signedOut(event, false)) useUserStore.getState().logout();
                         setIsReady(true);
                         return;
                     }

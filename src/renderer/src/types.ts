@@ -58,6 +58,7 @@ export interface TimerState {
     remaining: number; // seconds left; below zero in focus mode means over time
     duration: number; // total duration for progress calculation
     since: number | null; // wall clock moment counted up to
+    awayTask?: string | null;
     away: number; // seconds of a long gap (sleep, app closed) waiting for an answer
 }
 

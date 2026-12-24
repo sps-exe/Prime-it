@@ -73,7 +73,7 @@ import { openExternal } from '../../lib/env';
  * Verify subscription status from Supabase
  * Uses direct REST API to avoid Supabase JS client session timeout issues
  */
-export async function verifySubscription(userId: string): Promise<'free' | 'pro' | 'lifetime'> {
+export async function verifySubscription(userId: string): Promise<'free' | 'pro' | 'lifetime' | null> {
 
     const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
     const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -106,8 +106,9 @@ export async function verifySubscription(userId: string): Promise<'free' | 'pro'
             }
         );
 
+        // null: could not ask (offline, no session). Only a real answer may change the plan.
         if (!res.ok) {
-            return 'free';
+            return null;
         }
 
         const data = await res.json();
@@ -123,6 +124,6 @@ export async function verifySubscription(userId: string): Promise<'free' | 'pro'
 
     } catch (e) {
         console.error('[Payment] Unexpected error checking subscription:', e);
-        return 'free';
+        return null;
     }
 }

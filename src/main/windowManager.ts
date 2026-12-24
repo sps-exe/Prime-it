@@ -16,6 +16,12 @@ export class WindowManager {
 
     private place(bounds: Rectangle, minWidth: number, minHeight: number, onTop: boolean) {
         const win = this.win!;
+        // Mac ignores setBounds in full screen, so leave it first.
+        if (win.isFullScreen()) {
+            win.once('leave-full-screen', () => this.place(bounds, minWidth, minHeight, onTop));
+            win.setFullScreen(false);
+            return;
+        }
         if (win.isMaximized()) win.unmaximize();
         win.setMinimumSize(minWidth, minHeight);
         win.setBounds(bounds, true);

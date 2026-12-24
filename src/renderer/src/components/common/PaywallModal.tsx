@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Modal } from '../ui/Modal';
 import QRCode from 'react-qr-code';
 import { useUserStore } from '../../store/useUserStore';
+import { useTaskStore } from '../../store/useTaskStore';
 import { supabase } from '../../lib/supabase';
 import { getCheckoutUrl, openCheckout } from '../../services/payment/lemonsqueezy';
 import { hasAccounts, isDemo } from '../../lib/env';
@@ -35,7 +36,7 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
             if (error) throw error;
             if (data !== true) return setError('That key is wrong or already used.');
             setSuccess(true);
-            setTimeout(() => window.location.reload(), 2000);
+            useTaskStore.getState().setTier('lifetime');
         } catch (e) {
             console.error('Could not claim key:', e);
             setError('Could not check the key. Are you online?');
@@ -66,7 +67,7 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
                 </ul>
 
                 {success ? (
-                    <p role="status" className="rounded-xl bg-emerald-500/15 p-4 text-center font-bold text-emerald-300">Pro is on. Thank you! Restarting…</p>
+                    <p role="status" className="rounded-xl bg-emerald-500/15 p-4 text-center font-bold text-emerald-300">Pro is on. Thank you!</p>
                 ) : !canPay ? (
                     <p className="rounded-xl bg-white/5 p-3 text-sm text-gray-300">
                         {isDemo ? 'This is the demo, so nothing can be bought here.' : 'This copy has no account server, so Pro cannot be bought or switched on in it.'}

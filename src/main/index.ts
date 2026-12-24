@@ -55,6 +55,7 @@ function createWindow() {
     return { action: 'deny' }
   })
   win.webContents.on('will-navigate', (event, url) => {
+    if (url === win?.webContents.getURL()) return // reloading the app itself
     if (DEV_URL && url.startsWith(DEV_URL)) return
     event.preventDefault()
     openWeb(url)

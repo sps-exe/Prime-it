@@ -6,18 +6,17 @@ import { chatWithAI, hasApiKey, saveApiKey, ChatMessage } from '../../services/a
 import { gatherUserContext } from '../../services/ai/context';
 import { Navigate } from 'react-router-dom';
 import { useTaskStore } from '../../store/useTaskStore';
+import { loadChat, saveChat } from '../../services/ai/chat';
 import { isDemo, openExternal } from '../../lib/env';
-
-// The chat stays while you look at other pages.
-let savedChat: ChatMessage[] = [];
 
 export default function AICoachPage() {
     const navigate = useNavigate();
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
-    const [messages, setMessages] = useState<ChatMessage[]>(savedChat);
+    const owner = useTaskStore((state) => state.ownerId);
+    const [messages, setMessages] = useState<ChatMessage[]>(() => loadChat(owner));
     const isPremium = useTaskStore((state) => state.isPremium());
-    useEffect(() => { savedChat = messages; }, [messages]);
+    useEffect(() => { saveChat(owner, messages); }, [owner, messages]);
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     const scrollToBottom = () => {

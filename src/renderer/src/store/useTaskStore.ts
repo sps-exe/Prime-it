@@ -3,7 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import { v4 as uuidv4 } from 'uuid';
 import type { ColumnId, Difficulty, List, Reward, Task, TimerState, UserData } from '../types';
 import {
-    AWAY_SECONDS, XP_VALUES, MILESTONES, dayKey, emptyData, dataOf, levelFor, liveStreak,
+    AWAY_SECONDS, XP_VALUES, countersOf, markRewarded, startOfDay, MILESTONES, dayKey, emptyData, dataOf, levelFor, liveStreak,
     multiplierFor, rollover, streakAfter,
 } from '../lib/logic';
 import { storage, isDemo } from '../lib/env';
@@ -18,6 +18,7 @@ export interface TaskState extends UserData {
     ownerId: string; // account the data on screen belongs to
     vault: Record<string, UserData>; // data of other accounts used on this computer
     notice: { text: string; undo?: () => void } | null;
+    syncBase: Record<string, ReturnType<typeof countersOf>>; // per account: what the cloud last had
 
     addTask: (title: string, duration: number, columnId: ColumnId, listId?: string, difficulty?: Difficulty) => string;
     updateTask: (taskId: string, changes: Partial<Task>) => void;
@@ -53,6 +54,8 @@ export interface TaskState extends UserData {
 }
 
 const idleTimer: TimerState = { mode: 'focus', isRunning: false, remaining: 25 * 60, duration: 25 * 60, since: null, away: 0 };
+/** The "were you away?" question stays open until it is answered. */
+const keepAway = (from: TimerState, to: TimerState): TimerState => ({ ...to, away: from.away, awayTask: from.awayTask });
 const focusTimer = (task?: Task): TimerState => {
     const duration = (task?.duration || 25) * 60;
     return { ...idleTimer, duration, remaining: duration - (task?.spent ?? 0) };
@@ -95,6 +98,7 @@ export const useTaskStore = create<TaskState>()(
             ownerId: '',
             vault: {},
             notice: null,
+            syncBase: {},
 
             addTask: (title, duration, columnId, listId, difficulty) => {
                 const id = uuidv4();
@@ -113,7 +117,9 @@ export const useTaskStore = create<TaskState>()(
                 if (targetColumnId === 'done') return void get().completeTask(taskId);
                 const task = get().tasks.find((t) => t.id === taskId);
                 if (!task || task.columnId === targetColumnId) return;
-                get().updateTask(taskId, { columnId: targetColumnId, columnSince: Date.now(), completedAt: undefined });
+                // A date that has arrived would pull the task straight back to Today.
+                const arrived = targetColumnId !== 'today' && task.scheduledDate !== undefined && startOfDay(task.scheduledDate) <= startOfDay();
+                get().updateTask(taskId, { columnId: targetColumnId, columnSince: Date.now(), completedAt: undefined, ...(arrived ? { scheduledDate: undefined } : {}) });
             },
 
             // The one way a task gets done: board, drag, side panel and mini window all come here.
@@ -133,7 +139,7 @@ export const useTaskStore = create<TaskState>()(
                 set({
                     ...logged,
                     tasks: (logged.tasks ?? s.tasks).map((t) => (t.id === taskId ? { ...t, columnId: 'done', completedAt: now, rewarded: true, updatedAt: now } : t)),
-                    ...(s.activeTaskId === taskId ? { activeTaskId: null, timerState: idleTimer } : {}),
+                    ...(s.activeTaskId === taskId ? { activeTaskId: null, timerState: keepAway(s.timerState, idleTimer) } : {}),
                     streak,
                     longestStreak: Math.max(s.longestStreak, streak),
                     lastStreakDate: dayKey(now),
@@ -209,11 +215,11 @@ export const useTaskStore = create<TaskState>()(
             setActiveTask: (taskId) => {
                 if (taskId === get().activeTaskId) return;
                 get().pauseTimer();
-                set((s) => ({ activeTaskId: taskId, timerState: focusTimer(s.tasks.find((t) => t.id === taskId)) }));
+                set((s) => ({ activeTaskId: taskId, timerState: keepAway(s.timerState, focusTimer(s.tasks.find((t) => t.id === taskId))) }));
             },
 
             startTimer: () => set((s) => (s.activeTaskId || s.timerState.mode === 'break'
-                ? { timerState: { ...s.timerState, isRunning: true, since: Date.now(), away: 0 } } : s)),
+                ? { timerState: { ...s.timerState, isRunning: true, since: Date.now() } } : s)),
 
             pauseTimer: () => {
                 get().syncTimer();
@@ -232,7 +238,10 @@ export const useTaskStore = create<TaskState>()(
                 set((s) => ({ timerState: { ...s.timerState, duration: s.timerState.duration + minutes * 60, remaining: s.timerState.remaining + minutes * 60 } }));
             },
 
-            syncTimer: () => set((s) => {
+            syncTimer: () => {
+                // Every set() writes the whole store to disk, so do nothing while idle.
+                if (!get().timerState.isRunning || !get().timerState.since) return;
+                set((s) => {
                 const t = s.timerState;
                 if (!t.isRunning || !t.since) return s;
                 const now = Date.now();
@@ -242,25 +251,34 @@ export const useTaskStore = create<TaskState>()(
                     const remaining = t.remaining - secs;
                     return remaining > 0
                         ? { timerState: { ...t, remaining, since: t.since + secs * 1000 } }
-                        : { timerState: focusTimer(s.tasks.find((x) => x.id === s.activeTaskId)) };
+                        : { timerState: keepAway(t, focusTimer(s.tasks.find((x) => x.id === s.activeTaskId))) };
                 }
-                if (secs > AWAY_SECONDS) return { timerState: { ...t, isRunning: false, since: null, away: secs } };
+                if (secs > AWAY_SECONDS) return { timerState: { ...t, isRunning: false, since: null, away: secs + (t.awayTask === s.activeTaskId ? t.away : 0), awayTask: s.activeTaskId } };
                 const next = addWork(s, secs, now);
                 return { ...next, timerState: { ...next.timerState!, since: t.since + secs * 1000 } };
-            }),
+                });
+            },
 
+            // The gap belongs to the task that was running, even if it has been finished or left since.
             answerAway: (count) => set((s) => {
-                const secs = s.timerState.away;
-                const next = count && secs ? addWork(s, secs, Date.now()) : {};
-                return { ...next, timerState: { ...(next.timerState ?? s.timerState), away: 0 } };
+                const { away: secs, awayTask: id, ...t } = s.timerState;
+                const closed = { ...t, away: 0, awayTask: undefined };
+                if (!count || !secs) return { timerState: closed };
+                const next = addWork({ ...s, activeTaskId: id ?? null }, secs, Date.now());
+                const done = next.tasks!.find((x) => x.id === id)?.columnId === 'done';
+                return {
+                    ...next,
+                    ...(done ? logWork({ tasks: next.tasks!, sessions: s.sessions }, id ?? null, 1) : {}),
+                    timerState: id === s.activeTaskId && t.mode === 'focus' ? { ...closed, remaining: t.remaining - secs } : closed,
+                };
             }),
 
             startBreak: (seconds = 5 * 60) => {
                 get().pauseTimer();
-                set({ timerState: { mode: 'break', isRunning: true, remaining: seconds, duration: seconds, since: Date.now(), away: 0 } });
+                set((s) => ({ timerState: keepAway(s.timerState, { mode: 'break', isRunning: true, remaining: seconds, duration: seconds, since: Date.now(), away: 0 }) }));
             },
 
-            endBreak: () => set((s) => ({ timerState: focusTimer(s.tasks.find((t) => t.id === s.activeTaskId)) })),
+            endBreak: () => set((s) => ({ timerState: keepAway(s.timerState, focusTimer(s.tasks.find((t) => t.id === s.activeTaskId))) })),
 
             rolloverTasks: () => set((s) => ({ tasks: rollover(s.tasks) })),
 
@@ -282,6 +300,7 @@ export const useTaskStore = create<TaskState>()(
                     ownerId: userId,
                     activeTaskId: null,
                     timerState: idleTimer,
+                    userTier: 'free', // the other account's plan is not this one's
                 });
             },
 
@@ -301,6 +320,7 @@ export const useTaskStore = create<TaskState>()(
                 const state = { ...current, ...p };
                 // A timer saved by version 1 has no `since`.
                 state.timerState = { ...idleTimer, ...p.timerState, ...(p.timerState && p.timerState.since === undefined ? { isRunning: false } : {}) };
+                state.tasks = markRewarded(state.tasks);
                 state.streak = liveStreak(state.streak, state.lastStreakDate);
                 return state;
             },

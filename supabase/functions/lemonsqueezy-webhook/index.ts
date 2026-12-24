@@ -1,8 +1,9 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
+import { change } from "./event.ts"
 
 const supabase = createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
-    Deno.env.get("SERVICE_ROLE_KEY") ?? ""
+    Deno.env.get("SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
 )
 
 Deno.serve(async (req) => {
@@ -65,36 +66,24 @@ Deno.serve(async (req) => {
 
         console.log(`Received event: ${eventName} for user: ${userId}`);
 
-        // 2. Handle relevant events
-        if (eventName === 'order_created' || eventName === 'subscription_created') {
-            // Insert or update subscription
-            const { error } = await supabase.from('subscriptions').upsert({
-                id: userId,
-                status: 'active',
-                variant_id: body.attributes.variant_id.toString(),
-                customer_id: body.attributes.customer_id.toString(),
-                order_id: body.attributes.order_id.toString(),
-                renews_at: body.attributes.renews_at || null, // Might be null for one-time
-            });
-
-            if (error) throw error;
+        // Only our own products count: set LEMONSQUEEZY_VARIANT_IDS to their ids, comma separated.
+        const variants = (Deno.env.get("LEMONSQUEEZY_VARIANT_IDS") ?? "").split(",").map((v) => v.trim()).filter(Boolean);
+        if (!variants.length) {
+            console.error("LEMONSQUEEZY_VARIANT_IDS not set");
+            return new Response("Server misconfiguration", { status: 500 });
         }
-        else if (eventName === 'subscription_updated') {
-            // Update status (e.g., active -> past_due)
-            const { error } = await supabase.from('subscriptions').update({
-                status: body.attributes.status,
-                renews_at: body.attributes.renews_at,
-            }).eq('id', userId);
 
-            if (error) throw error;
-        }
-        else if (eventName === 'subscription_cancelled' || eventName === 'subscription_expired') {
-            // Mark as cancelled
-            const { error } = await supabase.from('subscriptions').update({
-                status: body.attributes.status,
-            }).eq('id', userId);
-
-            if (error) throw error;
+        const result = change(eventName, body, variants);
+        if (result.kind !== 'ignore') {
+            // A lifetime licence is never changed by a subscription.
+            const { data: have, error: readError } = await supabase.from('subscriptions').select('variant_id').eq('id', userId).maybeSingle();
+            if (readError) throw readError;
+            if (have?.variant_id !== 'lifetime_license') {
+                const { error } = result.kind === 'save'
+                    ? await supabase.from('subscriptions').upsert({ id: userId, ...result.row })
+                    : await supabase.from('subscriptions').update(result.row).eq('id', userId);
+                if (error) throw error;
+            }
         }
 
         return new Response(JSON.stringify({ received: true }), {

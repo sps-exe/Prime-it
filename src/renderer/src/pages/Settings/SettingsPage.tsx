@@ -7,7 +7,7 @@ import { PaywallModal } from '../../components/common/PaywallModal';
 import { useNavigate } from 'react-router-dom';
 import { auth } from '../../lib/auth';
 import { useSync, syncNow } from '../../lib/sync';
-import { dataOf, mergeData, readData, dayKey } from '../../lib/logic';
+import { dataOf, readData, restoreBackup, undoRestore, dayKey } from '../../lib/logic';
 import { hasAccounts, isDemo, openExternal } from '../../lib/env';
 
 export default function SettingsPage() {
@@ -62,8 +62,9 @@ export default function SettingsPage() {
             const data = readData(JSON.parse(await file.text()));
             if (!data) throw new Error('not a backup');
             // Tasks deleted earlier come back if the backup has them.
-            replaceData(mergeData({ ...before, deleted: {} }, { ...data, deleted: {} }));
-            say('Backup loaded.', () => replaceData(before));
+            const after = restoreBackup(before, data);
+            replaceData(after);
+            say('Backup loaded.', () => replaceData(undoRestore(before, after)));
         } catch {
             say('That file is not a Prime-it backup.');
         }
@@ -192,7 +193,7 @@ export default function SettingsPage() {
             </section>
 
             <div className="text-center text-sm text-gray-300">
-                v1.0.0
+                v1.1.0
             </div>
 
             <PaywallModal
