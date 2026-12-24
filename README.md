@@ -70,6 +70,8 @@ The list is kept in the browser, or in the desktop app's own folder. There is no
 - Clearing the browser's data deletes your list. Save a backup.
 - Nothing syncs between devices.
 - In a hidden browser tab the bell can ring up to a minute late. The counted minutes are still right.
+- On a Mac or Linux the browser's stopwatch stands still during sleep. There the timer does not ask: it leaves the sleep out and carries on.
+- The desktop window has not been opened since the rewrite. Its code builds and is tested against a stand-in for Electron, not on a real screen.
 - It does not block other apps or websites.
 - Version 1 had accounts, paid plans and an AI chat. They are gone, because lists were never really synced and none of it helped plan a day. The version 1 installers under Releases are the old app.
 
