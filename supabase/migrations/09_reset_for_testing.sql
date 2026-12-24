@@ -1,0 +1,1 @@
+-- Removed: this file used to seed a public test licence key. Never put keys in the repository.

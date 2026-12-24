@@ -1,5 +1,10 @@
-import { createRoot } from 'react-dom/client';
-import { App } from './App.tsx';
-import './style.css';
+import ReactDOM from 'react-dom/client'
+import App from './App.tsx'
+import './index.css'
+import { ErrorBoundary } from './components/ErrorBoundary.tsx'
 
-createRoot(document.getElementById('root')!).render(<App />);
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <ErrorBoundary>
+    <App />
+  </ErrorBoundary>
+)

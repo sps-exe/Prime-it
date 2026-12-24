@@ -1,0 +1,2 @@
+-- The row level security policies live in 03_full_schema_setup.sql, next to the tables they protect.
+-- This file used to run before those tables existed, so a new project could not be set up.

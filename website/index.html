@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prime-it - Master Your Chaos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #050507;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* 3D Text Effect */
+        .hero-text {
+            text-shadow:
+                0 1px 0 #cccccc,
+                0 2px 0 #c9c9c9,
+                0 3px 0 #bbb,
+                0 4px 0 #b9b9b9,
+                0 5px 0 #aaa,
+                0 6px 1px rgba(0, 0, 0, .1),
+                0 0 5px rgba(0, 0, 0, .1),
+                0 1px 3px rgba(0, 0, 0, .3),
+                0 3px 5px rgba(0, 0, 0, .2),
+                0 5px 10px rgba(0, 0, 0, .25),
+                0 10px 10px rgba(0, 0, 0, .2),
+                0 20px 20px rgba(0, 0, 0, .15);
+        }
+
+        /* Glowing Gradient Background */
+        .glow-bg {
+            background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.15) 0%, rgba(168, 85, 247, 0.05) 50%, rgba(0, 0, 0, 0) 100%);
+            filter: blur(60px);
+            z-index: -1;
+            animation: pulse-glow 8s infinite alternate;
+        }
+
+        @keyframes pulse-glow {
+            0% {
+                opacity: 0.5;
+                transform: scale(1);
+            }
+
+            100% {
+                opacity: 0.8;
+                transform: scale(1.1);
+            }
+        }
+
+        /* Glass Cards */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        /* 3D Button */
+        .btn-3d {
+            transition: all 0.1s;
+            box-shadow: 0px 10px 0px 0px rgba(0, 0, 0, 0.5);
+            transform: translateY(0);
+        }
+
+        .btn-3d:active {
+            transform: translateY(10px);
+            box-shadow: 0px 0px 0px 0px rgba(0, 0, 0, 0.5);
+        }
+
+        .perspective-container {
+            perspective: 1000px;
+        }
+
+        .tilted-image {
+            transform: rotateX(10deg) rotateY(-10deg) rotateZ(2deg);
+            box-shadow: 20px 20px 50px rgba(0, 0, 0, 0.5);
+            transition: transform 0.5s ease;
+        }
+
+        .tilted-image:hover {
+            transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1.05);
+        }
+    </style>
+</head>
+
+<body class="antialiased min-h-screen relative">
+
+    <!-- Ambient Background -->
+    <div class="fixed inset-0 glow-bg"></div>
+    <div class="fixed top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+
+    <!-- Nav -->
+    <nav class="container mx-auto px-6 py-6 flex justify-between items-center relative z-10">
+        <div class="text-2xl font-bold tracking-tighter flex items-center gap-2">
+            <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg"></div>
+            Prime-it
+        </div>
+        <div class="hidden md:flex gap-8 text-sm text-gray-400">
+            <a href="#features" class="hover:text-white transition-colors">Features</a>
+            <a href="#pricing" class="hover:text-white transition-colors">Pricing</a>
+            <a href="#download" class="hover:text-white transition-colors">Download</a>
+        </div>
+        <a href="#download" class="px-5 py-2 rounded-full border border-white/10 hover:bg-white/5 transition text-sm">
+            Get Started
+        </a>
+    </nav>
+
+    <!-- Hero -->
+    <header class="container mx-auto px-6 pt-20 pb-32 text-center relative z-10">
+        <div
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-indigo-300 text-sm font-bold mb-8 animate-bounce delay-75">
+            <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+            FREE, FOR WINDOWS AND MAC
+        </div>
+
+        <h1
+            class="text-6xl md:text-8xl font-black mb-6 tracking-tight leading-tight hero-text bg-clip-text text-transparent bg-gradient-to-b from-white to-gray-500">
+            Do one thing<br>at a time
+        </h1>
+
+        <p class="text-xl md:text-2xl text-gray-400 mb-12 max-w-2xl mx-auto font-light leading-relaxed">
+            Write it. Start it. Done. <span class="text-white font-medium">Lists</span>, a <span
+                class="text-white font-medium">focus timer</span> and an <span class="text-white font-medium">AI Coach</span>.
+        </p>
+
+        <div class="flex flex-col md:flex-row gap-6 justify-center items-center mb-24">
+            <a href="https://github.com/sps-exe/Prime-it/releases"
+                class="btn-3d group relative px-8 py-4 bg-white text-black font-extrabold rounded-xl text-lg min-w-[200px] flex items-center justify-center gap-3">
+                <span>Download Mac</span>
+                <img src="img/apple.svg"
+                    class="w-5 h-5 opacity-80" alt="Apple">
+            </a>
+            <a href="https://github.com/sps-exe/Prime-it/releases"
+                class="btn-3d px-8 py-4 bg-[#1a1a20] border-2 border-[#2a2a30] text-gray-300 hover:text-white font-bold rounded-xl text-lg min-w-[200px] flex items-center justify-center gap-3">
+                <span>Download Windows</span>
+                <img src="img/windows.svg"
+                    class="w-5 h-5 opacity-70" alt="Windows">
+            </a>
+        </div>
+
+        <p class="-mt-16 mb-20"><a href="demo/" class="inline-block px-8 py-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 font-bold text-lg">Try it in your browser</a><span class="block mt-3 text-sm text-gray-400">The demo and these pictures use made-up sample data. Installers are unsigned.</span></p>
+        <!-- 3D App Showcase -->
+        <div class="perspective-container max-w-5xl mx-auto">
+            <div class="tilted-image relative rounded-xl overflow-hidden border border-white/10 bg-[#0f0f13]">
+                <img src="dashboard.png" alt="Prime-it Dashboard" class="w-full h-auto shadow-2xl">
+            </div>
+        </div>
+    </header>
+
+    <!-- Features (Bento Grid Style) -->
+    <section id="features" class="container mx-auto px-6 py-24 relative z-10">
+        <div class="text-center mb-20">
+            <h2 class="text-5xl font-black mb-6 tracking-tight">What is inside</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-6 gap-6 max-w-6xl mx-auto">
+
+            <!-- Feature 1 (Large - Left) -->
+            <div
+                class="glass-card md:col-span-4 rounded-3xl overflow-hidden relative group min-h-[400px] flex flex-col">
+                <div class="p-8 relative z-10">
+                    <h3 class="text-3xl font-bold mb-2">Your board</h3>
+                    <p class="text-gray-400">Your tasks in lists, on a board: Later, This Week, Today, Done.
+                    </p>
+                </div>
+                <div class="px-8 pb-8">
+                    <img src="img/tasks.png" alt="Dashboard" class="rounded-xl shadow-2xl border border-white/10 w-full h-auto">
+                </div>
+            </div>
+
+            <!-- Feature 2 (Tall - Right) -->
+            <div
+                class="glass-card md:col-span-2 md:row-span-2 rounded-3xl overflow-hidden relative group p-8 flex flex-col">
+                <div
+                    class="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center mb-6 shadow-lg shadow-orange-500/20">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-2xl font-bold mb-4">Focus timer</h3>
+                <p class="text-gray-400 mb-8 border-b border-white/5 pb-8">Press Start: a countdown and a small window that stays on top while you work.</p>
+
+                <div class="flex-1">
+                    <img src="img/focus.png" alt="Focus Mode"
+                        class="w-full h-auto rounded-xl border border-white/5">
+                </div>
+            </div>
+
+            <!-- Feature 3 (Small) -->
+            <div class="glass-card md:col-span-2 rounded-3xl p-8 relative overflow-hidden group">
+                <div
+                    class="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                </div>
+                <h3 class="text-xl font-bold mb-2">Celebrate</h3>
+                <p class="text-sm text-gray-400 mb-4">Press Done, get a cheer.</p>
+                <img src="img/done.png" alt="Screen after finishing a task"
+                    class="w-full rounded-lg shadow-lg border border-white/5 transform group-hover:scale-105 transition-transform">
+            </div>
+
+            <!-- Feature 4 (Small) -->
+            <div class="glass-card md:col-span-2 rounded-3xl p-8 relative overflow-hidden group">
+                <div
+                    class="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                </div>
+                <h3 class="text-xl font-bold mb-2">Reports</h3>
+                <p class="text-sm text-gray-400 mb-4">See how much you worked each day.</p>
+                <img src="img/analytics.png" alt="Analytics"
+                    class="w-full rounded-lg shadow-lg border border-white/5 transform group-hover:scale-105 transition-transform">
+            </div>
+
+            <!-- Feature 5 (Wide - Bottom) -->
+            <div
+                class="glass-card md:col-span-6 rounded-3xl overflow-hidden relative group min-h-[300px] flex items-center">
+                <div class="absolute inset-0 bg-grid-white/[0.02] bg-[size:30px_30px]"></div>
+                <div class="grid md:grid-cols-2 gap-12 p-12 items-center relative z-10 w-full">
+                    <div>
+                        <h3 class="text-3xl font-bold mb-4">Points and streaks</h3>
+                        <p class="text-gray-400 text-lg mb-8">Earn points and level up as you finish
+                            your tasks.</p>
+                        <a href="#download"
+                            class="text-white border-b border-indigo-500 pb-1 hover:text-indigo-400 transition-colors">Start
+                            your streak →</a>
+                    </div>
+                    <div class="w-full">
+                        <img src="img/gamify.png" alt="Gamification"
+                            class="w-full h-auto">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <!-- Pricing -->
+    <section id="pricing" class="container mx-auto px-6 py-32 relative">
+        <div
+            class="absolute inset-0 bg-gradient-to-b from-transparent via-indigo-900/5 to-transparent pointer-events-none">
+        </div>
+
+        <div class="text-center mb-20 relative z-10">
+            <h2
+                class="text-5xl md:text-6xl font-black mb-6 tracking-tight bg-clip-text text-transparent bg-gradient-to-b from-white to-gray-400">
+                Price
+            </h2>
+            <p class="text-xl text-gray-400 max-w-2xl mx-auto">
+                Free to use. Pro is one payment by UPI; the key is sent by email after a manual check.
+            </p>
+        </div>
+
+        <div class="max-w-5xl mx-auto grid md:grid-cols-2 gap-8 relative z-10 px-4">
+            <!-- Free / Starter -->
+            <div
+                class="glass-card p-10 rounded-3xl border border-white/5 relative group hover:border-white/10 transition-colors">
+                <div
+                    class="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl">
+                </div>
+
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-8">
+                        <div>
+                            <h3 class="text-2xl font-bold text-gray-200">Free</h3>
+                            <p class="text-gray-400 text-sm mt-1">Lists, timer and points</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-baseline gap-2 mb-8">
+                        <span class="text-5xl font-black text-white">₹0</span>
+                        <span class="text-gray-400">/forever</span>
+                    </div>
+
+                    <ul class="space-y-4 mb-10 text-gray-400">
+                        <li class="flex items-center gap-3">
+                            <div
+                                class="w-6 h-6 rounded-full bg-white/5 flex items-center justify-center text-sm text-white">
+                                ✓</div>
+                            <span>Task board</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <div
+                                class="w-6 h-6 rounded-full bg-white/5 flex items-center justify-center text-sm text-white">
+                                ✓</div>
+                            <span>Focus timer</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <div
+                                class="w-6 h-6 rounded-full bg-white/5 flex items-center justify-center text-sm text-white">
+                                ✓</div>
+                            <span>Reports for the last 7 days</span>
+                        </li>
+                    </ul>
+
+                    <a href="#download"
+                        class="block w-full py-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 text-center font-bold text-white transition-all hover:scale-[1.02]">
+                        Download Free
+                    </a>
+                </div>
+            </div>
+
+            <!-- Pro / Legend -->
+            <div
+                class="glass-card p-1 relative rounded-3xl bg-gradient-to-b from-indigo-500 to-purple-600 shadow-2xl shadow-indigo-500/20">
+                <div class="bg-[#0a0a0f] p-9 rounded-[22px] h-full relative overflow-hidden">
+                    <div
+                        class="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 blur-[80px] rounded-full pointer-events-none">
+                    </div>
+
+                    <div class="relative z-10">
+                        <div class="flex items-center justify-between mb-8">
+                            <div>
+                                <h3
+                                    class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400">
+                                    Pro</h3>
+                                <p class="text-indigo-200/50 text-sm mt-1">Paid once</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-baseline gap-2 mb-8">
+                            <span class="text-5xl font-black text-white">₹399</span>
+                            <span class="text-gray-400">once</span>
+                        </div>
+
+                        <ul class="space-y-4 mb-10 text-gray-300">
+                            <li class="flex items-center gap-3">
+                                <div
+                                    class="w-6 h-6 rounded-full bg-green-500/20 flex items-center justify-center text-sm text-green-400">
+                                    ✓</div>
+                                <span class="text-white font-medium">Everything in Free</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <div
+                                    class="w-6 h-6 rounded-full bg-indigo-500/20 flex items-center justify-center text-sm text-indigo-400">
+                                    ✓</div>
+                                <span>AI Coach (your own free Gemini key)</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <div
+                                    class="w-6 h-6 rounded-full bg-indigo-500/20 flex items-center justify-center text-sm text-indigo-400">
+                                    ✓</div>
+                                <span>Reports for all your history</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <div
+                                    class="w-6 h-6 rounded-full bg-indigo-500/20 flex items-center justify-center text-sm text-indigo-400">
+                                    ✓</div>
+                                <span>Cloud Sync & Backup</span>
+                            </li>
+                        </ul>
+
+                        <a href="#download"
+                            class="block w-full py-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 shadow-lg shadow-indigo-500/25 text-center font-bold text-white transition-all hover:scale-[1.02] relative overflow-hidden group">
+                            <span class="relative z-10">Get the app</span>
+                            <div
+                                class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="text-center py-12 border-t border-white/5 text-gray-400 text-sm">
+        <p>&copy; 2026 Prime-it Inc.</p>
+    <p class="mt-2"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="https://github.com/sps-exe/Prime-it">Source</a></p>
+    </footer>
+
+</body>
+
+</html>

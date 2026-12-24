@@ -1,84 +1,89 @@
-import { app, BrowserWindow, ipcMain, screen, shell, type IpcMainInvokeEvent, type Rectangle } from 'electron';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
+import { fileURLToPath } from 'node:url'
+import path from 'node:path'
+import { autoUpdater } from 'electron-updater'
 
-const devUrl = process.env.VITE_DEV_SERVER_URL;
-let win: BrowserWindow | null = null;
-let sizeBefore: Rectangle | null = null;
+import { setupStoreHandlers } from './store'
+import { windowManager } from './windowManager'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const APP_ROOT = path.join(__dirname, '..')
+const DEV_URL = process.env['VITE_DEV_SERVER_URL']
+const RENDERER_DIST = path.join(APP_ROOT, 'dist')
+const PUBLIC = DEV_URL ? path.join(APP_ROOT, 'public') : RENDERER_DIST
+
+let win: BrowserWindow | null = null
+
+const openWeb = (url: string) => {
+  if (/^https:\/\//i.test(url)) void shell.openExternal(url)
+}
+
+ipcMain.handle('open-external', (_, url: string) => openWeb(String(url)))
+ipcMain.handle('set-overlay-mode', (_, enabled: boolean) => windowManager.toggleOverlayMode(enabled === true))
+ipcMain.handle('set-mini-mode', (_, enabled: boolean) => windowManager.toggleMiniMode(enabled === true))
+ipcMain.handle('set-mini-mode-height', (_, height: number) => windowManager.setMiniModeHeight(Number(height) || 150))
+ipcMain.handle('minimize-window', () => win?.minimize())
+ipcMain.handle('install-update', () => autoUpdater.quitAndInstall())
+
+setupStoreHandlers()
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1240,
-    height: 860,
-    minWidth: 360,
-    minHeight: 480,
-    title: 'Prime-it',
+    icon: path.join(PUBLIC, 'icon.png'),
+    width: 1280,
+    height: 800,
+    minWidth: 800,
+    minHeight: 600,
     autoHideMenuBar: true,
+    // Windows and Linux keep their normal title bar, so the window can always be moved and closed.
+    ...(process.platform === 'darwin' ? { titleBarStyle: 'hiddenInset' as const } : {}),
+    backgroundColor: '#0a0a0f',
     webPreferences: {
-      preload: path.join(import.meta.dirname, 'preload.cjs'),
+      preload: path.join(__dirname, 'index.mjs'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: true,
-      backgroundThrottling: false, // the bell rings on time while the window is behind others
+      sandbox: false, // Required for the ES module preload
+      backgroundThrottling: false, // the timer rings on time behind other windows
     },
-  });
-  sizeBefore = null;
-  win.on('closed', () => { win = null; });
+  })
+  windowManager.setWindow(win)
+  win.on('closed', () => { win = null })
 
-  // Links open in the normal browser. The app window never leaves its own page.
+  // Links open in the normal browser; the app window never leaves its own page.
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('https://')) void shell.openExternal(url);
-    return { action: 'deny' };
-  });
-  win.webContents.on('will-navigate', (event) => event.preventDefault());
-  win.webContents.session.setPermissionRequestHandler((_, __, answer) => answer(false));
+    openWeb(url)
+    return { action: 'deny' }
+  })
+  win.webContents.on('will-navigate', (event, url) => {
+    if (url === win?.webContents.getURL()) return // reloading the app itself
+    if (DEV_URL && url.startsWith(DEV_URL)) return
+    event.preventDefault()
+    openWeb(url)
+  })
 
-  if (devUrl) void win.loadURL(devUrl);
-  else void win.loadFile(path.join(import.meta.dirname, '../dist/index.html'));
+  if (DEV_URL) void win.loadURL(DEV_URL)
+  else void win.loadFile(path.join(RENDERER_DIST, 'index.html'))
 }
 
-const fromOurPage = (event: IpcMainInvokeEvent) => event.sender === win?.webContents;
+// Updates: download quietly, then ask before restarting. Failures are only logged.
+for (const name of ['update-available', 'update-downloaded'] as const) {
+  autoUpdater.on(name as 'update-available', (info: unknown) => win?.webContents.send(name, info))
+}
+autoUpdater.on('error', (err) => console.error('[Updater]', err.message))
 
-/** The small window stays on top of other apps while you work, then goes back to its old size and place. */
-ipcMain.handle('set-small', (event, small: unknown) => {
-  if (!win || !fromOurPage(event)) return;
-  if (small === true && !sizeBefore) {
-    if (win.isMaximized()) win.unmaximize();
-    sizeBefore = win.getBounds();
-    const { workArea } = screen.getDisplayMatching(sizeBefore);
-    const width = 360;
-    win.setMinimumSize(width, 190);
-    win.setBounds({ width, height: 190, x: workArea.x + workArea.width - width - 16, y: workArea.y + 16 });
-    win.setAlwaysOnTop(true, 'floating');
-  } else if (small === false && sizeBefore) {
-    win.setAlwaysOnTop(false);
-    win.setMinimumSize(360, 480);
-    win.setBounds(sizeBefore);
-    sizeBefore = null;
-  }
-});
-
-/** What version 1 saved, so its tasks can be brought over. The old file is only read. */
-ipcMain.handle('old-data', async (event) => {
-  if (!fromOurPage(event)) return null;
-  try {
-    const file = JSON.parse(await readFile(path.join(app.getPath('userData'), 'config.json'), 'utf8'));
-    return file['prime-it-task-storage']?.state ?? null;
-  } catch {
-    return null; // version 1 was never used here
-  }
-});
-
-// Two copies would overwrite each other's data.
-if (!app.requestSingleInstanceLock()) app.quit();
+// Two copies would overwrite each other's saved data.
+if (!app.requestSingleInstanceLock()) app.quit()
 else {
   app.on('second-instance', () => {
-    if (win?.isMinimized()) win.restore();
-    win?.focus();
-  });
+    if (win?.isMinimized()) win.restore()
+    win?.focus()
+  })
   void app.whenReady().then(() => {
-    createWindow();
-    app.on('activate', () => { if (!win) createWindow(); });
-  });
-  app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+    createWindow()
+    app.on('activate', () => { if (!win) createWindow() })
+    if (app.isPackaged) autoUpdater.checkForUpdates().catch((e) => console.error('[Updater]', e.message))
+  })
+  app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin') app.quit()
+  })
 }
