@@ -115,7 +115,7 @@ export function CreateListModal({ isOpen, onClose, onConfirm, listToEdit }: Crea
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
                             className="text-center bg-[#0f0f13] border-white/10 text-white placeholder:text-gray-400 focus:border-purple-500"
-                            autoFocus
+                            data-autofocus
                         />
 
                         <div className="flex gap-4">

@@ -138,7 +138,7 @@ function Steps({ task, onClose }: { task: Task; onClose: () => void }) {
                 ))}
             </ul>
             <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (title.trim()) { save([...steps, { id: uuidv4(), title: title.trim(), done: false }]); setTitle(''); } }}>
-                <input autoFocus className="field flex-1 min-w-0" aria-label="New small step" placeholder="One small step" maxLength={100} value={title} onChange={(e) => setTitle(e.target.value)} />
+                <input data-autofocus className="field flex-1 min-w-0" aria-label="New small step" placeholder="One small step" maxLength={100} value={title} onChange={(e) => setTitle(e.target.value)} />
                 <button className="btn" disabled={!title.trim()}><Plus className="w-4 h-4" /> Add</button>
             </form>
         </Dialog>
@@ -246,7 +246,7 @@ function NotesEditor({ task, onClose }: { task: Task; onClose: () => void }) {
             </div>
             {voice === 'listening' && <p role="status" className="text-sm text-purple-300 mb-2 animate-pulse">Listening…</p>}
             {voiceError && <p role="alert" className="text-sm text-amber-300 mb-2">{voiceError}</p>}
-            <textarea ref={area} autoFocus aria-label="Note" className="field w-full !py-3 min-h-[140px]" placeholder="Type a note…" value={text} onChange={(e) => write(e.target.value)} />
+            <textarea ref={area} data-autofocus aria-label="Note" className="field w-full !py-3 min-h-[140px]" placeholder="Type a note…" value={text} onChange={(e) => write(e.target.value)} />
             {/\*\*|_|~~|^- /m.test(text) && <div className="mt-2 rounded-lg bg-black/30 p-3 text-sm whitespace-pre-wrap break-words"><Note text={text} /></div>}
         </Dialog>
     );

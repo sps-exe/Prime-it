@@ -7,6 +7,8 @@ export function Modal({ label, onClose, children }: { label: string; onClose: ()
     useLayoutEffect(() => {
         const dialog = ref.current!;
         dialog.showModal();
+        // React's autoFocus runs before the dialog is open, so it does nothing here.
+        dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus();
         return () => dialog.close();
     }, []);
     return createPortal(

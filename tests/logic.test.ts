@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { clock, dayKey, daysBefore, emptyData, levelFor, liveStreak, mergeData, parseDay, parseMinutes, readData, rollover, streakAfter } from '../src/renderer/src/lib/logic.ts';
+import { authMessage } from '../src/renderer/src/lib/logic.ts';
 import { escapeHtml } from '../src/renderer/src/lib/report.ts';
 import type { Task } from '../src/renderer/src/types.ts';
 
@@ -49,4 +50,10 @@ test('a backup that is not ours is refused; an old export still loads', () => {
     assert.equal(readData('x'), null);
     assert.equal(readData({ tasks: [task('a'), 5], sessions: [], xp: 250 })!.tasks.length, 1);
     assert.equal(escapeHtml('<img src=x>'), '&#60;img src=x&#62;');
+});
+
+test('sign-in errors are said in plain words', () => {
+    assert.equal(authMessage(new Error('Invalid login credentials')), 'Wrong email or password. Try again.');
+    assert.equal(authMessage(new Error('Password should be at least 6 characters')), 'Password should be at least 6 characters');
+    assert.equal(authMessage(undefined), 'Something went wrong. Try again.');
 });
