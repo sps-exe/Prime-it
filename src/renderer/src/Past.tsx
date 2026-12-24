@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { dayDate, formatMinutes, lastDays, readState, trackRecord, type State } from './day.ts';
 import { getKey, setKey } from './gemini.ts';
-import { change, eraseAll } from './store.ts';
+import { change, dropDamaged, eraseAll, saveFile } from './store.ts';
 
 /** For headings: their font has no wide no-break space, so the words are held together in another way. */
 export function Amount({ minutes }: { minutes: number }) {
@@ -38,7 +38,9 @@ export function Past({ s }: { s: State }) {
         <>
           <p>
             Your last {record.tasks.length} timed tasks: you guessed {record.guessed} minutes, they took {record.took}.
-            {' '}{record.took} ÷ {record.guessed} is about <b>{record.times}</b>. So today a guess of 30 minutes counts as <b>{Math.ceil(30 * record.times - 1e-9)} minutes</b>.
+            {' '}{Math.abs(record.took / record.guessed - record.times) < 0.06
+              ? <>{record.took} ÷ {record.guessed} is about <b>{record.times}</b>.</>
+              : <>{record.took} ÷ {record.guessed} is {(record.took / record.guessed).toFixed(1)}. That is extreme, so Prime-it uses <b>{record.times}</b>.</>} So today a guess of 30 minutes counts as <b>{Math.ceil(30 * record.times - 1e-9)} minutes</b>.
           </p>
           <ul className="guesses">
             {record.tasks.map((t) => (
@@ -61,15 +63,13 @@ function YourData({ s }: { s: State }) {
   const file = useRef<HTMLInputElement>(null);
   const [note, setNote] = useState('');
   const [sure, setSure] = useState(false);
+  const [before, setBefore] = useState<State | null>(null); // the list a backup replaced
   const [hasKey, setHasKey] = useState(() => !!getKey());
 
   const download = () => {
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([JSON.stringify(s, null, 1)], { type: 'application/json' }));
-    link.download = `prime-it-${s.day}.json`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
-    setNote('Backup saved to your downloads.');
+    const name = `prime-it-${s.day}.json`;
+    saveFile(name, JSON.stringify(s, null, 1));
+    setNote(`Your backup is the file ${name}.`);
   };
   const upload = async (chosen?: File) => {
     if (!chosen) return;
@@ -77,8 +77,8 @@ function YourData({ s }: { s: State }) {
     try { read = readState(JSON.parse(await chosen.text()), Date.now()); } catch { /* not JSON */ }
     if (!read) return setNote('That is not a Prime-it backup. Nothing was changed.');
     const loaded = { ...read, run: null, rest: null, gap: null };
-    change(() => loaded);
-    setNote(`Loaded ${loaded.tasks.length} tasks from the backup.`);
+    change((x) => { setBefore({ ...x, run: null, rest: null, gap: null }); return loaded; });
+    setNote(`Loaded ${loaded.tasks.length} ${loaded.tasks.length === 1 ? 'task' : 'tasks'} from the backup.`);
   };
 
   return (
@@ -89,9 +89,10 @@ function YourData({ s }: { s: State }) {
         <button onClick={download}>Save a backup</button>
         <button onClick={() => file.current!.click()}>Load a backup</button>
         <input ref={file} type="file" accept=".json,application/json" hidden onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ''; }} />
+        {before && <button onClick={() => { change(() => before); setBefore(null); setNote('Your old list is back.'); }}>Undo the load</button>}
         {hasKey && <button onClick={() => { setKey(''); setHasKey(false); setNote('The Gemini key is gone from this browser.'); }}>Forget my Gemini key</button>}
         {sure
-          ? <><button className="main" onClick={() => { eraseAll(); setSure(false); setNote('Everything was erased.'); }}>Yes, erase it all</button><button onClick={() => setSure(false)}>Keep it</button></>
+          ? <><button className="main" onClick={() => { eraseAll(); dropDamaged(); setKey(''); setHasKey(false); setBefore(null); setSure(false); setNote('Everything was erased.'); }}>Yes, erase it all</button><button onClick={() => setSure(false)}>Keep it</button></>
           : <button onClick={() => setSure(true)}>Erase everything</button>}
       </div>
       <p role="status">{note}</p>

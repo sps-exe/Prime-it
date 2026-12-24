@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { emptyState, fromVersion1, readState, tick, type State } from './day.ts';
 
 const KEY = 'prime-it';
+const DAMAGED = `${KEY}-unreadable`;
 
 interface Desktop {
   setSmall(small: boolean): Promise<void>;
@@ -33,7 +34,11 @@ function latest(): State {
       lastState = read;
     } catch {
       // Keep the unreadable copy instead of writing over it.
-      try { localStorage.setItem(`${KEY}-unreadable`, text); } catch { /* storage is full */ }
+      try {
+        localStorage.setItem(DAMAGED, text);
+        localStorage.removeItem(KEY);
+        lastText = null;
+      } catch { /* storage is full */ }
     }
   }
   return lastState;
@@ -76,9 +81,25 @@ export const newId = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random
 /** Clears everything here and in other open tabs. */
 export const eraseAll = () => change((_, now) => emptyState(now));
 
+/** A saved list that could not be read. It is kept until you say it can go. */
+export function getDamaged(): string | null {
+  try { return localStorage.getItem(DAMAGED); } catch { return null; }
+}
+export function dropDamaged() {
+  try { localStorage.removeItem(DAMAGED); } catch { /* storage is blocked, so nothing was kept */ }
+}
+
+export function saveFile(name: string, text: string) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+}
+
 let audio: AudioContext | undefined;
-/** Browsers only allow sound after a click, so this runs on Start. */
-export function allowSound() {
+/** Browsers only allow sound after a click. Any click will do, so the bell also works after a reload. */
+function allowSound() {
   try {
     audio ??= new AudioContext();
     void audio.resume();
@@ -100,6 +121,8 @@ function ring() {
 }
 
 change();
+addEventListener('click', allowSound, true);
+void desktop?.setSmall(false); // after a reload in the small window
 setInterval(() => change(), 1000);
 addEventListener('storage', () => change());
 document.addEventListener('visibilitychange', () => change());

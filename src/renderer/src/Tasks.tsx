@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pot } from './Scene.tsx';
 import { addTask, doFirst, editTask, finish, formatMinutes, MAX_GUESS, MAX_TITLE, moveTask, removeTask, splitTask, start, type State, type Task } from './day.ts';
 import { askGemini, getKey, readParts, setKey } from './gemini.ts';
-import { allowSound, change, newId } from './store.ts';
+import { change, newId } from './store.ts';
 
 const GUESSES = [10, 15, 20, 30, 45, 60, 90, 120, 180];
 
@@ -56,6 +56,7 @@ function Split({ task, close }: { task: Task; close: () => void }) {
         <span>One step per line, then its minutes</span>
         <textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder={'Find three sources, 20\nWrite the outline, 15'} />
       </label>
+      {parts.length > 0 && <p>{parts.map((p) => `${p.title}: ${formatMinutes(p.guess)}`).join('. ')}.</p>}
       <div className="row">
         <button className="main" disabled={!parts.length} onClick={() => {
           change((s) => splitTask(s, task.id, parts.map((p) => ({ ...p, id: newId() }))));
@@ -93,13 +94,13 @@ export function TaskRow({ task, s, onRemove }: { task: Task; s: State; onRemove:
           <b>{task.title}</b>
           <span>
             {done
-              ? `Guess ${formatMinutes(task.guess)}, ${task.spent >= 60 ? `took ${formatMinutes(worked)}` : 'not timed'}`
+              ? `Guess ${formatMinutes(task.guess)}, ${task.spent >= 60 ? `took ${formatMinutes(task.spent / 60)}` : 'not timed'}`
               : `${formatMinutes(task.goal)}${worked ? `, ${formatMinutes(worked)} done` : ''}`}
           </span>
         </div>
         <div className="row">
           {done && <button onClick={() => change((x) => moveTask(x, task.id, 'today'))}>Not done yet</button>}
-          {today && !running && <button onClick={() => { allowSound(); change((x, now) => start(x, task.id, now)); }} aria-label={`Start ${task.title}`}>Start</button>}
+          {today && !running && <button onClick={() => change((x, now) => start(x, task.id, now))} aria-label={`Start ${task.title}`}>Start</button>}
           {today && <button onClick={() => change((x, now) => finish(x, task.id, now))} aria-label={`Done: ${task.title}`}>Done</button>}
           {task.where === 'later' && <button onClick={() => change((x) => moveTask(x, task.id, 'today'))} aria-label={`Do ${task.title} today`}>Do it today</button>}
           {!done && <button aria-expanded={open} aria-label={`Change ${task.title}`} onClick={() => { setOpen(!open); setTitle(task.title); setGuess(String(task.guess)); }}>Change</button>}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  addTask, answerGap, dayDate, doneOn, finish, formatClock, formatMinutes, moveTask, pause, planDay, removeTask, secsOn, setRoom, start, takeBreak, tasksIn,
+  answerGap, dayDate, doneOn, finish, formatClock, formatMinutes, moveTask, pause, planDay, removeTask, secsOn, setRoom, start, takeBreak, tasksIn,
   trackRecord, type State, type Task,
 } from './day.ts';
 import { exampleDay, exampleLater } from './example.ts';
@@ -8,17 +8,17 @@ import { How } from './How.tsx';
 import { Amount, Past } from './Past.tsx';
 import { Hours, Scene } from './Scene.tsx';
 import { AddTask, TaskRow } from './Tasks.tsx';
-import { allowSound, change, desktop, eraseAll, useDay } from './store.ts';
+import { change, desktop, dropDamaged, eraseAll, getDamaged, saveFile, useDay } from './store.ts';
 
 const HOURS = [30, 60, 90, 120, 180, 240, 360];
 const PICTURE = exampleLater(Date.now());
 
-const begin = (id: string) => { allowSound(); change((s, now) => start(s, id, now)); };
+const begin = (id: string) => change((s, now) => start(s, id, now));
 
 const time = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
 /** Always one question or one thing to do. */
-function NextStep({ s, setSmall }: { s: State; setSmall?: (small: boolean) => void }) {
+function NextStep({ s, onRemove, setSmall }: { s: State; onRemove: (t: Task) => void; setSmall?: (small: boolean) => void }) {
   const plan = planDay(s);
   const today = tasksIn(s, 'today');
   const left = tasksIn(s, 'left');
@@ -68,7 +68,7 @@ function NextStep({ s, setSmall }: { s: State; setSmall?: (small: boolean) => vo
               <div className="row">
                 <button onClick={() => change((x) => moveTask(x, t.id, 'today'))} aria-label={`Do ${t.title} today`}>Today</button>
                 <button onClick={() => change((x) => moveTask(x, t.id, 'later'))} aria-label={`Do ${t.title} later`}>Later</button>
-                <button onClick={() => change((x) => removeTask(x, t.id))} aria-label={`Drop ${t.title}`}>Drop it</button>
+                <button onClick={() => { onRemove(t); change((x) => removeTask(x, t.id)); }} aria-label={`Drop ${t.title}`}>Drop it</button>
               </div>
             </li>
           ))}
@@ -146,7 +146,7 @@ function NextStep({ s, setSmall }: { s: State; setSmall?: (small: boolean) => vo
 function Sum({ s }: { s: State }) {
   const plan = planDay(s);
   const record = trackRecord(s);
-  const guessed = plan.items.reduce((sum, i) => sum + Math.max(0, i.task.goal - i.task.spent / 60), 0);
+  const guessed = plan.items.reduce((sum, i) => sum + Math.max(0, Math.ceil(i.task.goal - i.task.spent / 60 - 1e-9)), 0);
   return (
     <p>
       You guess {formatMinutes(guessed)}.{' '}
@@ -188,7 +188,8 @@ export function App() {
   const { s, saved } = useDay();
   const [page, setPage] = useState(readPage);
   const [small, setSmallState] = useState(false);
-  const [removed, setRemoved] = useState<Task | null>(null);
+  const [removed, setRemoved] = useState<{ task: Task; at: number } | null>(null);
+  const [damaged, setDamaged] = useState(getDamaged);
   const main = useRef<HTMLElement>(null);
   const sign = useRef<HTMLDivElement>(null);
   const said = useRef<HTMLParagraphElement>(null);
@@ -222,6 +223,7 @@ export function App() {
     said.current.dataset.last = heading.textContent!;
   });
 
+  const onRemove = (task: Task) => setRemoved({ task, at: s.tasks.indexOf(task) });
   const setSmall = desktop && ((on: boolean) => { void desktop!.setSmall(on); setSmallState(on); });
   const today = tasksIn(s, 'today');
   const later = tasksIn(s, 'later');
@@ -251,6 +253,13 @@ export function App() {
         </nav>
       </header>
       {!saved && <p className="notice" role="alert">This browser is not letting Prime-it save. You can use it, but the list is gone when you close the page.</p>}
+      {damaged && (
+        <p className="notice" role="alert">
+          Your saved list was damaged and could not be opened. The damaged copy is still here.{' '}
+          <button className="link" onClick={() => saveFile('prime-it-damaged.txt', damaged)}>Save it as a file</button>{' '}
+          <button className="link" onClick={() => { dropDamaged(); setDamaged(null); }}>Delete it</button>
+        </p>
+      )}
       {s.example && page !== 'how' && (
         <p className="notice">This is an example with made-up tasks. <button className="link" onClick={eraseAll}>Clear it and start mine</button></p>
       )}
@@ -260,7 +269,7 @@ export function App() {
         {page === '' && (
           <>
             <section className="wall">
-              <div className="sign" ref={sign}><NextStep s={s} setSmall={setSmall} /></div>
+              <div className="sign" ref={sign}><NextStep s={s} onRemove={onRemove} setSmall={setSmall} /></div>
               <div className="picture">
                 <Scene s={fresh ? PICTURE : s} example={fresh} />
                 {fresh && <p className="caption">An example: each pot is a task, and the water in it is time you worked.</p>}
@@ -270,7 +279,7 @@ export function App() {
               <Hours plan={fresh ? planDay(PICTURE) : plan}>
                 {!fresh && (
                   <div className="row">
-                    <button disabled={plan.room! < 15} onClick={() => change((x) => setRoom(x, planDay(x).room! - 15))} aria-label="15 minutes less">Less</button>
+                    <button disabled={plan.room! <= 15} onClick={() => change((x) => setRoom(x, planDay(x).room! - 15))} aria-label="15 minutes less">Less</button>
                     <button onClick={() => change((x) => setRoom(x, planDay(x).room! + 15))} aria-label="15 minutes more">More</button>
                   </div>
                 )}
@@ -280,19 +289,19 @@ export function App() {
               <div className="lists">
                 <section>
                   <h2>Today</h2>
-                  {today.length ? <ul>{today.map((t) => <TaskRow key={t.id} task={t} s={s} onRemove={setRemoved} />)}</ul> : <p>Nothing left for today.</p>}
+                  {today.length ? <ul>{today.map((t) => <TaskRow key={t.id} task={t} s={s} onRemove={onRemove} />)}</ul> : <p>Nothing left for today.</p>}
                   {today.length > 0 && plan.room !== undefined && <AddTask />}
                 </section>
                 {later.length > 0 && (
                   <section>
                     <h2>Later</h2>
-                    <ul>{later.map((t) => <TaskRow key={t.id} task={t} s={s} onRemove={setRemoved} />)}</ul>
+                    <ul>{later.map((t) => <TaskRow key={t.id} task={t} s={s} onRemove={onRemove} />)}</ul>
                   </section>
                 )}
                 {done.length > 0 && (
                   <section>
                     <h2>Done today</h2>
-                    <ul>{done.map((t) => <TaskRow key={t.id} task={t} s={s} onRemove={setRemoved} />)}</ul>
+                    <ul>{done.map((t) => <TaskRow key={t.id} task={t} s={s} onRemove={onRemove} />)}</ul>
                   </section>
                 )}
               </div>
@@ -303,11 +312,8 @@ export function App() {
       <p className="unseen" role="status" ref={said} />
       <div className="undo" role="status">
         {removed && (
-          <p>Removed {removed.title}. <button onClick={() => {
-            change((x) => {
-              const back = addTask(x, removed.id, removed.title, removed.guess, removed.where);
-              return { ...back, tasks: back.tasks.map((t) => (t.id === removed.id ? removed : t)) };
-            });
+          <p>Removed {removed.task.title}. <button onClick={() => {
+            change((x) => ({ ...x, tasks: [...x.tasks.slice(0, removed.at), removed.task, ...x.tasks.slice(removed.at)] }));
             setRemoved(null);
           }}>Undo</button></p>
         )}
