@@ -78,6 +78,7 @@ export function Scene({ s, example }: { s: State; example?: boolean }) {
 /** The water under the ground: the hours left today, with each task laid along it. */
 export function Hours({ plan, children }: { plan: Plan; children?: React.ReactNode }) {
   const room = plan.room ?? 0;
+  const counted = plan.times === 1 ? '' : `, because your tasks take ${plan.times} times your guess`;
   const scale = Math.max(room, plan.total, 1);
   return (
     <div className="hours">
@@ -98,8 +99,8 @@ export function Hours({ plan, children }: { plan: Plan; children?: React.ReactNo
       {plan.items.length > 0 && (
         <p className="hours-sum">
           {plan.over > 0
-            ? <>Your pots need {formatMinutes(plan.total)}. The last <b>{formatMinutes(plan.over)}</b> {plan.over === 1 ? 'has' : 'have'} no water.</>
-            : <>Your pots need {formatMinutes(plan.total)}. {room - plan.total > 0 ? <><b>{formatMinutes(room - plan.total)}</b> to spare.</> : 'It fits exactly.'}</>}
+            ? <>Your pots need {formatMinutes(plan.total)}{counted}. The last <b>{formatMinutes(plan.over)}</b> {plan.over === 1 ? 'has' : 'have'} no water.</>
+            : <>Your pots need {formatMinutes(plan.total)}{counted}. {room - plan.total > 0 ? <><b>{formatMinutes(room - plan.total)}</b> to spare.</> : 'It fits exactly.'}</>}
         </p>
       )}
     </div>

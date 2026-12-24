@@ -7,6 +7,10 @@ test('steps are read however they are written', () => {
     { title: 'Write outline', guess: 20 }, { title: 'Find 3 sources', guess: 15 }, { title: 'Draft', guess: 60 }, { title: '20 push ups', guess: 25 },
     { title: 'Read it aloud', guess: 25 }, { title: 'Fix typos', guess: 10 },
   ]);
+  assert.deepEqual(readParts('Read chapter 4\nSolve pages 12-14\nRead chapter 5, 40\nCall at 10:30 - 5\nRevise (15)'), [
+    { title: 'Read chapter 4', guess: 25 }, { title: 'Solve pages 12-14', guess: 25 }, { title: 'Read chapter 5', guess: 40 },
+    { title: 'Call at 10:30', guess: 5 }, { title: 'Revise', guess: 15 },
+  ], 'a number in the title is not the minutes');
   assert.deepEqual(readParts('   \n'), []);
 });
 

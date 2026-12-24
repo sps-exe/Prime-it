@@ -250,8 +250,7 @@ export interface Plan {
 }
 
 /** Fills today's tasks in order until the hours run out. */
-export function planDay(s: State): Plan {
-  const times = trackRecord(s)?.times ?? 1;
+export function planDay(s: State, times = trackRecord(s)?.times ?? 1): Plan {
   const said = s.days[s.day]?.room;
   const room = said === undefined ? undefined : Math.max(0, said - Math.round(secsOn(s, s.day) / 60));
   let water = room ?? Infinity;
@@ -316,7 +315,7 @@ export function readState(value: unknown, now: number): State | null {
     const done = t.where === 'done' ? { doneAt: num(t.doneAt, now) } : {};
     tasks.push({
       id: t.id, title: t.title.slice(0, MAX_TITLE) || 'Untitled', guess,
-      goal: Math.max(1, num(t.goal, guess)), spent: num(t.spent), where: t.where, ...done,
+      goal: Math.min(1e5, Math.max(1, num(t.goal, guess))), spent: Math.min(6e6, num(t.spent)), where: t.where, ...done,
     });
   }
   const days: State['days'] = {};
@@ -327,7 +326,7 @@ export function readState(value: unknown, now: number): State | null {
       if (isObject(x)) spent[id] = { title: String(x.title ?? ''), secs: num(x.secs) };
     }
     days[day] = { spent };
-    if (typeof log.room === 'number') days[day].room = num(log.room);
+    if (typeof log.room === 'number') days[day].room = clampMinutes(log.room, 48 * 60);
     if (isObject(log.end)) days[day].end = { finished: num(log.end.finished), left: num(log.end.left) };
   }
   const { run, rest, gap } = value;

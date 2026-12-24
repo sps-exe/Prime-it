@@ -22,7 +22,7 @@ export const CASES: TimerCase[] = [
   },
   {
     id: 'hidden', button: 'Work in another tab for 20 minutes', worked: 20,
-    steps: [work(20, MIN)],
+    steps: [work(5), work(15, MIN)],
     story: [['10:00', 'You start the timer and switch to your notes.'], ['10:05', 'To save battery, the browser now wakes the timer once a minute.'], ['10:20', 'You come back.']],
   },
   {

@@ -138,6 +138,7 @@ test('guesses are corrected by how long the last tasks really took', () => {
   const r = d.trackRecord(s)!;
   assert.deepEqual([r.guessed, r.took, r.times], [100, 140, 1.4]);
   assert.equal(d.planDay(s).items[0].need, 84);
+  assert.equal(d.planDay(s, 1).items[0].need, 60, 'the plain list on the How it works page');
 });
 
 test('one wild task cannot push the correction past three times', () => {
@@ -189,6 +190,8 @@ test('saved data comes back the same, damaged data does not break the page', () 
   for (const bad of [null, 5, [], {}, { version: 2 }, { version: 1, tasks: [], days: {} }]) assert.equal(d.readState(bad, 0), null);
   const odd = d.readState({ version: 2, day: 'x', tasks: [null, { id: 'a', title: 'T', where: 'today', guess: 'NaN', spent: -4 }, { id: 'a', title: 'copy', where: 'today' }, { id: 'b', title: 'T', where: 'moon' }], days: { nope: {}, '2026-01-01': { spent: { a: { secs: null } } } }, run: { taskId: 'gone' } }, at('09:00'))!;
   assert.deepEqual(odd.tasks, [{ id: 'a', title: 'T', guess: 25, goal: 25, spent: 0, where: 'today' }]);
+  const huge = d.readState({ version: 2, tasks: [{ id: 'a', title: 'T', where: 'today', goal: 1e300, spent: 1e300 }], days: { '2026-01-01': { room: 1e300 } } }, 0)!;
+  assert.ok(huge.tasks[0].goal <= 1e5 && huge.tasks[0].spent <= 6e6 && huge.days['2026-01-01'].room! <= 48 * 60);
   assert.equal(odd.run, null);
   assert.deepEqual(Object.keys(odd.days), ['2026-01-01']);
 });

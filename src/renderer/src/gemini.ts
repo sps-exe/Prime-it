@@ -15,13 +15,16 @@ export function setKey(key: string) {
 
 export interface Part { title: string; guess: number }
 
+// The minutes follow a comma, colon, bracket or dash, or end in "min". So "Read chapter 4" is not 4 minutes.
+const LINE = /^(.*?)(?:(?:\s*[,(]\s*|:\s+|\s+[-–]\s+)(\d{1,3})\s*(?:m|mins?|minutes)?\.?\)?|\s+(\d{1,3})\s*(?:m|mins?|minutes)\.?)?$/iu;
+
 /** Reads "Write outline, 20" lines, typed by a person or by Gemini. */
 export function readParts(text: string): Part[] {
   return text.split('\n').flatMap((line) => {
-    const found = line.trim().replace(/^(?:[-*]|\d+[.)])\s+/, '').match(/^(.*?)(?:[\s,:(-]+(\d{1,3})\s*(?:m|min|mins|minutes)?\.?\)?)?$/iu);
+    const found = line.trim().replace(/^(?:[-*]|\d+[.)])\s+/, '').match(LINE);
     const title = found?.[1].trim();
-    return title ? [{ title, guess: Number(found![2]) || 25 }] : [];
-  }).slice(0, 8);
+    return title ? [{ title, guess: Number(found![2] ?? found![3]) || 25 }] : [];
+  }).slice(0, 30);
 }
 
 export async function askGemini(title: string, minutes: number, key: string): Promise<string> {
