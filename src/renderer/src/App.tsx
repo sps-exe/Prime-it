@@ -5,7 +5,7 @@ import {
 } from './day.ts';
 import { exampleDay, exampleLater } from './example.ts';
 import { How } from './How.tsx';
-import { Past } from './Past.tsx';
+import { Amount, Past } from './Past.tsx';
 import { Hours, Scene } from './Scene.tsx';
 import { AddTask, TaskRow } from './Tasks.tsx';
 import { allowSound, change, desktop, eraseAll, useDay } from './store.ts';
@@ -90,7 +90,7 @@ function NextStep({ s, setSmall }: { s: State; setSmall?: (small: boolean) => vo
     return (
       <>
         <h1>Prime your day, then start it.</h1>
-        <p>You pour a little water into a hand pump before it gives you any. A day works the same way: two minutes of planning first.</p>
+        <p>An old hand pump needs a little water before it gives any. A day is the same. Write down what you want to do, see what fits in the hours you have, then start the timer.</p>
         <AddTask first />
         {!s.tasks.length && <p className="aside">Just looking? <button className="link" onClick={() => change((_, now) => exampleDay(now))}>Try it with an example day</button></p>}
       </>
@@ -122,7 +122,7 @@ function NextStep({ s, setSmall }: { s: State; setSmall?: (small: boolean) => vo
   if (plan.over > 0 && today.length > 1) {
     return (
       <>
-        <h1>That is {formatMinutes(plan.over)} too much.</h1>
+        <h1>That is <Amount minutes={plan.over} /> too much.</h1>
         <Sum s={s} />
         <div className="row">
           <button className="main" onClick={() => change((x) => moveTask(x, last.id, 'later'))}>Move {last.title} to later</button>
@@ -170,6 +170,15 @@ function Gap({ s, task }: { s: State; task: Task }) {
       </form>
     </>
   );
+}
+
+/** Buttons change place after a click. The second half of a double click must not press the one that took its place. */
+function oneClick(e: React.MouseEvent) {
+  const button = (e.target as Element).closest('button');
+  if (e.detail > 1 && button && !button.closest('.hours')) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
 }
 
 const PAGES = [['', 'Today'], ['past', 'Past days'], ['how', 'How it works']] as const;
@@ -245,7 +254,7 @@ export function App() {
       {s.example && page !== 'how' && (
         <p className="notice">This is an example with made-up tasks. <button className="link" onClick={eraseAll}>Clear it and start mine</button></p>
       )}
-      <main ref={main} tabIndex={-1}>
+      <main ref={main} tabIndex={-1} onClickCapture={oneClick}>
         {page === 'past' && <Past s={s} />}
         {page === 'how' && <How s={s} />}
         {page === '' && (

@@ -46,7 +46,7 @@ export default defineConfig(({ mode }) => ({
         entry: 'src/preload/index.ts',
         onstart: ({ reload }) => reload(),
         // A sandboxed preload script has to be CommonJS.
-        vite: { root: '.', build: { outDir: 'dist-electron', emptyOutDir: false, rollupOptions: { output: { format: 'cjs', entryFileNames: 'preload.cjs' } } } },
+        vite: { root: '.', build: { outDir: 'dist-electron', emptyOutDir: false, lib: { entry: 'src/preload/index.ts', formats: ['cjs'], fileName: () => 'preload.cjs' } } },
       },
     ]),
   ],

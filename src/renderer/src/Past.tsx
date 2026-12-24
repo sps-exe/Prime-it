@@ -3,6 +3,11 @@ import { dayDate, formatMinutes, lastDays, readState, trackRecord, type State } 
 import { getKey, setKey } from './gemini.ts';
 import { change, eraseAll } from './store.ts';
 
+/** For headings: their font has no wide no-break space, so the words are held together in another way. */
+export function Amount({ minutes }: { minutes: number }) {
+  return <span className="together">{formatMinutes(minutes).replaceAll('\u00a0', ' ')}</span>;
+}
+
 export function Past({ s }: { s: State }) {
   const days = lastDays(s, 7);
   const tallest = Math.max(60, ...days.map((d) => Math.max(d.room ?? 0, d.minutes)));
@@ -12,7 +17,7 @@ export function Past({ s }: { s: State }) {
   const total = days.reduce((sum, d) => sum + d.minutes, 0);
   return (
     <div className="page">
-      <h1>{total ? `${formatMinutes(total)} of real work in 7 days` : 'No timed work yet'}</h1>
+      <h1>{total ? <><Amount minutes={total} /> of real work in 7 days</> : 'No timed work yet'}</h1>
       <p>{total ? 'Each tank is a day. The outline is the time you said you had, the water is the time you worked.' : 'Start the timer on a task and its minutes show up here.'}</p>
       <ol className="tanks">
         {days.map((d) => (
