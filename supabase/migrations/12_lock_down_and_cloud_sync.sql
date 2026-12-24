@@ -4,7 +4,8 @@
 -- 1. Nobody can give themselves Pro: only the key function and the payment webhook write subscriptions.
 drop policy if exists "Users can insert own subscription" on public.subscriptions;
 drop policy if exists "Users can update own subscription" on public.subscriptions;
-revoke insert, update, delete on public.subscriptions from anon, authenticated;
+revoke all on public.subscriptions from anon, authenticated;
+grant select on public.subscriptions to authenticated;
 
 -- 2. Licence keys cannot be listed, read or changed by the app.
 drop policy if exists "Enable read access for all users" on public.license_keys;

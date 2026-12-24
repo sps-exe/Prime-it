@@ -43,4 +43,5 @@ test('a signed-in user cannot give themselves Pro or read keys', async () => {
     assert.equal((await rows(`select * from public.user_data`)).length, 0);
     await db.exec(`reset role; set role anon; set test.uid = '';`);
     await fails(`select public.claim_license_key('GOOD-KEY')`);
+    await fails(`truncate public.subscriptions`);
 });

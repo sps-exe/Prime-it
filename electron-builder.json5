@@ -3,6 +3,7 @@
   "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
   "appId": "com.primeit.app",
   "asar": true,
+  "afterPack": "build/afterPack.cjs",
   "productName": "Prime-it",
   "directories": {
     "output": "release/${version}"
@@ -13,9 +14,10 @@
   ],
   "mac": {
     "target": [
-      "dmg"
+      { "target": "dmg", "arch": ["x64", "arm64"] },
+      { "target": "zip", "arch": ["x64", "arm64"] }
     ],
-    "artifactName": "${productName}-Mac-${version}-Installer.${ext}",
+    "artifactName": "${productName}-Mac-${version}-${arch}.${ext}",
     "icon": "build/icon.icns"
   },
   "win": {
