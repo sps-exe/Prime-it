@@ -1,0 +1,86 @@
+/* Prime-it site: the red disc of a kitchen timer. System fonts only. */
+:root { --ground: #e3edf7; --ink: #17213a; --mute: #465372; --line: #b7c6dc; --tomato: #cf3418; --sun: #ffcb3d; --leaf: #17704a; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 1.0625rem/1.55 'Bahnschrift', 'DIN Alternate', 'Segoe UI', system-ui, sans-serif; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #1d55d6; outline-offset: 3px; }
+h1, h2, h3 { line-height: 1.05; margin: 0 0 .75rem; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 7vw, 5rem); }
+h2 { font-size: clamp(1.9rem, 4vw, 3rem); }
+h3 { font-size: 1.5rem; }
+p { margin: 0 0 1rem; max-width: 38rem; }
+.wrap { width: min(72rem, 100% - 2rem); margin-inline: auto; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; background: #fff; padding: .5rem 1rem; z-index: 9; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3rem; padding: .25rem 1.25rem; border: 2px solid var(--ink); border-radius: .75rem; background: #fff; color: var(--ink); box-shadow: 0 4px 0 var(--ink); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.btn:hover:not(:disabled) { background: #fff6d9; }
+.btn:active:not(:disabled) { transform: translateY(4px); box-shadow: none; }
+.btn:disabled { opacity: .45; box-shadow: none; cursor: not-allowed; }
+.btn img { width: 1.15rem; height: 1.15rem; }
+.main { background: var(--tomato); color: #fff; }
+.main:hover:not(:disabled) { background: #b32b12; }
+.row { display: flex; flex-wrap: wrap; gap: .75rem 1rem; }
+.note { font-size: .95rem; color: var(--mute); }
+
+nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; padding-block: 1.25rem; }
+nav .brand { display: flex; align-items: center; gap: .6rem; font-size: 1.5rem; font-weight: 700; text-decoration: none; }
+.brand i { width: 2rem; height: 2rem; border: 2px solid var(--ink); border-radius: 50%; background: conic-gradient(var(--tomato) 252deg, #fff 0); }
+nav .links { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+nav .links a { text-underline-offset: 4px; }
+
+.hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(30rem, 100%), 1fr)); gap: 3rem; align-items: center; padding-block: .5rem 5rem; }
+.hero .lead { font-size: 1.3rem; }
+.hero .row { margin-block: 1.75rem 1.25rem; }
+
+/* The timer you can try */
+.timer { background: var(--sun); border: 2px solid var(--ink); border-radius: 2rem; padding: 1rem clamp(1rem, 4vw, 2rem); text-align: center; box-shadow: 0 8px 0 var(--ink); }
+.timer h2 { font-size: 1.4rem; margin-bottom: .25rem; }
+.face { position: relative; width: min(16rem, 100%); aspect-ratio: 1; margin: .5rem auto 0; }
+.face > span { position: absolute; font-weight: 700; font-size: .95rem; transform: translate(-50%, -50%); }
+.disc { --turn: 150deg; --fill: var(--tomato); position: absolute; inset: 11%; border: 4px solid var(--ink); border-radius: 50%; background: conic-gradient(var(--fill) var(--turn), #fff 0); cursor: grab; touch-action: none; }
+.disc::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(var(--ink) 0 .8deg, transparent .8deg 6deg); mask: radial-gradient(closest-side, transparent 88%, #000 89%); }
+.disc::after { content: ''; position: absolute; inset: 44%; border-radius: 50%; background: var(--ink); }
+.clock { font-size: 2.75rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; font-stretch: condensed; margin: .25rem 0; }
+.timer label { display: block; font-weight: 700; margin-bottom: .25rem; }
+.timer input[type=text] { width: 100%; min-height: 3rem; padding: 0 1rem; border: 2px solid var(--ink); border-radius: .75rem; font: inherit; text-align: center; color: var(--ink); background: #fff; }
+.timer input[type=range] { width: 100%; accent-color: var(--ink); height: 2rem; margin-block: .25rem; }
+.timer .row { justify-content: center; margin-top: .5rem; }
+.timer .note { color: var(--ink); margin: .75rem auto 0; min-height: 3em; }
+
+/* Three steps, in order, strung on one line */
+.steps { background: #fff; border-block: 2px solid var(--ink); padding-block: 5rem; }
+.steps ol { list-style: none; margin: 3rem 0 0; padding: 0; counter-reset: s; }
+.steps li { counter-increment: s; position: relative; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2.5rem; align-items: center; padding: 0 0 4rem 4.5rem; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 3rem; height: 3rem; border: 2px solid var(--ink); border-radius: 50%; background: var(--sun); display: grid; place-items: center; font-weight: 700; font-size: 1.35rem; }
+.steps li::after { content: ''; position: absolute; left: calc(1.5rem - 1px); top: 3.5rem; bottom: .5rem; border-left: 2px dashed var(--mute); }
+.steps li:last-child { padding-bottom: 0; }
+.steps li:last-child::after { display: none; }
+.shot { border: 2px solid var(--ink); border-radius: 1rem; overflow: hidden; background: var(--ground); box-shadow: 0 6px 0 var(--line); }
+.shot.tall { width: min(18rem, 100%); }
+
+section.plain { padding-block: 5rem; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(28rem, 100%), 1fr)); gap: 2.5rem; margin-top: 2.5rem; align-items: start; }
+.pair figure { margin: 0; }
+figcaption { margin-top: 1rem; color: var(--mute); }
+figcaption b { display: block; color: var(--ink); font-size: 1.35rem; }
+
+.price { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); border: 2px solid var(--ink); border-radius: 1.5rem; overflow: hidden; margin-top: 2rem; background: #fff; }
+.price > div { padding: clamp(1.25rem, 4vw, 2.5rem); display: flex; flex-direction: column; align-items: flex-start; }
+.price > div + div { background: var(--sun); }
+.price .sum { font-size: 4rem; font-weight: 700; line-height: 1; }
+.price ul { padding-left: 1.2rem; margin: 1.25rem 0 1.75rem; flex: 1; }
+
+footer { border-top: 2px solid var(--ink); padding-block: 2rem 3rem; }
+footer .row { justify-content: space-between; }
+
+.legal { width: min(42rem, 100% - 2rem); margin: 2rem auto 4rem; }
+.legal h1 { font-size: clamp(2.2rem, 7vw, 3.2rem); margin-top: 2rem; }
+.legal h2 { font-size: 1.35rem; margin-top: 2rem; }
+
+@media (max-width: 46rem) {
+    .steps li { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-left: 3.75rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
