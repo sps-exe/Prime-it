@@ -7,7 +7,7 @@ export function ListBadge({ list, small }: { list: List; small?: boolean }) {
     if (list.icon) return <img src={list.icon} alt="" className={clsx(size, 'object-cover shrink-0')} />;
     const hex = list.color?.startsWith('#');
     return (
-        <span aria-hidden className={clsx(size, 'shrink-0 flex items-center justify-center font-bold text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.7)]', !hex && list.color)} style={hex ? { backgroundColor: list.color } : undefined}>
+        <span aria-hidden className={clsx(size, 'shrink-0 flex items-center justify-center font-bold text-white border-2 border-ink [text-shadow:0_1px_2px_rgb(0_0_0/0.7)]', !hex && list.color)} style={hex ? { backgroundColor: list.color } : undefined}>
             {list.name[0]?.toUpperCase()}
         </span>
     );

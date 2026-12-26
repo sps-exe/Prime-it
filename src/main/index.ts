@@ -37,7 +37,7 @@ function createWindow() {
     autoHideMenuBar: true,
     // Windows and Linux keep their normal title bar, so the window can always be moved and closed.
     ...(process.platform === 'darwin' ? { titleBarStyle: 'hiddenInset' as const } : {}),
-    backgroundColor: '#0a0a0f',
+    backgroundColor: '#e3edf7',
     webPreferences: {
       preload: path.join(__dirname, 'index.mjs'),
       contextIsolation: true,

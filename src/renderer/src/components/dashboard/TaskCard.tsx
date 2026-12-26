@@ -8,16 +8,17 @@ import { useNavigate } from 'react-router-dom';
 import { v4 as uuidv4 } from 'uuid';
 import { COLUMNS } from './columns';
 import { Note } from './Note';
+import { Wedge } from '../ui/Wedge';
 import { dayKey, parseDay, startOfDay, daysBefore } from '../../lib/logic';
 import { startOn } from '../../lib/prime';
 
 const DIFFICULTY = {
-    easy: { label: 'Easy', color: 'text-green-300 bg-green-500/20', icon: Zap },
-    medium: { label: 'Medium', color: 'text-yellow-300 bg-yellow-500/20', icon: Flame },
-    deep: { label: 'Hard', color: 'text-red-300 bg-red-500/20', icon: Brain },
+    easy: { label: 'Easy', color: 'text-green-900 bg-green-200', icon: Zap },
+    medium: { label: 'Medium', color: 'text-yellow-950 bg-sun', icon: Flame },
+    deep: { label: 'Hard', color: 'text-red-900 bg-red-200', icon: Brain },
 };
 const summary = 'btn w-full list-none';
-const row = 'flex items-center gap-3 w-full px-3 py-2.5 text-sm text-gray-200 hover:bg-white/10 rounded-lg text-left';
+const row = 'flex items-center gap-3 w-full px-3 py-2.5 text-sm text-ink hover:bg-ground rounded-lg text-left';
 const small = 'btn !min-h-10 !px-2.5 !gap-1.5 text-sm';
 
 /** Keeps a click on a button from starting a drag. */
@@ -55,22 +56,22 @@ export function TaskCard({ task }: { task: Task }) {
 
     return (
         <>
-            <div className={clsx('bg-[#1a1a20] p-3 rounded-xl border shadow-sm cursor-grab space-y-2', isOverdue ? 'border-red-500/70 bg-red-500/5' : 'border-white/10 hover:border-purple-500/50')}>
-                <p className={clsx('font-medium leading-snug break-words', done ? 'text-gray-300 line-through' : 'text-white')}>{task.title}</p>
+            <div className={clsx('p-3 rounded-xl border-2 cursor-grab space-y-2', isOverdue ? 'border-tomato bg-red-50' : 'bg-white border-line hover:border-ink')}>
+                <p className={clsx('font-medium leading-snug break-words', done ? 'text-mute line-through' : 'text-ink')}>{task.title}</p>
 
-                <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-gray-300">
-                    <span>{task.duration} min</span>
+                <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-mute">
+                    <span className="flex items-center gap-1.5"><Wedge part={task.duration / 60} />{task.duration} min</span>
                     {difficulty && <span className={clsx('px-2 py-0.5 rounded-full flex items-center gap-1', difficulty.color)}><difficulty.icon className="w-3 h-3" />{difficulty.label}</span>}
-                    {isOverdue && <span className="px-2 py-0.5 rounded-full bg-red-500 text-white flex items-center gap-1"><AlertTriangle className="w-3 h-3" />Late</span>}
+                    {isOverdue && <span className="px-2 py-0.5 rounded-full bg-tomato text-white flex items-center gap-1"><AlertTriangle className="w-3 h-3" />Late</span>}
                     {due !== undefined && !isOverdue && !done && <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{new Date(due).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>}
                     {steps.length > 0 && <span className="flex items-center gap-1"><ListChecks className="w-3 h-3" />{steps.filter((s) => s.done).length}/{steps.length}</span>}
                 </div>
 
-                {task.notes && <p className="text-sm text-gray-300 line-clamp-2 break-words"><Note text={task.notes} /></p>}
+                {task.notes && <p className="text-sm text-mute line-clamp-2 break-words"><Note text={task.notes} /></p>}
 
                 <div {...noDrag} className="flex items-center gap-2 cursor-default">
                     {!done && (
-                        <button className="btn !px-0 w-11 shrink-0 !rounded-full !border-2 !border-emerald-400 !bg-transparent" aria-label="Done" title="Done" onClick={() => { const r = completeTask(task.id); if (r) say(r.xp ? `Well done! +${r.xp} points` : 'Well done!'); }}><Check className="w-5 h-5 text-emerald-400" /></button>
+                        <button className="btn !px-0 w-11 shrink-0 !rounded-full !border-leaf" aria-label="Done" title="Done" onClick={() => { const r = completeTask(task.id); if (r) say(r.xp ? `Well done! +${r.xp} points` : 'Well done!'); }}><Check className="w-5 h-5 text-leaf" /></button>
                     )}
                     {done ? <button className="btn flex-1" onClick={() => moveTask(task.id, 'today')}><RotateCcw className="w-4 h-4" /> Not done</button>
                         : task.columnId === 'today' ? <button className="btn btn-main flex-1" onClick={() => startOn(task.id, navigate)}><Play className="w-4 h-4 fill-current" /> Start</button>
@@ -83,26 +84,26 @@ export function TaskCard({ task }: { task: Task }) {
                 <Dialog title={task.title} onClose={close}>
                     <div className="space-y-3">
                         <div>
-                            <p className="text-sm text-gray-300 mb-1 flex items-center gap-2"><ArrowRightLeft className="w-4 h-4" /> Move to</p>
+                            <p className="text-sm text-mute mb-1 flex items-center gap-2"><ArrowRightLeft className="w-4 h-4" /> Move to</p>
                             <div className="grid grid-cols-2 gap-2">
                                 {COLUMNS.map((c) => <button key={c.id} className={small} disabled={c.id === task.columnId} onClick={() => { moveTask(task.id, c.id); close(); }}>{c.title}</button>)}
                             </div>
                         </div>
                         <button className={row} onClick={() => setOpen('notes')}><FileText className="w-4 h-4" /> Notes</button>
                         <button className={row} onClick={() => setOpen('steps')}><ListChecks className="w-4 h-4" /> Small steps</button>
-                        <button className={`${row} !text-red-400`} onClick={() => deleteTask(task.id)}><Trash2 className="w-4 h-4" /> Delete</button>
+                        <button className={`${row} !text-tomato`} onClick={() => deleteTask(task.id)}><Trash2 className="w-4 h-4" /> Delete</button>
                         <details className="space-y-3">
                             <summary className={summary}>More options</summary>
                             <div>
-                                <p className="text-sm text-gray-300 mb-1 flex items-center gap-2"><Calendar className="w-4 h-4" /> When is it due?</p>
+                                <p className="text-sm text-mute mb-1 flex items-center gap-2"><Calendar className="w-4 h-4" /> When is it due?</p>
                                 <div className="grid grid-cols-2 gap-2">
                                     <button className={small} onClick={() => schedule(startOfDay())}>Due today</button>
                                     <button className={small} onClick={() => schedule(startOfDay(daysBefore(-1)))}>Due tomorrow</button>
-                                    <input type="date" aria-label="Pick a date" className="field !min-h-10 [color-scheme:dark]" value={due !== undefined ? dayKey(due) : ''} min={dayKey()} onChange={(e) => { const date = parseDay(e.target.value); if (date && date >= startOfDay()) schedule(date); }} />
+                                    <input type="date" aria-label="Pick a date" className="field !min-h-10" value={due !== undefined ? dayKey(due) : ''} min={dayKey()} onChange={(e) => { const date = parseDay(e.target.value); if (date && date >= startOfDay()) schedule(date); }} />
                                     <button className={small} disabled={due === undefined} onClick={() => schedule(undefined)}>No date</button>
                                 </div>
                             </div>
-                            <label className="block text-sm text-gray-300">
+                            <label className="block text-sm text-mute">
                                 Change list
                                 <select className="field w-full mt-1" value={task.listId ?? ''} onChange={(e) => { updateTask(task.id, { listId: e.target.value }); close(); }}>
                                     {lists.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
@@ -130,8 +131,8 @@ function Steps({ task, onClose }: { task: Task; onClose: () => void }) {
                 {steps.map((step) => (
                     <li key={step.id} className="flex items-center gap-2">
                         <label className="flex flex-1 items-center gap-3 py-2 break-all">
-                            <input type="checkbox" className="w-5 h-5 accent-purple-500 shrink-0" checked={step.done} onChange={() => save(steps.map((s) => (s.id === step.id ? { ...s, done: !s.done } : s)))} />
-                            <span className={clsx(step.done && 'line-through text-gray-300')}>{step.title}</span>
+                            <input type="checkbox" className="w-5 h-5 accent-leaf shrink-0" checked={step.done} onChange={() => save(steps.map((s) => (s.id === step.id ? { ...s, done: !s.done } : s)))} />
+                            <span className={clsx(step.done && 'line-through text-mute')}>{step.title}</span>
                         </label>
                         <button className="btn !px-2" aria-label={`Remove ${step.title}`} onClick={() => save(steps.filter((s) => s.id !== step.id))}><X className="w-4 h-4" /></button>
                     </li>
@@ -230,7 +231,7 @@ function NotesEditor({ task, onClose }: { task: Task; onClose: () => void }) {
         <Dialog title={`Notes: ${task.title}`} onClose={close}>
             <div className="flex flex-wrap items-start gap-1 mb-2">
                 {voice === 'listening'
-                    ? <button className={tool} onClick={() => stopVoice('paused')}><Pause className="w-4 h-4 text-red-400" /> Pause voice</button>
+                    ? <button className={tool} onClick={() => stopVoice('paused')}><Pause className="w-4 h-4 text-tomato" /> Pause voice</button>
                     : <button className={tool} onClick={startVoice}><Mic className="w-4 h-4" /> {voice === 'paused' ? 'Go on' : 'Speak'}</button>}
                 <button className={tool} onClick={undo} disabled={!history.past.length}><Undo className="w-4 h-4" /> Undo</button>
                 <details>
@@ -244,10 +245,10 @@ function NotesEditor({ task, onClose }: { task: Task; onClose: () => void }) {
                     </div>
                 </details>
             </div>
-            {voice === 'listening' && <p role="status" className="text-sm text-purple-300 mb-2 animate-pulse">Listening…</p>}
-            {voiceError && <p role="alert" className="text-sm text-amber-300 mb-2">{voiceError}</p>}
+            {voice === 'listening' && <p role="status" className="text-sm text-tomato mb-2 animate-pulse">Listening…</p>}
+            {voiceError && <p role="alert" className="text-sm text-tomato mb-2">{voiceError}</p>}
             <textarea ref={area} data-autofocus aria-label="Note" className="field w-full !py-3 min-h-[140px]" placeholder="Type a note…" value={text} onChange={(e) => write(e.target.value)} />
-            {/\*\*|_|~~|^- /m.test(text) && <div className="mt-2 rounded-lg bg-black/30 p-3 text-sm whitespace-pre-wrap break-words"><Note text={text} /></div>}
+            {/\*\*|_|~~|^- /m.test(text) && <div className="mt-2 rounded-lg bg-ground p-3 text-sm whitespace-pre-wrap break-words"><Note text={text} /></div>}
         </Dialog>
     );
 }

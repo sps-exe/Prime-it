@@ -44,16 +44,16 @@ export function UpdateNotification() {
                 exit={{ opacity: 0, y: 50 }}
                 className="fixed bottom-6 right-6 z-50 max-w-sm w-full"
             >
-                <div className="bg-[#1a1a20] border border-white/10 rounded-xl shadow-2xl p-4 flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center shrink-0">
-                        <Download className="w-5 h-5 text-indigo-400" />
+                <div className="panel !border-ink shadow-2xl p-4 flex items-start gap-4">
+                    <div className="w-10 h-10 rounded-full bg-sun border-2 border-ink flex items-center justify-center shrink-0">
+                        <Download className="w-5 h-5 text-ink" />
                     </div>
 
                     <div className="flex-1">
-                        <h4 className="font-bold text-white mb-1">
+                        <h4 className="font-bold mb-1">
                             {updateReady ? 'Update Ready' : 'Update Available'}
                         </h4>
-                        <p className="text-sm text-gray-300 mb-3">
+                        <p className="text-sm text-mute mb-3">
                             {updateReady
                                 ? 'A new version of Prime-it has been downloaded. Restart now to apply.'
                                 : 'A new version is being downloaded in the background.'}
@@ -63,13 +63,13 @@ export function UpdateNotification() {
                             <div className="flex gap-2">
                                 <button
                                     onClick={installUpdate}
-                                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold rounded-lg transition-colors"
+                                    className="btn btn-main"
                                 >
                                     Restart & Update
                                 </button>
                                 <button
                                     onClick={close}
-                                    className="px-4 py-2 bg-white/5 hover:bg-white/10 text-gray-300 text-sm font-bold rounded-lg transition-colors"
+                                    className="btn"
                                 >
                                     Later
                                 </button>
@@ -79,14 +79,14 @@ export function UpdateNotification() {
                         {!updateReady && (
                             <button
                                 onClick={close}
-                                className="text-sm text-gray-300 hover:text-white underline"
+                                className="text-sm text-mute hover:text-ink underline"
                             >
                                 Dismiss
                             </button>
                         )}
                     </div>
 
-                    <button onClick={close} className="text-gray-300 hover:text-white">
+                    <button aria-label="Close" onClick={close} className="text-mute hover:text-ink">
                         <X className="w-4 h-4" />
                     </button>
                 </div>

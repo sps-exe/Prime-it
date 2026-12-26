@@ -1,7 +1,5 @@
 import { useState, useEffect } from 'react';
 import { X, Image as ImageIcon } from 'lucide-react';
-import { Button } from '../ui/Button';
-import { Input } from '../ui/Input';
 import { Modal } from '../ui/Modal';
 import { clsx } from "clsx"; // Using clsx for conditional classes
 import { List } from '../../types';
@@ -72,7 +70,7 @@ export function CreateListModal({ isOpen, onClose, onConfirm, listToEdit }: Crea
                 </div>
 
                 <div className="px-2 pb-2 text-center">
-                    <h2 className="text-xl font-bold text-white mb-5">
+                    <h2 className="text-xl font-bold mb-5">
                         {listToEdit ? 'Edit list' : 'Create a new list'}
                     </h2>
 
@@ -80,15 +78,15 @@ export function CreateListModal({ isOpen, onClose, onConfirm, listToEdit }: Crea
                     <label className="flex flex-col items-center mb-5 cursor-pointer">
                         {icon
                             ? <img src={icon} alt="" className="w-16 h-16 rounded-full object-cover mb-2" />
-                            : <span className="w-16 h-16 rounded-full bg-purple-500/20 flex items-center justify-center mb-2"><ImageIcon className="w-6 h-6" /></span>}
-                        <span className="text-sm font-bold text-gray-200 underline">{icon ? 'Change picture' : 'Add a picture (optional)'}</span>
+                            : <span className="w-16 h-16 rounded-full bg-ground border-2 border-ink flex items-center justify-center mb-2"><ImageIcon className="w-6 h-6" /></span>}
+                        <span className="text-sm font-bold underline">{icon ? 'Change picture' : 'Add a picture (optional)'}</span>
                         <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && shrink(e.target.files[0]).then(setIcon, () => setIcon(undefined))} />
                     </label>
-                    {icon && <button type="button" className="text-sm underline text-gray-300 mb-3" onClick={() => setIcon(undefined)}>Remove picture</button>}
+                    {icon && <button type="button" className="text-sm underline text-mute mb-3" onClick={() => setIcon(undefined)}>Remove picture</button>}
 
                     {/* Color Picker */}
                     <div className="mb-6">
-                        <p className="text-sm text-gray-300 mb-3 text-left">Pick a list color</p>
+                        <p className="text-sm text-mute mb-3 text-left">Pick a list color</p>
                         <div className="flex gap-3 justify-center sm:justify-start flex-wrap">
                             {COLORS.map((color) => (
                                 <button
@@ -98,9 +96,9 @@ export function CreateListModal({ isOpen, onClose, onConfirm, listToEdit }: Crea
                                     aria-pressed={selectedColor.id === color.id}
                                     onClick={() => setSelectedColor(color)}
                                     className={clsx(
-                                        "w-9 h-9 rounded-full border border-white/20 transition-transform hover:scale-110",
+                                        "w-9 h-9 rounded-full border-2 border-ink transition-transform hover:scale-110",
                                         color.value,
-                                        selectedColor.id === color.id ? "ring-2 ring-offset-2 ring-offset-[#1a1a20] ring-purple-400 scale-110" : ""
+                                        selectedColor.id === color.id ? "ring-4 ring-offset-2 ring-ink scale-110" : ""
                                     )}
                                 />
                             ))}
@@ -109,33 +107,21 @@ export function CreateListModal({ isOpen, onClose, onConfirm, listToEdit }: Crea
 
                     {/* Form */}
                     <form onSubmit={handleConfirm} className="space-y-5">
-                        <Input
+                        <input
+                            aria-label="List name"
                             placeholder="Name your list, like School"
                             maxLength={40}
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
-                            className="text-center bg-[#0f0f13] border-white/10 text-white placeholder:text-gray-400 focus:border-purple-500"
+                            className="field w-full text-center"
                             data-autofocus
                         />
 
                         <div className="flex gap-4">
-                            <Button
-                                type="button"
-                                variant="secondary"
-                                fullWidth
-                                onClick={onClose}
-                                className="bg-[#0f0f13] border border-white/10 !text-gray-300 hover:bg-white/5 hover:border-white/20"
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                type="submit"
-                                fullWidth
-                                disabled={!title.trim()}
-                                className="bg-gradient-to-r from-purple-500 to-pink-500 border-none text-white hover:opacity-90 disabled:opacity-50"
-                            >
-                                {listToEdit ? 'Save Changes' : 'Create'}
-                            </Button>
+                            <button type="button" className="btn flex-1" onClick={onClose}>Cancel</button>
+                            <button type="submit" className="btn btn-main flex-1" disabled={!title.trim()}>
+                                {listToEdit ? 'Save changes' : 'Create'}
+                            </button>
                         </div>
                     </form>
                 </div>

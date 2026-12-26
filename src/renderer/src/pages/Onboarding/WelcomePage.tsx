@@ -3,6 +3,7 @@ import { ArrowRight, PencilLine, Play, PartyPopper } from 'lucide-react';
 import { useUserStore } from '../../store/useUserStore';
 import { hasAccounts, openExternal } from '../../lib/env';
 import { localUser } from '../../lib/auth';
+import { Wedge } from '../../components/ui/Wedge';
 
 const STEPS = [
     { icon: PencilLine, title: '1. Write what to do', text: 'One small thing, like “Math homework”.' },
@@ -25,19 +26,20 @@ export default function WelcomePage() {
 
     return (
         <div className="text-center">
-            <h1 className="text-5xl font-black mb-1">Prime-it<span className="text-purple-500">.</span></h1>
-            <p className="text-gray-300 mb-6">Do one thing at a time.</p>
+            <Wedge part={0.7} className="w-20 h-20 !border-4 mb-2" />
+            <h1 className="text-5xl font-bold mb-1">Prime-it</h1>
+            <p className="text-mute text-lg mb-6">Do one thing at a time.</p>
             <ol className="space-y-3 text-left mb-6">
                 {STEPS.map(({ icon: Icon, title, text }) => (
-                    <li key={title} className="flex items-center gap-4 rounded-2xl border border-white/10 bg-[#13141b] p-4">
-                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 to-blue-600"><Icon className="w-6 h-6" /></span>
-                        <span><span className="block font-bold">{title}</span><span className="text-sm text-gray-300">{text}</span></span>
+                    <li key={title} className="flex items-center gap-4 panel p-4">
+                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-sun"><Icon className="w-6 h-6" /></span>
+                        <span><span className="block font-bold">{title}</span><span className="text-sm text-mute">{text}</span></span>
                     </li>
                 ))}
             </ol>
             <button className="btn btn-main w-full !min-h-14 text-lg" onClick={start} autoFocus>Let’s go <ArrowRight className="w-5 h-5" /></button>
-            {!hasAccounts && <p className="mt-3 text-sm text-gray-300">This copy has no account server, so everything stays on this computer.</p>}
-            <p className="mt-4 text-sm text-gray-300">
+            {!hasAccounts && <p className="mt-3 text-sm text-mute">This copy has no account server, so everything stays on this computer.</p>}
+            <p className="mt-4 text-sm text-mute">
                 <button className="underline" onClick={() => openExternal(`${SITE}terms.html`)}>Terms</button>
                 {' · '}
                 <button className="underline" onClick={() => openExternal(`${SITE}privacy.html`)}>Privacy</button>

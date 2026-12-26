@@ -3,6 +3,7 @@ import { useTaskStore } from '../../store/useTaskStore';
 import { TaskCard } from './TaskCard';
 import { SortableTask } from './SortableTask';
 import { ListBadge } from './ListBadge';
+import { Wedge } from '../ui/Wedge';
 import { clsx } from 'clsx';
 import { useState } from 'react';
 import { ColumnId, Task, Difficulty } from '../../types';
@@ -76,7 +77,7 @@ export function BoardView({ listId, onBack }: BoardViewProps) {
                         <button onClick={onBack} className="btn"><ArrowLeft className="w-4 h-4" /> Home</button>
                         <ListBadge list={activeList} />
                         <h1 className="font-bold text-xl truncate">{activeList.name}</h1>
-                        <span className="text-sm text-gray-300 whitespace-nowrap">{inList.length} task{inList.length === 1 ? '' : 's'}</span>
+                        <span className="text-sm text-mute whitespace-nowrap">{inList.length} task{inList.length === 1 ? '' : 's'}</span>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -90,7 +91,7 @@ export function BoardView({ listId, onBack }: BoardViewProps) {
                             )}
                         <details className="relative">
                             <summary className="btn list-none" aria-label="More" title="More"><MoreHorizontal className="w-5 h-5" /></summary>
-                            <div className="absolute right-0 top-12 z-40 rounded-xl border border-white/15 bg-[#1a1a20] p-2 shadow-2xl">
+                            <div className="absolute right-0 top-12 z-40 panel !border-ink p-2 shadow-xl">
                                 <button className="btn" aria-pressed={grid} onClick={(e) => { setGrid(!grid); e.currentTarget.closest('details')!.open = false; }}><LayoutGrid className="w-4 h-4" /> {grid ? 'In a row' : 'Grid'}</button>
                             </div>
                         </details>
@@ -118,9 +119,9 @@ export function BoardView({ listId, onBack }: BoardViewProps) {
 }
 
 const DIFFICULTIES: { id: Difficulty; label: string; minutes: number; icon: typeof Zap; on: string }[] = [
-    { id: 'easy', label: 'Easy', minutes: 15, icon: Zap, on: 'bg-green-500/25 border-green-400' },
-    { id: 'medium', label: 'Medium', minutes: 25, icon: Flame, on: 'bg-yellow-500/25 border-yellow-400' },
-    { id: 'deep', label: 'Hard', minutes: 45, icon: Brain, on: 'bg-red-500/25 border-red-400' },
+    { id: 'easy', label: 'Easy', minutes: 15, icon: Zap, on: '!bg-green-200' },
+    { id: 'medium', label: 'Medium', minutes: 25, icon: Flame, on: '!bg-sun' },
+    { id: 'deep', label: 'Hard', minutes: 45, icon: Brain, on: '!bg-red-200' },
 ];
 
 function KanbanColumn({ id, title, hint, listId, tasks, progress, headerAction }: {
@@ -155,17 +156,16 @@ function KanbanColumn({ id, title, hint, listId, tasks, progress, headerAction }
     };
 
     return (
-        <section ref={setNodeRef} aria-label={title} className={clsx('flex flex-col rounded-[20px] min-h-[260px] overflow-hidden border bg-[#0f0f13]', id === 'today' ? 'border-purple-500/60 order-first min-[1100px]:order-none' : 'border-white/10', isOver && '!border-blue-400')}>
-            {id === 'today' && <div className="h-1 shrink-0 bg-gradient-to-r from-purple-500 to-blue-500" />}
+        <section ref={setNodeRef} aria-label={title} className={clsx('panel flex flex-col min-h-[260px] overflow-hidden', id === 'today' && '!border-ink !bg-[#fff1c2] order-first min-[1100px]:order-none', isOver && '!border-tomato')}>
             <div className="p-3 flex-1 min-h-0 flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-bold text-lg">{title} <span className="block text-sm font-normal text-gray-300">{hint}</span></h3>
+                    <h3 className="font-bold text-lg">{title} <span className="block text-sm font-normal text-mute">{hint}</span></h3>
                     {headerAction}
                 </div>
 
                 {progress && progress.total > 0 && (
-                    <div className="flex items-center gap-2 text-sm text-gray-300">
-                        <div className="flex-1 bg-gray-800 h-2 rounded-full overflow-hidden"><div className="bg-gradient-to-r from-purple-500 to-blue-500 h-full" style={{ width: `${(progress.done / progress.total) * 100}%` }} /></div>
+                    <div className="flex items-center gap-2 text-sm text-mute">
+                        <Wedge part={progress.done / progress.total} color="var(--color-leaf)" className="w-6 h-6" />
                         {progress.done} of {progress.total} done
                     </div>
                 )}
@@ -181,7 +181,7 @@ function KanbanColumn({ id, title, hint, listId, tasks, progress, headerAction }
                 )}
 
                 {isAdding && (
-                    <form onSubmit={handleAddTask} onKeyDown={(e) => e.key === 'Escape' && setIsAdding(false)} className="bg-[#1a1a20] p-3 rounded-xl border border-white/15 space-y-3">
+                    <form onSubmit={handleAddTask} onKeyDown={(e) => e.key === 'Escape' && setIsAdding(false)} className="bg-white p-3 rounded-xl border-2 border-ink space-y-3">
                         <input autoFocus aria-label="Task name" className="field w-full" placeholder="What to do?" maxLength={120} value={newTaskTitle} onChange={(e) => setNewTaskTitle(e.target.value)} />
                         <details className="space-y-3">
                             <summary className="btn w-full list-none">How long? (optional)</summary>
@@ -192,7 +192,7 @@ function KanbanColumn({ id, title, hint, listId, tasks, progress, headerAction }
                                     </button>
                                 ))}
                             </div>
-                            <label className="flex items-center gap-2 text-sm text-gray-300">
+                            <label className="flex items-center gap-2 text-sm text-mute">
                                 Minutes
                                 <input aria-label="Minutes" inputMode="numeric" className="field w-full min-w-0 text-center" placeholder={String(usual)} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
                             </label>
@@ -207,7 +207,7 @@ function KanbanColumn({ id, title, hint, listId, tasks, progress, headerAction }
                 <SortableContext items={sorted.map((t) => t.id)} strategy={verticalListSortingStrategy}>
                     <div className="flex-1 min-h-0 overflow-y-auto space-y-2 pt-1">
                         {sorted.map((task) => <SortableTask key={task.id} task={task} />)}
-                        {sorted.length === 0 && <p className="py-6 text-center text-sm text-gray-300">{id === 'done' ? 'Finished tasks land here.' : 'Nothing here.'}</p>}
+                        {sorted.length === 0 && <p className="py-6 text-center text-sm text-mute">{id === 'done' ? 'Finished tasks land here.' : 'Nothing here.'}</p>}
                     </div>
                 </SortableContext>
             </div>

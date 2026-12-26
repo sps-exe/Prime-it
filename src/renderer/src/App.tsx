@@ -113,8 +113,8 @@ function App() {
 
     if (!isReady) {
         return (
-            <div className="h-screen w-full flex items-center justify-center bg-[#0a0a0f]">
-                <div className="text-white text-lg animate-pulse">Loading…</div>
+            <div className="h-screen w-full flex items-center justify-center bg-ground">
+                <div className="text-ink text-lg animate-pulse">Loading…</div>
             </div>
         );
     }

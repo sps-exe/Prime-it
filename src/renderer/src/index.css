@@ -1,20 +1,30 @@
 @import "tailwindcss";
 
+/* The look comes from the red-disc kitchen timer: time is a wedge that shrinks. */
 @theme {
-  --font-sans: 'Inter', system-ui, 'Segoe UI', sans-serif;
+  /* System fonts only, so the desktop app looks the same offline. Bahnschrift and DIN are dial lettering. */
+  --font-sans: 'Bahnschrift', 'DIN Alternate', 'Segoe UI', system-ui, sans-serif;
+  --color-ground: #e3edf7;
+  --color-ink: #17213a;
+  --color-mute: #465372;
+  --color-line: #b7c6dc;
+  --color-tomato: #cf3418;
+  --color-sun: #ffcb3d;
+  --color-leaf: #17704a;
 }
 
+:root { color-scheme: light; }
 body {
-  @apply antialiased text-white bg-[#0a0a0f];
+  @apply antialiased text-ink bg-ground;
   margin: 0;
   overflow: hidden;
 }
 
 button, select, summary, [role="button"] { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
-:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
+:focus-visible { outline: 3px solid #1d55d6; outline-offset: 2px; }
 
-/* Big buttons with an icon and a word. */
+/* A button is a thing you can press down: ink edge, solid ledge underneath. */
 @utility btn {
   display: inline-flex;
   align-items: center;
@@ -22,30 +32,37 @@ button:disabled { cursor: not-allowed; }
   gap: 0.5rem;
   min-height: 2.75rem;
   padding: 0 1rem;
-  border-radius: 0.875rem;
-  border: 1px solid rgb(255 255 255 / 0.14);
-  background: #1f1f27;
-  color: #fff;
+  border-radius: 0.75rem;
+  border: 2px solid var(--color-ink);
+  background: #fff;
+  color: var(--color-ink);
+  box-shadow: 0 3px 0 var(--color-ink);
   font-weight: 700;
   font-size: 0.9375rem;
   white-space: nowrap;
-  &:hover:not(:disabled) { border-color: #8b5cf6; }
-  &:disabled { opacity: 0.45; }
+  &:hover:not(:disabled) { background: #fff6d9; }
+  &:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 var(--color-ink); }
+  &:disabled { opacity: 0.5; box-shadow: none; }
 }
 /* The one obvious next step. */
 @utility btn-main {
-  border-color: transparent;
-  background: linear-gradient(90deg, #7c3aed, #2563eb);
-  &:hover:not(:disabled) { filter: brightness(1.12); }
+  background: var(--color-tomato);
+  color: #fff;
+  &:hover:not(:disabled) { background: #b32b12; }
 }
 @utility field {
   min-height: 2.75rem;
-  border-radius: 0.875rem;
-  border: 1px solid rgb(255 255 255 / 0.18);
-  background: #0a0a0f;
+  border-radius: 0.75rem;
+  border: 2px solid var(--color-ink);
+  background: #fff;
   padding: 0 1rem;
-  color: #fff;
-  &::placeholder { color: #9ca3af; }
+  color: var(--color-ink);
+  &::placeholder { color: #5d6985; }
+}
+@utility panel {
+  background: #fff;
+  border: 2px solid var(--color-line);
+  border-radius: 1.25rem;
 }
 
 @layer utilities {

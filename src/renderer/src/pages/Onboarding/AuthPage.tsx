@@ -64,50 +64,49 @@ export default function AuthPage() {
     return (
         <div>
                 <div className="text-center mb-6">
-                    <h1 className="text-4xl font-black bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent mb-2">
+                    <h1 className="text-4xl font-bold mb-2">
                         Prime-it
-                        <span className="text-purple-500">.</span>
-                    </h1>
-                    <p className="text-gray-300">
+                                            </h1>
+                    <p className="text-mute">
                         {isLogin ? "Log in to see your tasks." : "Make your account. It is free."}
                     </p>
                 </div>
 
-                <div className="bg-[#13141b] border border-white/10 rounded-3xl p-8 shadow-2xl backdrop-blur-xl">
+                <div className="panel !border-ink p-6 sm:p-8">
                     <form onSubmit={handleSubmit} className="space-y-4">
                         {error && (
-                            <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center gap-2 text-red-400 text-sm">
+                            <div className="p-3 bg-red-100 rounded-xl flex items-center gap-2 text-red-900 text-sm">
                                 <AlertCircle className="w-4 h-4" />
                                 {error}
                             </div>
                         )}
-                        {info && <div role="status" className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-300 text-sm">{info}</div>}
+                        {info && <div role="status" className="p-3 bg-green-100 rounded-xl text-leaf text-sm">{info}</div>}
 
                         <div className="space-y-2">
-                            <label className="text-sm font-bold text-gray-300 ml-1">Email</label>
+                            <label className="text-sm font-bold text-mute ml-1">Email</label>
                             <div className="relative">
-                                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300" />
+                                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-mute" />
                                 <input
                                     type="email"
                                     required
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
-                                    className="w-full bg-[#0a0a0f] border border-white/10 rounded-xl py-3 pl-12 pr-4 text-white focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all placeholder:text-gray-400"
+                                    className="field w-full py-3 !pl-12 !pr-4"
                                     placeholder="you@example.com"
                                 />
                             </div>
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-bold text-gray-300 ml-1">Password</label>
+                            <label className="text-sm font-bold text-mute ml-1">Password</label>
                             <div className="relative">
-                                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300" />
+                                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-mute" />
                                 <input
                                     type="password"
                                     required
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    className="w-full bg-[#0a0a0f] border border-white/10 rounded-xl py-3 pl-12 pr-4 text-white focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all placeholder:text-gray-400"
+                                    className="field w-full py-3 !pl-12 !pr-4"
                                     placeholder="••••••••"
                                     minLength={6}
                                 />
@@ -117,7 +116,7 @@ export default function AuthPage() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-bold py-3.5 rounded-xl transition-all shadow-lg shadow-purple-900/20 flex items-center justify-center gap-2 mt-4 disabled:opacity-50 disabled:cursor-not-allowed group"
+                            className="btn btn-main w-full !min-h-13 mt-4 group"
                         >
                             {loading ? (
                                 <Loader2 className="w-5 h-5 animate-spin" />
@@ -131,11 +130,11 @@ export default function AuthPage() {
                     </form>
 
                     <div className="mt-6 text-center">
-                        <p className="text-sm text-gray-300">
+                        <p className="text-sm text-mute">
                             {isLogin ? "New here?" : "Have an account?"}
                             <button
                                 onClick={() => setIsLogin(!isLogin)}
-                                className="ml-2 text-white font-bold hover:text-purple-400 transition-colors"
+                                className="ml-2 text-ink font-bold underline"
                             >
                                 {isLogin ? "Make an account" : "Log in"}
                             </button>

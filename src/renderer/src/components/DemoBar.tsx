@@ -7,7 +7,7 @@ export function DemoBar() {
     const setTier = useTaskStore((s) => s.setTier);
     if (!isDemo) return null;
     return (
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-amber-400 px-3 py-1.5 text-sm font-bold text-black">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-ink px-3 py-1.5 text-sm font-bold text-white">
             <span>Demo with sample data. It stays in this browser; no account, no payments.</span>
             <button className="inline-flex items-center gap-1 underline" onClick={() => setTier(tier === 'free' ? 'pro' : 'free')}>
                 <Crown className="w-4 h-4" /> {tier === 'free' ? 'Look at the Pro screens' : 'Back to free'}

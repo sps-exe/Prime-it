@@ -142,17 +142,9 @@ export function HeatMap() {
         setCurrentDate(newDate);
     };
 
-    const getColor = (intensity: number) => {
-        switch (intensity) {
-            case -1: return 'opacity-0';
-            case 0: return 'bg-[#262630] border border-white/10';
-            case 1: return 'bg-green-900/40 border border-green-500/30';
-            case 2: return 'bg-green-700/60 border border-green-500/50';
-            case 3: return 'bg-green-500/80 border border-green-400/50 shadow-[0_0_8px_rgba(34,197,94,0.3)]';
-            case 4: return 'bg-green-400 border border-green-300 shadow-[0_0_12px_rgba(74,222,128,0.5)]';
-            default: return 'bg-[#1a1a20] border border-white/5';
-        }
-    };
+    // White to deep green: more minutes, darker square.
+    const getColor = (intensity: number) =>
+        ['bg-ground', 'bg-green-200', 'bg-green-400', 'bg-green-600', 'bg-green-800'][intensity] ?? 'opacity-0';
 
     const getWeekGap = (index: number) => {
         if (viewMode === 'month') return false;
@@ -165,33 +157,32 @@ export function HeatMap() {
 
 
     return (
-        <div className="bg-[#0f0f13] border border-purple-500/20 rounded-3xl p-6 relative overflow-hidden flex flex-col">
-            <div className="absolute inset-0 rounded-3xl border border-purple-500/20 pointer-events-none"></div>
+        <div className="panel p-6 relative overflow-hidden flex flex-col">
 
             {/* Header */}
             <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between mb-6 gap-4">
                 <div className="flex flex-col gap-1 w-full sm:w-auto">
-                    <h3 className="text-white font-medium text-lg flex items-center gap-2">
-                        <Calendar className="w-5 h-5 text-purple-400" />
+                    <h3 className="font-bold text-lg flex items-center gap-2">
+                        <Calendar className="w-5 h-5" />
                         Your work days
                     </h3>
-                    <p className="text-sm text-gray-300">Greener means more work. A purple edge means you opened the app.</p>
+                    <p className="text-sm text-mute">Greener means more work. A red edge means you opened the app.</p>
 
                 </div>
 
                 <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
                     {/* View Toggle */}
-                    <div className="flex bg-[#1a1a20] rounded-lg p-1 border border-white/10">
+                    <div className="flex bg-ground rounded-lg p-1">
                         <button
                             onClick={() => setViewMode('year')}
-                            className={`px-3 py-1 text-sm rounded-md transition-all ${viewMode === 'year' ? 'bg-purple-500/20 text-purple-300' : 'text-gray-300 hover:text-white'
+                            className={`px-3 py-1 text-sm rounded-md transition-all ${viewMode === 'year' ? 'bg-ink text-white' : 'text-mute hover:text-ink'
                                 }`}
                         >
                             Year
                         </button>
                         <button
                             onClick={() => setViewMode('month')}
-                            className={`px-3 py-1 text-sm rounded-md transition-all ${viewMode === 'month' ? 'bg-purple-500/20 text-purple-300' : 'text-gray-300 hover:text-white'
+                            className={`px-3 py-1 text-sm rounded-md transition-all ${viewMode === 'month' ? 'bg-ink text-white' : 'text-mute hover:text-ink'
                                 }`}
                         >
                             Month
@@ -199,14 +190,14 @@ export function HeatMap() {
                     </div>
 
                     {/* Date Navigation */}
-                    <div className="flex items-center gap-1 bg-[#1a1a20] rounded-lg border border-white/10 px-1 py-1">
-                        <button onClick={handlePrev} aria-label="Earlier" className="p-2 hover:bg-white/5 rounded text-gray-300 hover:text-white">
+                    <div className="flex items-center gap-1 bg-ground rounded-lg px-1 py-1">
+                        <button onClick={handlePrev} aria-label="Earlier" className="p-2 hover:bg-white rounded text-ink">
                             <ChevronLeft className="w-4 h-4" />
                         </button>
-                        <span className="text-sm font-medium text-white min-w-[80px] text-center">
+                        <span className="text-sm font-medium min-w-[80px] text-center">
                             {viewLabel}
                         </span>
-                        <button onClick={handleNext} aria-label="Later" className="p-2 hover:bg-white/5 rounded text-gray-300 hover:text-white">
+                        <button onClick={handleNext} aria-label="Later" className="p-2 hover:bg-white rounded text-ink">
                             <ChevronRight className="w-4 h-4" />
                         </button>
                     </div>
@@ -218,7 +209,7 @@ export function HeatMap() {
                 <div className={`${viewMode === 'year' ? 'min-w-max' : 'w-full'}`}>
                     {/* Header Labels */}
                     {viewMode === 'year' && (
-                        <div className="flex mb-2 text-sm text-gray-300 h-4 relative">
+                        <div className="flex mb-2 text-sm text-mute h-4 relative">
                             {months.map((month, i) => (
                                 <div key={i} className="absolute" style={{ left: `${month.index * 14 + i * 8}px` }}>
                                     {month.name}
@@ -230,7 +221,7 @@ export function HeatMap() {
                     {viewMode === 'month' && (
                         <div className="grid grid-cols-7 gap-1 mb-2 w-full">
                             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => (
-                                <div key={d} className="text-center text-sm text-gray-300 font-medium py-1">{d}</div>
+                                <div key={d} className="text-center text-sm text-mute font-medium py-1">{d}</div>
                             ))}
                         </div>
                     )}
@@ -245,7 +236,7 @@ export function HeatMap() {
                                         {week.map((day, dIndex) => (
                                             <div
                                                 key={`${wIndex}-${dIndex}`}
-                                                className={`w-2.5 h-2.5 rounded-sm group relative ${getColor(day.intensity)} ${day.intensity === 0 && visits[day.date] ? '!border-purple-400' : ''}`}
+                                                className={`w-2.5 h-2.5 rounded-sm group relative ${getColor(day.intensity)} ${day.intensity === 0 && visits[day.date] ? 'border-2 border-tomato' : ''}`}
                                                 title={day.date ? `${day.date}: ${day.value} min` : undefined}
                                             >
                                             </div>
@@ -263,25 +254,17 @@ export function HeatMap() {
                                         <div
                                             key={`${wIndex}-${dIndex}`}
                                             title={day.date ? `${day.date}: ${day.value} min` : undefined}
-                                            className={`${day.intensity === 0 && visits[day.date] ? '!border-purple-400 ' : ''}h-8 w-full rounded-md flex items-center justify-center text-sm transition-all duration-300 group relative border ${day.intensity === -1 ? 'border-transparent text-transparent' :
-                                                day.intensity === 0 ? 'bg-[#1a1a20] border-white/5 text-gray-300' :
-                                                    day.intensity === 1 ? 'bg-green-900/40 border-green-500/30 text-green-100' :
-                                                        day.intensity === 2 ? 'bg-green-800/60 border-green-500/50 text-white font-medium' :
-                                                            day.intensity === 3 ? 'bg-green-600/80 border-green-400/50 text-white font-bold' :
-                                                                'bg-green-500 border-green-300 text-black font-bold'
+                                            className={`${day.intensity === 0 && visits[day.date] ? '!border-tomato ' : ''}h-8 w-full rounded-md flex items-center justify-center text-sm transition-all duration-300 group relative border ${day.intensity === -1 ? 'border-transparent text-transparent' :
+                                                day.intensity <= 2 ? `border-transparent ${getColor(day.intensity)}` :
+                                                    `border-transparent text-white font-bold ${getColor(day.intensity)}`
                                                 }`}
                                         >
                                             <span className="relative z-10">{day.date ? day.date.split('-')[2].replace(/^0/, '') : ''}</span>
 
-                                            {/* Glow effect for high intensity */}
-                                            {day.intensity >= 3 && (
-                                                <div className="absolute inset-0 bg-green-400/10 blur-sm rounded-md"></div>
-                                            )}
-
                                             {day.date && day.value > 0 && (
-                                                <div className="absolute opacity-0 group-hover:opacity-100 bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 bg-gray-800 text-white text-sm rounded-lg whitespace-nowrap z-50 pointer-events-none border border-white/10 shadow-xl">
+                                                <div className="absolute opacity-0 group-hover:opacity-100 bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 bg-ink text-white text-sm rounded-lg whitespace-nowrap z-50 pointer-events-none shadow-xl">
                                                     <span className="font-bold">{day.value} mins</span>
-                                                    <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-800"></div>
+                                                    <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-ink"></div>
                                                 </div>
                                             )}
                                         </div>
