@@ -29,11 +29,11 @@ export default function SettingsPage() {
             localStorage.removeItem('gemini_api_key');
             return say('Key removed.');
         }
-        if (apiKey.trim().startsWith('AIza') && apiKey.trim().length > 20) {
+        if (/^\S{20,}$/.test(apiKey.trim())) {
             localStorage.setItem('gemini_api_key', apiKey.trim());
             say('Key saved.');
         } else {
-            say('That does not look like a Gemini key. It starts with AIza.');
+            say('That does not look like a Gemini key. Copy the whole key, with no spaces.');
         }
     };
 
@@ -72,47 +72,47 @@ export default function SettingsPage() {
 
     return (
         <div className="max-w-3xl mx-auto pb-6">
-            <h1 className="text-3xl font-bold mb-8">Settings</h1>
+            <h1 className="text-4xl font-bold mb-6">Settings</h1>
 
             {/* Profile Section */}
             <section className="mb-8">
                 <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-                    <User className="w-5 h-5 text-indigo-400" /> Account
+                    <User className="w-5 h-5" /> Account
                 </h2>
-                <div className="bg-[#1a1a20] rounded-2xl border border-white/5 p-6 backdrop-blur-sm">
+                <div className="panel p-5 sm:p-6">
                     <div className="flex items-center gap-4 mb-6">
-                        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-2xl font-bold">
+                        <div className="w-16 h-16 shrink-0 rounded-full bg-sun border-2 border-ink flex items-center justify-center text-2xl font-bold">
                             {(user?.user_metadata?.first_name || user?.email || '?')[0].toUpperCase()}
                         </div>
                         <div>
                             <div className="font-bold text-lg">{user?.user_metadata?.first_name || 'User'}</div>
-                            <div className="text-gray-300 text-sm">{user?.email}</div>
-                            <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-sm font-medium">
+                            <div className="text-mute text-sm">{user?.email}</div>
+                            <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-ground text-sm font-medium">
                                 {isPremium() ? (
                                     <>
-                                        <Zap className="w-3 h-3 text-yellow-400 fill-yellow-400" />
-                                        <span className="text-yellow-100">Pro Plan</span>
+                                        <Zap className="w-3 h-3 text-tomato fill-tomato" />
+                                        <span className="text-ink">Pro Plan</span>
                                     </>
                                 ) : (
-                                    <span className="text-gray-300">Free Plan</span>
+                                    <span className="text-mute">Free Plan</span>
                                 )}
                             </div>
                         </div>
                     </div>
 
                     {!isDemo && (
-                        <button onClick={handleLogout} className="btn !text-red-300 mb-4"><LogOut className="w-4 h-4" /> Log out</button>
+                        <button onClick={handleLogout} className="btn !text-tomato mb-4"><LogOut className="w-4 h-4" /> Log out</button>
                     )}
 
                     {!isPremium() && (
-                        <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-xl p-4 flex items-center justify-between">
+                        <div className="bg-[#fff1c2] border-2 border-ink rounded-xl p-4 flex flex-wrap gap-3 items-center justify-between">
                             <div>
-                                <div className="font-medium text-indigo-300">Upgrade to Pro</div>
-                                <div className="text-sm text-indigo-200/60">AI Coach, all your history, and cloud sync</div>
+                                <div className="font-bold">Upgrade to Pro</div>
+                                <div className="text-sm text-mute">AI Coach, all your history, and cloud sync</div>
                             </div>
                             <button
                                 onClick={() => setIsPaywallOpen(true)}
-                                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-sm font-semibold transition-colors"
+                                className="btn btn-main"
                             >
                                 Upgrade
                             </button>
@@ -124,21 +124,22 @@ export default function SettingsPage() {
             {/* AI Settings */}
             <section className="mb-8">
                 <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-                    <Monitor className="w-5 h-5 text-emerald-400" /> AI Coach key
+                    <Monitor className="w-5 h-5" /> AI Coach key
                 </h2>
-                <div className="bg-[#1a1a20] rounded-2xl border border-white/5 p-6">
+                <div className="panel p-5 sm:p-6">
                     <div className="flex items-start gap-4">
-                        <div className="flex-1">
-                            <label className="block text-sm font-medium text-gray-300 mb-2">AI Coach key (grown-ups)</label>
+                        <div className="flex-1 min-w-0">
+                            <label className="block text-sm font-medium text-mute mb-2">AI Coach key (grown-ups)</label>
                             <div className="flex gap-2">
-                                <div className="relative flex-1">
-                                    <Key className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300" />
+                                <div className="relative flex-1 min-w-0">
+                                    <Key className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-mute" />
                                     <input
                                         type="password"
+                                        aria-label="AI Coach key"
                                         value={apiKey}
                                         onChange={(e) => setApiKey(e.target.value)}
-                                        placeholder="AIza..."
-                                        className="w-full bg-black/30 border border-white/10 rounded-lg pl-9 pr-4 py-2 text-sm focus:border-emerald-500/50 focus:outline-none"
+                                        placeholder="Paste your key"
+                                        className="field w-full !pl-9"
                                     />
                                 </div>
                                 <button
@@ -148,9 +149,9 @@ export default function SettingsPage() {
                                     Save
                                 </button>
                             </div>
-                            <p className="text-sm text-gray-300 mt-2">
+                            <p className="text-sm text-mute mt-2">
                                 Free from Google. Only kept on this computer. Save an empty box to remove it.
-                                <button onClick={() => openExternal('https://aistudio.google.com/apikey')} className="text-emerald-400 hover:underline ml-1">Get a free key</button>
+                                <button onClick={() => openExternal('https://aistudio.google.com/apikey')} className="text-leaf underline ml-1">Get a free key</button>
                             </p>
                         </div>
                     </div>
@@ -160,15 +161,15 @@ export default function SettingsPage() {
             {/* Your backup */}
             <section className="mb-8">
                 <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-                    <Database className="w-5 h-5 text-blue-400" /> Your backup
+                    <Database className="w-5 h-5" /> Your backup
                 </h2>
-                <div className="bg-[#1a1a20] rounded-2xl border border-white/5 p-6">
+                <div className="panel p-5 sm:p-6">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <div className="font-medium text-white">Backup file</div>
-                            <div className="text-sm text-gray-300">All your tasks and history, on your computer.</div>
+                            <div className="font-bold">Backup file</div>
+                            <div className="text-sm text-mute">All your tasks and history, on your computer.</div>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
                             <button onClick={handleExportData} className="btn"><Download className="w-4 h-4" /> Save backup</button>
                             <label className="btn cursor-pointer">
                                 <Upload className="w-4 h-4" /> Load backup
@@ -176,10 +177,10 @@ export default function SettingsPage() {
                             </label>
                         </div>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-3 mt-5 pt-5 border-t border-white/10">
+                    <div className="flex flex-wrap items-center justify-between gap-3 mt-5 pt-5 border-t-2 border-line">
                         <div>
-                            <div className="font-medium text-white">Cloud sync (Pro)</div>
-                            <div className="text-sm text-gray-300" role="status">
+                            <div className="font-bold">Cloud sync (Pro)</div>
+                            <div className="text-sm text-mute" role="status">
                                 {isDemo ? 'Not part of the demo.' : !hasAccounts ? 'This copy has no account server.' : !isPremium() ? 'Keeps your tasks the same on your computers.'
                                     : sync.state === 'saved' ? `Saved online at ${new Date(sync.at).toLocaleTimeString()}.` : sync.state === 'saving' ? 'Saving…'
                                     : sync.state === 'error' ? 'Could not reach the cloud. Your tasks are safe on this computer.' : 'Not synced yet.'}
@@ -192,7 +193,7 @@ export default function SettingsPage() {
                 </div>
             </section>
 
-            <div className="text-center text-sm text-gray-300">
+            <div className="text-center text-sm text-mute">
                 v1.1.0
             </div>
 

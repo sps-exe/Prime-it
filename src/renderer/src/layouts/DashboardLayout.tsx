@@ -12,7 +12,7 @@ export function DashboardLayout() {
     }
 
     return (
-        <div className="h-screen w-full bg-[#0a0a0f] text-white flex flex-col overflow-hidden">
+        <div className="h-screen w-full bg-ground text-ink flex flex-col overflow-hidden">
             <DemoBar />
             {/* Main Scrollable Area */}
             <div className="flex-1 min-h-0 overflow-auto p-4 lg:p-6">

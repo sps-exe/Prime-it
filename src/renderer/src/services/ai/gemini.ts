@@ -1,10 +1,10 @@
 /**
  * Gemini AI Service
- * Uses Google's Gemini 2.0 Flash (free tier: 15 RPM, 1500 RPD)
+ * Uses Google's newest Flash model through the "latest" alias, so it does not expire.
  * Each user provides their own API key from aistudio.google.com
  */
 
-const GEMINI_MODEL = 'gemini-2.5-flash';
+const GEMINI_MODEL = 'gemini-flash-latest';
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 export type ChatMessage = {
@@ -47,7 +47,7 @@ export async function chatWithAI(messages: ChatMessage[]): Promise<string> {
         })),
         generationConfig: {
             temperature: 0.7,
-            maxOutputTokens: 1000,
+            maxOutputTokens: 4000,
         }
     };
 
@@ -74,7 +74,7 @@ export async function chatWithAI(messages: ChatMessage[]): Promise<string> {
         }
 
         const data = await response.json();
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const text = data?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? '').join('');
 
         if (!text) {
             throw new Error('No response generated');

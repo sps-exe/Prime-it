@@ -10,7 +10,7 @@ import { useTaskStore } from '../../store/useTaskStore';
 import { List } from '../../types';
 
 const MAX_LISTS = 8;
-const item = 'w-full text-left px-4 py-3 text-sm text-gray-200 hover:bg-white/10 flex items-center gap-2';
+const item = 'w-full text-left px-4 py-3 text-sm hover:bg-ground flex items-center gap-2';
 
 export default function DashboardPage() {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -46,17 +46,17 @@ export default function DashboardPage() {
 
             <div className="flex flex-col gap-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 className="font-bold text-lg">{viewMode === 'active' ? 'Your lists' : 'Put away lists'}</h2>
+                        <h2 className="font-bold text-2xl">{viewMode === 'active' ? 'Your lists' : 'Put away lists'}</h2>
                         {viewMode === 'archived'
                             ? <button className="btn" onClick={() => setViewMode('active')}><ArrowLeft className="w-4 h-4" /> My lists</button>
                             : lists.some((l) => l.archived) && <button className="btn" onClick={() => setViewMode('archived')}><Archive className="w-4 h-4" /> Put away</button>}
                     </div>
-                    {shown.length === 0 && viewMode === 'archived' && <p className="text-gray-300">Nothing here yet.</p>}
+                    {shown.length === 0 && viewMode === 'archived' && <p className="text-mute">Nothing here yet.</p>}
                     <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(280px,100%),1fr))]">
                         {shown.map((list) => {
                             const todo = tasks.filter((t) => t.listId === list.id && t.columnId !== 'done').length;
                             return (
-                                <div key={list.id} className="bg-[#0f0f13] border border-purple-500/30 rounded-3xl p-4 flex flex-col gap-3">
+                                <div key={list.id} className="panel p-4 flex flex-col gap-3">
                                     <div className="flex items-center gap-3">
                                         <ListBadge list={list} />
                                         <h3 className="flex-1 min-w-0 line-clamp-2 break-words font-bold text-lg">{list.name}</h3>
@@ -70,26 +70,26 @@ export default function DashboardPage() {
                                                 <MoreVertical className="w-4 h-4" />
                                             </button>
                                             {openMenuId === list.id && (
-                                                <div className="absolute right-0 top-12 w-48 bg-[#1a1a20] border border-white/15 rounded-xl shadow-xl z-40 overflow-hidden">
+                                                <div className="absolute right-0 top-12 w-48 panel !border-ink !rounded-xl shadow-xl z-40 overflow-hidden">
                                                     <button className={item} onClick={() => { setEditingList(list); setIsCreateModalOpen(true); }}><Edit2 className="w-4 h-4" /> Edit list</button>
                                                     <button className={item} onClick={() => { if (!full()) duplicateList(list.id); }}><Copy className="w-4 h-4" /> Copy list</button>
                                                     <button className={item} onClick={() => toggleArchiveList(list.id)}>
                                                         {list.archived ? <><ArchiveRestore className="w-4 h-4" /> Bring back</> : <><Archive className="w-4 h-4" /> Put away</>}
                                                     </button>
                                                     {!['default-1', 'default-2'].includes(list.id) && (
-                                                        <button className={`${item} !text-red-400`} onClick={() => deleteList(list.id)}><Trash2 className="w-4 h-4" /> Delete list</button>
+                                                        <button className={`${item} !text-tomato`} onClick={() => deleteList(list.id)}><Trash2 className="w-4 h-4" /> Delete list</button>
                                                     )}
                                                 </div>
                                             )}
                                         </div>
                                     </div>
-                                    <p className="text-gray-300"><span className="text-3xl font-bold text-white mr-2">{todo}</span>to do</p>
+                                    <p className="text-mute"><span className="text-4xl font-bold text-ink mr-2">{todo}</span>to do</p>
                                     <button className="btn w-full" onClick={() => open(list.id)}><FolderOpen className="w-4 h-4" /> Open</button>
                                 </div>
                             );
                         })}
                         {viewMode === 'active' && (
-                            <button onClick={() => { if (!full()) { setEditingList(null); setIsCreateModalOpen(true); } }} className="min-h-28 rounded-3xl border border-dashed border-white/25 flex items-center justify-center gap-2 font-bold text-gray-200 hover:border-purple-500">
+                            <button onClick={() => { if (!full()) { setEditingList(null); setIsCreateModalOpen(true); } }} className="min-h-28 rounded-3xl border-2 border-dashed border-mute flex items-center justify-center gap-2 font-bold hover:bg-white">
                                 <Plus className="w-5 h-5" /> New list
                             </button>
                         )}

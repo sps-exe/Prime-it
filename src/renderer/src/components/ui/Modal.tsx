@@ -15,7 +15,7 @@ export function Modal({ label, onClose, children }: { label: string; onClose: ()
         // Events are stopped so that a card behind does not start dragging.
         <dialog
             ref={ref} aria-label={label}
-            className="m-auto w-[calc(100%-1.5rem)] max-w-md max-h-[calc(100%-1.5rem)] overflow-y-auto rounded-3xl border border-purple-500/50 bg-[#1a1a20] p-4 text-white shadow-2xl backdrop:bg-black/70"
+            className="m-auto w-[calc(100%-1.5rem)] max-w-md max-h-[calc(100%-1.5rem)] overflow-y-auto rounded-3xl border-2 border-ink bg-white p-4 text-ink shadow-2xl backdrop:bg-ink/60"
             onCancel={(e) => { e.preventDefault(); onClose(); }}
             onPointerDown={(e) => e.stopPropagation()}
             onKeyDown={(e) => e.stopPropagation()}

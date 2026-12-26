@@ -5,6 +5,7 @@ import { useTaskStore } from '../../store/useTaskStore';
 import { clock, startOfDay } from '../../lib/logic';
 import { invoke, isDemo } from '../../lib/env';
 import type { Reward } from '../../types';
+import { Wedge } from '../../components/ui/Wedge';
 
 // --- CELEBRATION GIFS --- (Using direct GIPHY CDN URLs)
 const CELEBRATION_GIFS = [
@@ -95,7 +96,10 @@ export default function FocusModePage() {
         if (rest) store.startBreak(10 * 60);
     };
 
-    const time = <span className={`font-mono font-bold tabular-nums ${over ? 'text-amber-300' : onBreak ? 'text-indigo-300' : 'text-white'}`}>{clock(timerState.remaining)}</span>;
+    const time = <span className={`font-bold tabular-nums [font-stretch:condensed] ${over ? 'text-tomato' : onBreak ? 'text-leaf' : 'text-ink'}`}>{clock(timerState.remaining)}</span>;
+    // The disc empties with the clock; time over is a full red disc.
+    const left = over ? 1 : timerState.duration ? timerState.remaining / timerState.duration : 0;
+    const discColor = onBreak ? 'var(--color-leaf)' : 'var(--color-tomato)';
     const title = onBreak ? 'Break time' : activeTask?.title ?? 'No task';
     const playButton = (className: string) => (
         <button className={className} onClick={store.toggleTimer} disabled={!activeTask && !onBreak}>
@@ -111,20 +115,20 @@ export default function FocusModePage() {
         return (
             <div className="h-full overflow-y-auto relative flex flex-col items-center p-4">
                 {Array.from({ length: 24 }, (_, i) => (
-                    <span key={i} aria-hidden className="confetti" style={{ left: `${(i * 41) % 100}%`, animationDelay: `${(i % 8) * 0.3}s`, background: ['#8b5cf6', '#3b82f6', '#22c55e', '#f59e0b'][i % 4] }} />
+                    <span key={i} aria-hidden className="confetti" style={{ left: `${(i * 41) % 100}%`, animationDelay: `${(i % 8) * 0.3}s`, background: ['#cf3418', '#ffcb3d', '#17704a', '#17213a'][i % 4] }} />
                 ))}
-                <div className="relative bg-[#1a1a20] rounded-3xl border border-white/10 p-5 w-full max-w-sm my-auto text-center space-y-3">
+                <div className="relative panel !border-ink p-5 w-full max-w-sm my-auto text-center space-y-3">
                     <h2 className="text-2xl font-bold">Well done!</h2>
-                    <p className="text-gray-300 break-words">{reward.title}</p>
+                    <p className="text-mute break-words">{reward.title}</p>
                     {!isDemo && <img src={reward.gif} alt="" className="w-full max-h-48 object-cover rounded-xl mx-auto" onError={(e) => (e.currentTarget.hidden = true)} />}
-                    <p className="text-emerald-300">{early >= 1 && reward.taken >= 60 ? `You finished ${early} min early!` : 'You finished it!'}</p>
-                    {reward.milestone > 0 && <p className="rounded-full bg-gradient-to-r from-purple-600 to-blue-600 py-2 font-bold">{reward.milestone} tasks done in total!</p>}
+                    <p className="font-bold text-leaf">{early >= 1 && reward.taken >= 60 ? `You finished ${early} min early!` : 'You finished it!'}</p>
+                    {reward.milestone > 0 && <p className="rounded-full bg-sun border-2 border-ink py-2 font-bold">{reward.milestone} tasks done in total!</p>}
                     <p className="font-bold">+{reward.xp} points{reward.multiplier > 1 && ` (extra for your streak)`} · {reward.streak} days in a row</p>
                     <button className="btn btn-main w-full !min-h-14 text-lg" autoFocus onClick={() => nextTask(false)}>
                         <SkipForward className="w-5 h-5" /> {next ? 'Next task' : 'All done'}
                     </button>
                     <button className="btn w-full" onClick={() => nextTask(true)}><Coffee className="w-4 h-4" /> Take a 10 minute break</button>
-                    <p className="text-sm text-gray-300">Planned {reward.estimate} min · worked {Math.round(reward.taken / 60)} min</p>
+                    <p className="text-sm text-mute">Planned {reward.estimate} min · worked {Math.round(reward.taken / 60)} min</p>
                 </div>
             </div>
         );
@@ -133,9 +137,10 @@ export default function FocusModePage() {
     if (mini) {
         return (
             <div className="h-full overflow-y-auto p-2">
-                <div className="rounded-2xl border border-white/15 bg-[#141414] p-2 space-y-2">
+                <div className="panel !border-ink p-2 space-y-2">
                     <div className="flex items-center gap-2 px-1 drag">
                         <span className="flex-1 min-w-0 truncate font-bold">{title}</span>
+                        <Wedge part={left} color={discColor} className="w-7 h-7" />
                         <span className="text-2xl">{time}</span>
                     </div>
                     <div className="grid grid-cols-6 gap-1">
@@ -157,24 +162,30 @@ export default function FocusModePage() {
         <div className="h-full w-full max-w-md mx-auto flex flex-col">
             <header className="drag flex items-center justify-between gap-2 px-3 pt-3 pb-2">
                 <button className="btn" onClick={goHome}><Home className="w-4 h-4" /> Home</button>
-                <span className="text-sm text-gray-300">{doneTasks.length} of {todayTasks.length + doneTasks.length} done</span>
+                <span className="text-sm text-mute">{doneTasks.length} of {todayTasks.length + doneTasks.length} done</span>
                 <button className="btn" onClick={() => void invoke('minimize-window')}><Minus className="w-4 h-4" /> Hide</button>
             </header>
 
             <div className="flex-1 min-h-0 overflow-y-auto px-3 pb-3 space-y-3">
-                <section aria-label="Current task" className="rounded-2xl p-4 border border-blue-500/40 bg-gradient-to-br from-blue-600/15 to-indigo-600/15 text-center space-y-2">
+                <section aria-label="Current task" className="panel !border-ink p-4 text-center space-y-2">
                     {onBreak || activeTask ? (
                         <>
                             <h2 className="text-lg font-bold break-words">{title}</h2>
-                            {list && !onBreak && <span className="inline-block text-sm px-2 py-0.5 rounded-full bg-blue-500/25 text-blue-200">{list.name}</span>}
-                            <div className="text-6xl">{time}</div>
-                            <p className="text-sm text-gray-300">{over ? 'Time is up! Press Done, or add 5 minutes.' : timerState.isRunning ? 'Counting down…' : 'Press Start when you are ready.'}</p>
+                            {list && !onBreak && <span className="inline-block text-sm px-2 py-0.5 rounded-full bg-ground">{list.name}</span>}
+                            <div className="flex justify-center py-1">
+                                <Wedge part={left} color={discColor} className="w-44 h-44 !border-4">
+                                    {/* dial marks every 5 minutes of an hour face */}
+                                    <span className="absolute inset-0 rounded-full bg-[repeating-conic-gradient(var(--color-ink)_0_1.2deg,transparent_1.2deg_30deg)] [mask:radial-gradient(closest-side,transparent_86%,black_87%)]" />
+                                </Wedge>
+                            </div>
+                            <div className="text-6xl leading-none">{time}</div>
+                            <p className="text-sm text-mute">{over ? 'Time is up! Press Done, or add 5 minutes.' : timerState.isRunning ? 'Counting down…' : 'Press Start when you are ready.'}</p>
                             {onBreak ? (
                                 <button className="btn btn-main w-full !min-h-14 text-lg" onClick={store.endBreak}><SkipForward className="w-5 h-5" /> End break</button>
                             ) : (
                                 <>
                                     {playButton('btn btn-main w-full !min-h-14 text-lg')}
-                                    <button className="btn w-full !min-h-14 text-lg !border-emerald-500/60 !bg-emerald-500/20" onClick={complete}><Check className="w-5 h-5" /> Done</button>
+                                    <button className="btn w-full !min-h-14 text-lg !bg-leaf !text-white" onClick={complete}><Check className="w-5 h-5" /> Done</button>
                                     <div className="grid grid-cols-3 gap-2">
                                         <button className={row} onClick={() => store.addMinutes(5)}><Plus className="w-4 h-4" /> 5 min</button>
                                         <button className={row} onClick={() => store.startBreak()}><Coffee className="w-4 h-4" /> Break</button>
@@ -186,11 +197,11 @@ export default function FocusModePage() {
                     ) : doneTasks.length > 0 ? (
                         <>
                             <h2 className="text-2xl font-bold">Woohoo!</h2>
-                            <p className="text-gray-300">All tasks done for today.</p>
+                            <p className="text-mute">All tasks done for today.</p>
                             <button className="btn btn-main w-full" onClick={goHome}><Home className="w-4 h-4" /> Go relax</button>
                         </>
                     ) : (
-                        <p className="text-gray-300 py-4">No task for today yet. Add one below.</p>
+                        <p className="text-mute py-4">No task for today yet. Add one below.</p>
                     )}
                 </section>
 
@@ -204,24 +215,24 @@ export default function FocusModePage() {
                     </form>
                 )}
 
-                {todayTasks.some((t) => t.id !== activeTaskId) && <h3 className="text-sm font-bold text-gray-300">Up next</h3>}
+                {todayTasks.some((t) => t.id !== activeTaskId) && <h3 className="text-sm font-bold text-mute">Up next</h3>}
                 {todayTasks.filter((t) => t.id !== activeTaskId).map((task) => (
-                    <button key={task.id} onClick={() => setActiveTask(task.id)} className="w-full flex items-center gap-3 p-3 rounded-xl bg-[#1a1a1a] border border-white/10 hover:border-blue-500 text-left">
+                    <button key={task.id} onClick={() => setActiveTask(task.id)} className="w-full flex items-center gap-3 p-3 rounded-xl bg-white border-2 border-line hover:border-ink text-left">
                         <Play className="w-4 h-4 shrink-0" />
                         <span className="flex-1 min-w-0 break-words">{task.title}</span>
-                        <span className="text-sm text-gray-300 whitespace-nowrap">{task.duration} min</span>
+                        <span className="text-sm text-mute whitespace-nowrap">{task.duration} min</span>
                     </button>
                 ))}
 
-                {doneTasks.length > 0 && <h3 className="text-sm font-bold text-gray-300">{doneTasks.length} done</h3>}
+                {doneTasks.length > 0 && <h3 className="text-sm font-bold text-mute">{doneTasks.length} done</h3>}
                 {doneTasks.map((task) => (
-                    <p key={task.id} className="flex items-center gap-3 px-3 text-gray-300">
-                        <Check className="w-4 h-4 shrink-0 text-emerald-400" /><span className="line-through break-words">{task.title}</span>
+                    <p key={task.id} className="flex items-center gap-3 px-3 text-mute">
+                        <Check className="w-4 h-4 shrink-0 text-leaf" /><span className="line-through break-words">{task.title}</span>
                     </p>
                 ))}
             </div>
 
-            <footer className="flex gap-2 p-3 border-t border-white/10">
+            <footer className="flex gap-2 p-3 border-t-2 border-line">
                 {activeTask && <button className="btn flex-1" onClick={() => setShowNotes(!showNotes)} aria-pressed={showNotes}><FileText className="w-4 h-4" /> Notes</button>}
                 <button className="btn flex-1" onClick={() => setMini(true)} disabled={!activeTask && !onBreak}><Minimize2 className="w-4 h-4" /> Tiny window</button>
             </footer>

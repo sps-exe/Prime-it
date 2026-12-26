@@ -56,37 +56,37 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
                 <div className="flex items-start justify-between gap-3">
                     <div>
                         <h2 className="text-2xl font-bold">Prime-it Pro</h2>
-                        <p className="text-gray-300">₹{PRICE}, paid once.</p>
+                        <p className="text-mute">₹{PRICE}, paid once.</p>
                     </div>
                     <button onClick={onClose} className="btn"><X className="w-4 h-4" /> Close</button>
                 </div>
                 <ul className="space-y-1">
                     {['AI Coach (with your own free Google Gemini key)', 'Reports for all your history (free: last 7 days)', 'Cloud sync and backup'].map((f) => (
-                        <li key={f} className="flex gap-2"><Check className="w-5 h-5 shrink-0 text-emerald-400" />{f}</li>
+                        <li key={f} className="flex gap-2"><Check className="w-5 h-5 shrink-0 text-leaf" />{f}</li>
                     ))}
                 </ul>
 
                 {success ? (
-                    <p role="status" className="rounded-xl bg-emerald-500/15 p-4 text-center font-bold text-emerald-300">Pro is on. Thank you!</p>
+                    <p role="status" className="rounded-xl bg-green-100 p-4 text-center font-bold text-leaf">Pro is on. Thank you!</p>
                 ) : !canPay ? (
-                    <p className="rounded-xl bg-white/5 p-3 text-sm text-gray-300">
+                    <p className="rounded-xl bg-ground p-3 text-sm">
                         {isDemo ? 'This is the demo, so nothing can be bought here.' : 'This copy has no account server, so Pro cannot be bought or switched on in it.'}
                     </p>
                 ) : (
                     <>
                         {upiId ? (
-                            <div className="flex gap-4 items-center">
+                            <div className="flex gap-4 items-center max-[460px]:flex-col">
                                 <div className="bg-white p-2 rounded-xl shrink-0">
                                     <QRCode value={`upi://pay?pa=${upiId}&pn=${encodeURIComponent(payee)}&am=${PRICE}&cu=INR`} size={132} />
                                 </div>
-                                <ol className="list-decimal list-inside text-sm text-gray-200 space-y-1">
+                                <ol className="list-decimal list-inside text-sm space-y-1">
                                     <li>Grown-up: scan and pay ₹{PRICE} with any UPI app.</li>
                                     <li>Email a screenshot of the payment to <span className="font-bold select-all break-all">{SUPPORT}</span> from {user?.email}.</li>
                                     <li>We check it by hand and email you a key.</li>
                                 </ol>
                             </div>
                         ) : (
-                            <p className="rounded-xl bg-white/5 p-3 text-sm text-gray-300">UPI payment is not set up in this copy. Ask <span className="font-bold select-all">{SUPPORT}</span> for a key.</p>
+                            <p className="rounded-xl bg-ground p-3 text-sm">UPI payment is not set up in this copy. Ask <span className="font-bold select-all">{SUPPORT}</span> for a key.</p>
                         )}
                         {card && (
                             <button className="btn w-full" onClick={() => void openCheckout({ checkoutUrl: card, userEmail: user?.email, userId: user?.id })}>
@@ -98,7 +98,7 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
                                 Have a key?
                                 <input className="field w-full mt-1 font-mono tracking-wider" placeholder="PRO-XXXX-XXXX" value={licenseKey} onChange={(e) => setLicenseKey(e.target.value)} />
                             </label>
-                            {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
+                            {error && <p role="alert" className="text-sm text-tomato">{error}</p>}
                             <button className="btn btn-main w-full" disabled={isLoading || !licenseKey.trim()}>
                                 {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Check className="w-4 h-4" /> Turn on Pro</>}
                             </button>

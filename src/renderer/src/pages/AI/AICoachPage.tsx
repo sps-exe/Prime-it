@@ -44,13 +44,13 @@ export default function AICoachPage() {
 
     const handleSaveKey = () => {
         const trimmed = apiKeyInput.trim();
-        if (trimmed.startsWith('AIza') && trimmed.length > 20) {
+        if (/^\S{20,}$/.test(trimmed)) {
             saveApiKey(trimmed);
             setShowKeyInput(false);
             setApiKeyInput('');
             setMessages(prev => [...prev, { role: 'assistant', content: "Key saved! I'm ready to help. What's the plan?" }]);
         } else {
-            setMessages(prev => [...prev, { role: 'assistant', content: 'That does not look like a Gemini key. It starts with AIza.' }]);
+            setMessages(prev => [...prev, { role: 'assistant', content: 'That does not look like a Gemini key. Copy the whole key, with no spaces.' }]);
         }
     };
 
@@ -89,7 +89,7 @@ export default function AICoachPage() {
                 setMessages(prev => [...prev, { role: 'assistant', content: "I need a Gemini API key to function. It's free!" }]);
                 setShowKeyInput(true);
             } else if (error.status === 429) {
-                setMessages(prev => [...prev, { role: 'assistant', content: "Your API key's quota is exhausted. This usually means your Google Cloud project hit its daily limit. Try creating a **new API key** from a new project at aistudio.google.com/apikey, or wait until tomorrow for the limit to reset." }]);
+                setMessages(prev => [...prev, { role: 'assistant', content: "Your API key's quota is exhausted. This usually means your Google Cloud project hit its daily limit. Try creating a new API key from a new project at aistudio.google.com/apikey, or wait until tomorrow for the limit to reset." }]);
                 setShowKeyInput(true);
             } else if (error.status === 400) {
                 setMessages(prev => [...prev, { role: 'assistant', content: "Invalid API key. Please check your key and try again." }]);
@@ -111,22 +111,22 @@ export default function AICoachPage() {
     ];
 
     return (
-        <div className="h-full w-full bg-[#0a0a0f] text-white flex flex-col rounded-3xl overflow-hidden border border-white/5 shadow-2xl">
+        <div className="panel relative h-full w-full flex flex-col overflow-hidden">
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-white/5 bg-[#0a0a0f]/50 backdrop-blur-md sticky top-0 z-10">
+            <div className="flex items-center justify-between px-4 py-3 border-b-2 border-line">
                 <div className="flex items-center gap-4">
                     <button onClick={() => navigate('/dashboard')} className="btn">
                         <ArrowLeft className="w-4 h-4" /> Home
                     </button>
                     <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-blue-600 flex items-center justify-center">
-                            <Bot className="w-5 h-5 text-white" />
+                        <div className="w-8 h-8 rounded-full bg-sun border-2 border-ink flex items-center justify-center">
+                            <Bot className="w-5 h-5" />
                         </div>
                         <div>
-                            <h1 className="text-sm font-bold">AI Coach</h1>
+                            <h1 className="text-base font-bold">AI Coach</h1>
                             <div className="flex items-center gap-1.5">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                <span className="text-sm text-emerald-400 font-medium">
+                                <span className="w-1.5 h-1.5 rounded-full bg-leaf" />
+                                <span className="text-sm text-leaf font-medium">
                                     {isDemo ? 'Demo' : hasApiKey() ? 'Ready' : 'Needs a key'}
                                 </span>
                             </div>
@@ -143,33 +143,33 @@ export default function AICoachPage() {
                         className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                     >
                         {msg.role === 'assistant' && (
-                            <div className="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0 border border-purple-500/30">
-                                <Bot className="w-4 h-4 text-purple-400" />
+                            <div className="w-8 h-8 rounded-full bg-sun flex items-center justify-center flex-shrink-0 border-2 border-ink">
+                                <Bot className="w-4 h-4" />
                             </div>
                         )}
                         <div
                             className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${msg.role === 'user'
-                                ? 'bg-blue-600 text-white rounded-tr-none'
-                                : 'bg-[#1E2028] text-gray-200 border border-white/5 rounded-tl-none'
+                                ? 'bg-ink text-white rounded-tr-none'
+                                : 'bg-ground rounded-tl-none'
                                 }`}
                         >
                             {msg.content}
                         </div>
                         {msg.role === 'user' && (
-                            <div className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0 border border-blue-500/30">
-                                <User className="w-4 h-4 text-blue-400" />
+                            <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center flex-shrink-0 border-2 border-ink">
+                                <User className="w-4 h-4" />
                             </div>
                         )}
                     </div>
                 ))}
                 {isLoading && (
                     <div className="flex gap-3 justify-start">
-                        <div className="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0 border border-purple-500/30">
-                            <Bot className="w-4 h-4 text-purple-400" />
+                        <div className="w-8 h-8 rounded-full bg-sun flex items-center justify-center flex-shrink-0 border-2 border-ink">
+                            <Bot className="w-4 h-4" />
                         </div>
-                        <div className="bg-[#1E2028] rounded-2xl rounded-tl-none px-4 py-3 border border-white/5 flex items-center gap-2">
-                            <Loader2 className="w-4 h-4 text-purple-400 animate-spin" />
-                            <span className="text-sm text-gray-300">Thinking...</span>
+                        <div className="bg-ground rounded-2xl rounded-tl-none px-4 py-3 flex items-center gap-2">
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <span className="text-sm text-mute">Thinking...</span>
                         </div>
                     </div>
                 )}
@@ -177,7 +177,7 @@ export default function AICoachPage() {
             </div>
 
             {/* Input Area */}
-            <div className="p-4 bg-[#0a0a0f] border-t border-white/5">
+            <div className="p-4 border-t-2 border-line">
                 {/* Quick Prompts */}
                 {messages.length < 3 && (
                     <div className="flex gap-2 mb-4 overflow-x-auto pb-2 scrollbar-hide">
@@ -185,9 +185,9 @@ export default function AICoachPage() {
                             <button
                                 key={i}
                                 onClick={() => handleSend(qp.prompt)}
-                                className="whitespace-nowrap px-3 py-1.5 rounded-full bg-[#1E2028] border border-white/10 text-sm text-gray-300 hover:text-white hover:border-purple-500/50 hover:bg-purple-500/10 transition-all flex items-center gap-1.5"
+                                className="btn shrink-0 !min-h-10 text-sm"
                             >
-                                <Sparkles className="w-3 h-3 text-purple-400" />
+                                <Sparkles className="w-3 h-3 text-tomato" />
                                 {qp.label}
                             </button>
                         ))}
@@ -201,38 +201,39 @@ export default function AICoachPage() {
                         onChange={(e) => setInput(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                         placeholder="Ask your coach anything..."
-                        className="w-full bg-[#1E2028] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all"
+                        aria-label="Message your coach"
+                        className="field w-full min-w-0"
                     />
                     <button onClick={() => handleSend()} disabled={!input.trim() || isLoading} className="btn btn-main shrink-0">
                         <Send className="w-4 h-4" /> Send
                     </button>
                 </div>
                 <div className="text-center mt-2">
-                    <p className="text-sm text-gray-300">
-                        Powered by Gemini · AI can make mistakes. Review generated plans.
+                    <p className="text-sm text-mute">
+                        Powered by Gemini. AI can make mistakes, so check its plans.
                     </p>
                 </div>
             </div>
 
             {/* API Key Modal */}
             {showKeyInput && (
-                <div className="absolute inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-6">
-                    <div className="bg-[#1E2028] border border-white/10 p-6 rounded-2xl w-full max-w-md shadow-2xl">
+                <div className="absolute inset-0 bg-ink/60 flex items-center justify-center z-50 p-3 overflow-y-auto">
+                    <div className="panel !border-ink p-6 w-full max-w-md shadow-2xl m-auto">
                         <div className="flex items-center gap-3 mb-4">
-                            <div className="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center">
-                                <Sparkles className="w-5 h-5 text-emerald-400" />
+                            <div className="w-10 h-10 rounded-full bg-sun border-2 border-ink flex items-center justify-center">
+                                <Sparkles className="w-5 h-5" />
                             </div>
                             <div>
                                 <h3 className="text-lg font-bold">Connect AI Coach</h3>
-                                <p className="text-sm text-emerald-400 font-medium">Free from Google. A grown-up should do this.</p>
+                                <p className="text-sm text-leaf font-medium">Free from Google. A grown-up should do this.</p>
                             </div>
                         </div>
 
                         {/* Instructions */}
-                        <div className="bg-black/20 rounded-xl p-4 mb-4 text-sm text-gray-300 space-y-2">
-                            <p className="font-medium text-white">Get your free key:</p>
-                            <ol className="list-decimal list-inside space-y-1 text-gray-300">
-                                <li>Go to <button onClick={() => openExternal('https://aistudio.google.com/apikey')} className="text-emerald-400 hover:underline">aistudio.google.com/apikey</button></li>
+                        <div className="bg-ground rounded-xl p-4 mb-4 text-sm space-y-2">
+                            <p className="font-bold">Get your free key:</p>
+                            <ol className="list-decimal list-inside space-y-1">
+                                <li>Go to <button onClick={() => openExternal('https://aistudio.google.com/apikey')} className="text-leaf underline break-all">aistudio.google.com/apikey</button></li>
                                 <li>Sign in with your Google account</li>
                                 <li>Click "Create API key"</li>
                                 <li>Copy and paste it below</li>
@@ -241,28 +242,29 @@ export default function AICoachPage() {
 
                         <input
                             type="password"
-                            placeholder="AIza..."
+                            placeholder="Paste your key"
+                            aria-label="Gemini key"
                             value={apiKeyInput}
                             onChange={(e) => setApiKeyInput(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && handleSaveKey()}
-                            className="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3 text-sm text-white mb-4 focus:border-emerald-500/50 focus:outline-none"
+                            className="field w-full mb-4"
                         />
 
                         <div className="flex gap-2">
                             <button
                                 onClick={() => setShowKeyInput(false)}
-                                className="flex-1 py-2.5 rounded-xl text-sm font-medium text-gray-300 hover:bg-white/5 transition-colors"
+                                className="btn flex-1"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleSaveKey}
-                                className="flex-1 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-500 transition-colors"
+                                className="btn btn-main flex-1"
                             >
                                 Connect Coach
                             </button>
                         </div>
-                        <p className="text-sm text-gray-300 text-center mt-4">
+                        <p className="text-sm text-mute text-center mt-4">
                             Your key stays on this computer and goes only to Google, with your task list.
                         </p>
                     </div>

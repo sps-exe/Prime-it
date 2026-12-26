@@ -7,6 +7,14 @@ drop policy if exists "Users can update own subscription" on public.subscription
 revoke all on public.subscriptions from anon, authenticated;
 grant select on public.subscriptions to authenticated;
 
+-- Profiles hold email addresses and were readable by anyone. Your own row stays readable.
+do $$ begin
+  if to_regclass('public.profiles') is not null then
+    drop policy if exists "Public profiles are viewable by everyone." on public.profiles;
+    revoke all on public.profiles from anon;
+  end if;
+end $$;
+
 -- 2. Licence keys cannot be listed, read or changed by the app.
 drop policy if exists "Enable read access for all users" on public.license_keys;
 drop policy if exists "Authenticated users can claim keys" on public.license_keys;
