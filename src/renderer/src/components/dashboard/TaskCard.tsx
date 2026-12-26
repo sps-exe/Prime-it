@@ -1,5 +1,5 @@
 import { Task } from '../../types';
-import { Check, FileText, MoreHorizontal, Copy, Calendar, ArrowRightLeft, Trash2, Mic, Pause, Play, X, Bold, Italic, Strikethrough, List as ListIcon, ListChecks, Undo, Redo, AlertTriangle, Zap, Brain, Flame, Plus, RotateCcw } from 'lucide-react';
+import { Check, FileText, MoreHorizontal, Copy, Calendar, ArrowRightLeft, Trash2, Mic, Pause, Play, X, Bold, Italic, Strikethrough, List as ListIcon, ListChecks, Undo, Redo, AlertTriangle, Zap, Brain, Flame, Plus, RotateCcw, Pencil } from 'lucide-react';
 import { useTaskStore } from '../../store/useTaskStore';
 import { clsx } from 'clsx';
 import { useState, useRef } from 'react';
@@ -39,7 +39,7 @@ function Dialog({ title, onClose, children }: { title: string; onClose: () => vo
 export function TaskCard({ task }: { task: Task }) {
     const { moveTask, completeTask, deleteTask, addTask, updateTask, lists, say } = useTaskStore();
     const navigate = useNavigate();
-    const [open, setOpen] = useState<'menu' | 'notes' | 'steps' | null>(null);
+    const [open, setOpen] = useState<'menu' | 'edit' | 'notes' | 'steps' | null>(null);
 
     const due = task.scheduledDate;
     const done = task.columnId === 'done';
@@ -89,6 +89,7 @@ export function TaskCard({ task }: { task: Task }) {
                                 {COLUMNS.map((c) => <button key={c.id} className={small} disabled={c.id === task.columnId} onClick={() => { moveTask(task.id, c.id); close(); }}>{c.title}</button>)}
                             </div>
                         </div>
+                        <button className={row} onClick={() => setOpen('edit')}><Pencil className="w-4 h-4" /> Edit</button>
                         <button className={row} onClick={() => setOpen('notes')}><FileText className="w-4 h-4" /> Notes</button>
                         <button className={row} onClick={() => setOpen('steps')}><ListChecks className="w-4 h-4" /> Small steps</button>
                         <button className={`${row} !text-tomato`} onClick={() => deleteTask(task.id)}><Trash2 className="w-4 h-4" /> Delete</button>
@@ -114,9 +115,41 @@ export function TaskCard({ task }: { task: Task }) {
                     </div>
                 </Dialog>
             )}
+            {open === 'edit' && <Edit task={task} onClose={close} />}
             {open === 'steps' && <Steps task={task} onClose={close} />}
             {open === 'notes' && <NotesEditor task={task} onClose={close} />}
         </>
+    );
+}
+
+function Edit({ task, onClose }: { task: Task; onClose: () => void }) {
+    const updateTask = useTaskStore((s) => s.updateTask);
+    const [title, setTitle] = useState(task.title);
+    const [minutes, setMinutes] = useState(String(task.duration));
+    const [level, setLevel] = useState(task.difficulty ?? '');
+    const save = (e: React.FormEvent) => {
+        e.preventDefault();
+        updateTask(task.id, { title: title.trim(), duration: Number(minutes), difficulty: (level || undefined) as Task['difficulty'] });
+        onClose();
+    };
+    return (
+        <Dialog title="Edit task" onClose={onClose}>
+            <form className="space-y-3" onSubmit={save}>
+                <label className="block text-sm text-mute">Name
+                    <input data-autofocus required pattern=".*\S.*" maxLength={200} className="field w-full mt-1" value={title} onChange={(e) => setTitle(e.target.value)} />
+                </label>
+                <label className="block text-sm text-mute">Minutes
+                    <input type="number" required min={1} max={600} className="field w-full mt-1" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+                </label>
+                <label className="block text-sm text-mute">How hard is it?
+                    <select className="field w-full mt-1" value={level} onChange={(e) => setLevel(e.target.value)}>
+                        <option value="">Not set</option>
+                        {Object.entries(DIFFICULTY).map(([id, d]) => <option key={id} value={id}>{d.label}</option>)}
+                    </select>
+                </label>
+                <button className="btn btn-main w-full">Save</button>
+            </form>
+        </Dialog>
     );
 }
 

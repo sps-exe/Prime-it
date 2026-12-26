@@ -44,13 +44,13 @@ export default function AICoachPage() {
 
     const handleSaveKey = () => {
         const trimmed = apiKeyInput.trim();
-        if (trimmed.startsWith('AIza') && trimmed.length > 20) {
+        if (/^\S{20,}$/.test(trimmed)) {
             saveApiKey(trimmed);
             setShowKeyInput(false);
             setApiKeyInput('');
             setMessages(prev => [...prev, { role: 'assistant', content: "Key saved! I'm ready to help. What's the plan?" }]);
         } else {
-            setMessages(prev => [...prev, { role: 'assistant', content: 'That does not look like a Gemini key. It starts with AIza.' }]);
+            setMessages(prev => [...prev, { role: 'assistant', content: 'That does not look like a Gemini key. Copy the whole key, with no spaces.' }]);
         }
     };
 
@@ -89,7 +89,7 @@ export default function AICoachPage() {
                 setMessages(prev => [...prev, { role: 'assistant', content: "I need a Gemini API key to function. It's free!" }]);
                 setShowKeyInput(true);
             } else if (error.status === 429) {
-                setMessages(prev => [...prev, { role: 'assistant', content: "Your API key's quota is exhausted. This usually means your Google Cloud project hit its daily limit. Try creating a **new API key** from a new project at aistudio.google.com/apikey, or wait until tomorrow for the limit to reset." }]);
+                setMessages(prev => [...prev, { role: 'assistant', content: "Your API key's quota is exhausted. This usually means your Google Cloud project hit its daily limit. Try creating a new API key from a new project at aistudio.google.com/apikey, or wait until tomorrow for the limit to reset." }]);
                 setShowKeyInput(true);
             } else if (error.status === 400) {
                 setMessages(prev => [...prev, { role: 'assistant', content: "Invalid API key. Please check your key and try again." }]);
@@ -242,7 +242,7 @@ export default function AICoachPage() {
 
                         <input
                             type="password"
-                            placeholder="AIza..."
+                            placeholder="Paste your key"
                             aria-label="Gemini key"
                             value={apiKeyInput}
                             onChange={(e) => setApiKeyInput(e.target.value)}

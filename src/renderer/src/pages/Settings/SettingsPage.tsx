@@ -29,11 +29,11 @@ export default function SettingsPage() {
             localStorage.removeItem('gemini_api_key');
             return say('Key removed.');
         }
-        if (apiKey.trim().startsWith('AIza') && apiKey.trim().length > 20) {
+        if (/^\S{20,}$/.test(apiKey.trim())) {
             localStorage.setItem('gemini_api_key', apiKey.trim());
             say('Key saved.');
         } else {
-            say('That does not look like a Gemini key. It starts with AIza.');
+            say('That does not look like a Gemini key. Copy the whole key, with no spaces.');
         }
     };
 
@@ -138,7 +138,7 @@ export default function SettingsPage() {
                                         aria-label="AI Coach key"
                                         value={apiKey}
                                         onChange={(e) => setApiKey(e.target.value)}
-                                        placeholder="AIza..."
+                                        placeholder="Paste your key"
                                         className="field w-full !pl-9"
                                     />
                                 </div>
