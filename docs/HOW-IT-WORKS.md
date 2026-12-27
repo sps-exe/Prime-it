@@ -90,7 +90,7 @@ Known limit: the same task finished on two offline devices counts twice.
 ## Motion
 
 - **App:** CSS animations plus a small helper, `lib/fx.ts`, using the browser's Web Animations API (confetti, flying words, cards flying between columns). Every effect ignores the pointer, so it never delays a click. "Reduce motion" turns them off.
-- **Website:** `website/site.js`. A canvas draws a sky that changes with scroll; GSAP ScrollTrigger pins the three-step story; Draggable and Inertia make the cards throwable. All libraries are local files. With reduced motion nothing is pinned or animated.
+- **Website:** plain HTML, CSS and JavaScript, with no libraries. A scroll value eases the app window upright, `IntersectionObserver` swaps the picture beside the step you are reading, and the timer runs on `setInterval` with real elapsed time. With reduced motion nothing moves.
 
 ## Build and release
 
@@ -124,6 +124,6 @@ Known limit: the same task finished on two offline devices counts twice.
 
 ## The colours: sea and tomato
 
-The theme is a complementary pair, two colours from opposite sides of the colour wheel: deep teal (the background) and tomato red (the timer). Opposites give the strongest contrast, so the thing you should press or watch stands out.
+The theme is a complementary pair, two colours from opposite sides of the colour wheel: deep teal and tomato red. Opposites give the strongest contrast, so the thing you should press or watch stands out.
 
-The 60-30-10 rule sets how much of each to use: mostly pale or deep sea, then white and cream panels, and only a little tomato and marigold for buttons and the timer. Green is kept for "done". The sky moves from a teal dawn to a clear noon, an orange sunset and a dark night.
+The 60-30-10 rule sets how much of each to use: mostly white and very pale sea, then deep teal for text and one dark section, and only a little tomato for buttons and the timer. Green is kept for "done". The two main colours are never blended into each other, because mixing opposites gives brown.
