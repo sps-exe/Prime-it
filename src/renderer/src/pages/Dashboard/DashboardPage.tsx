@@ -5,6 +5,7 @@ import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { CreateListModal } from '../../components/dashboard/CreateListModal';
 import { BoardView } from '../../components/dashboard/BoardView';
 import { NextStep } from '../../components/dashboard/NextStep';
+import { Mascot } from '../../components/ui/Mascot';
 import { ListBadge } from '../../components/dashboard/ListBadge';
 import { useTaskStore } from '../../store/useTaskStore';
 import { List } from '../../types';
@@ -51,12 +52,12 @@ export default function DashboardPage() {
                             ? <button className="btn" onClick={() => setViewMode('active')}><ArrowLeft className="w-4 h-4" /> My lists</button>
                             : lists.some((l) => l.archived) && <button className="btn" onClick={() => setViewMode('archived')}><Archive className="w-4 h-4" /> Put away</button>}
                     </div>
-                    {shown.length === 0 && viewMode === 'archived' && <p className="text-mute">Nothing here yet.</p>}
-                    <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(280px,100%),1fr))]">
+                    {shown.length === 0 && viewMode === 'archived' && <div className="text-center py-4"><Mascot /><p className="text-mute">Nothing here yet.</p></div>}
+                    <div className="stagger grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(280px,100%),1fr))]">
                         {shown.map((list) => {
                             const todo = tasks.filter((t) => t.listId === list.id && t.columnId !== 'done').length;
                             return (
-                                <div key={list.id} className="panel p-4 flex flex-col gap-3">
+                                <div key={list.id} className={`panel relative p-4 flex flex-col gap-3 transition-[translate,rotate,box-shadow] hover:-translate-y-1.5 hover:-rotate-1 hover:shadow-xl hover:!border-violet hover:z-10 ${openMenuId === list.id ? '!z-20' : ''}`}>
                                     <div className="flex items-center gap-3">
                                         <ListBadge list={list} />
                                         <h3 className="flex-1 min-w-0 line-clamp-2 break-words font-bold text-lg">{list.name}</h3>

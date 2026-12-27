@@ -4,13 +4,16 @@
 @theme {
   /* System fonts only, so the desktop app looks the same offline. Bahnschrift and DIN are dial lettering. */
   --font-sans: 'Bahnschrift', 'DIN Alternate', 'Segoe UI', system-ui, sans-serif;
-  --color-ground: #e3edf7;
-  --color-ink: #17213a;
-  --color-mute: #465372;
-  --color-line: #b7c6dc;
-  --color-tomato: #cf3418;
-  --color-sun: #ffcb3d;
-  --color-leaf: #17704a;
+  /* One day's sky at full volume, the same as the website. */
+  --color-ground: #f4ecff;
+  --color-ink: #140a2e;
+  --color-mute: #4d4270;
+  --color-line: #cfbdf5;
+  --color-tomato: #d01257;
+  --color-sun: #ffd23f;
+  --color-leaf: #0b7a55;
+  --color-violet: #5b2be0;
+  --color-cream: #fff6e9;
 }
 
 :root { color-scheme: light; }
@@ -37,18 +40,19 @@ button:disabled { cursor: not-allowed; }
   background: #fff;
   color: var(--color-ink);
   box-shadow: 0 3px 0 var(--color-ink);
+  transition: translate 0.15s, box-shadow 0.15s;
   font-weight: 700;
   font-size: 0.9375rem;
   white-space: nowrap;
-  &:hover:not(:disabled) { background: #fff6d9; }
-  &:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 var(--color-ink); }
+  &:hover:not(:disabled) { background: #fff3c4; translate: 0 -2px; box-shadow: 0 5px 0 var(--color-ink); }
+  &:active:not(:disabled) { translate: 0 3px; box-shadow: 0 0 0 var(--color-ink); }
   &:disabled { opacity: 0.5; box-shadow: none; }
 }
 /* The one obvious next step. */
 @utility btn-main {
   background: var(--color-tomato);
   color: #fff;
-  &:hover:not(:disabled) { background: #b32b12; }
+  &:hover:not(:disabled) { background: #a80e46; }
 }
 @utility field {
   min-height: 2.75rem;
@@ -57,7 +61,7 @@ button:disabled { cursor: not-allowed; }
   background: #fff;
   padding: 0 1rem;
   color: var(--color-ink);
-  &::placeholder { color: #5d6985; }
+  &::placeholder { color: #6a5f8c; }
 }
 @utility panel {
   background: #fff;
@@ -73,4 +77,54 @@ button:disabled { cursor: not-allowed; }
 
 .confetti { position: absolute; top: -12px; width: 8px; height: 14px; animation: fall 2.4s linear infinite; }
 @keyframes fall { to { transform: translateY(105vh) rotate(540deg); } }
+/* Motion. Everything starts from "backwards" so nothing stays transformed afterwards. */
+.enter { animation: enter 0.45s cubic-bezier(.2, 1.3, .4, 1) backwards; }
+.pop-in { animation: pop 0.5s cubic-bezier(.2, 1.6, .4, 1) backwards; }
+.stagger > * { animation: pop 0.55s cubic-bezier(.2, 1.5, .4, 1) backwards; }
+.stagger > :nth-child(2) { animation-delay: 0.07s; }
+.stagger > :nth-child(3) { animation-delay: 0.14s; }
+.stagger > :nth-child(4) { animation-delay: 0.21s; }
+.stagger > :nth-child(5) { animation-delay: 0.28s; }
+.stagger > :nth-child(n + 6) { animation-delay: 0.35s; }
+@keyframes enter { from { opacity: 0; transform: translateY(28px) scale(0.97); } }
+@keyframes pop { from { opacity: 0; transform: translateY(14px) scale(0.6) rotate(-4deg); } }
+dialog[open] { animation: pop 0.35s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+.drop-in { animation: drop-in 0.45s cubic-bezier(.2, 1.6, .4, 1) backwards; }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-140%) scale(0.8); } }
+
+/* The disc glides from one second to the next instead of jumping. */
+@property --turn { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+.wedge { transition: --turn 1s linear; }
+
+.pulse-rings::before, .pulse-rings::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 4px solid var(--ring, var(--color-tomato)); animation: ring 2.2s ease-out infinite; pointer-events: none; }
+.pulse-rings::after { animation-delay: 1.1s; }
+@keyframes ring { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(1.35); } }
+.digit { display: inline-block; animation: tick 0.3s ease-out backwards; }
+@keyframes tick { from { opacity: 0.2; transform: translateY(-0.35em); } }
+
+/* The sky behind headers, with a few stars that breathe. */
+.sky { position: relative; isolation: isolate; color: var(--color-cream); }
+.sky::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; animation: twinkle 3s ease-in-out infinite alternate;
+  background-image: radial-gradient(2px 2px at 12% 22%, #fff, transparent), radial-gradient(2px 2px at 34% 8%, #fff, transparent), radial-gradient(1.5px 1.5px at 58% 30%, #fff, transparent), radial-gradient(2px 2px at 77% 12%, #fff, transparent), radial-gradient(1.5px 1.5px at 91% 38%, #fff, transparent), radial-gradient(1.5px 1.5px at 6% 68%, #fff, transparent); }
+@keyframes twinkle { from { opacity: 0.25; } }
+.orb { position: absolute; border-radius: 50%; background: var(--color-sun); opacity: 0.22; filter: blur(2px); z-index: -1; pointer-events: none; animation: float 7s ease-in-out infinite alternate; }
+@keyframes float { to { transform: translate(-30px, 40px) scale(1.2); } }
+
+.mascot { animation: bob 2.4s ease-in-out infinite alternate; }
+.mascot-eyes { animation: blink 3.5s infinite; transform-origin: 50% 47%; }
+.mascot-hand { animation: spin 9s linear infinite; transform-origin: 32px 32px; }
+@keyframes bob { from { transform: translateY(3px) rotate(-5deg); } to { transform: translateY(-5px) rotate(5deg); } }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.rise { animation: grow 0.8s cubic-bezier(.2, 1.4, .4, 1) backwards; transform-origin: bottom; }
+@keyframes grow { from { transform: scaleY(0); } }
+.cell { animation: cell 0.4s ease-out backwards; }
+@keyframes cell { from { opacity: 0; transform: scale(0); } }
+
+.level-rays { position: absolute; width: 180vmax; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(rgb(255 210 63 / 0.35) 0 10deg, transparent 10deg 20deg); mask: radial-gradient(closest-side, #000 20%, transparent 70%); animation: spin 8s linear infinite, fade 2.6s both; }
+.level-card { position: relative; animation: pop 0.6s cubic-bezier(.2, 1.8, .4, 1) backwards; }
+.level-up { animation: fade 2.6s both; }
+@keyframes fade { 0% { opacity: 0; } 10%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pulse-rings::before, .pulse-rings::after, .level-rays, .confetti { display: none; } .sky::before, .level-up { animation: none !important; } }
 @media (prefers-reduced-motion: reduce) { *, .confetti { animation: none !important; transition: none !important; } }

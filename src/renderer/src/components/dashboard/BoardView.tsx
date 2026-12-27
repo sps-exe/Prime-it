@@ -4,6 +4,8 @@ import { TaskCard } from './TaskCard';
 import { SortableTask } from './SortableTask';
 import { ListBadge } from './ListBadge';
 import { Wedge } from '../ui/Wedge';
+import { Mascot } from '../ui/Mascot';
+import { burst, landed } from '../../lib/fx';
 import { clsx } from 'clsx';
 import { useState } from 'react';
 import { ColumnId, Task, Difficulty } from '../../types';
@@ -59,7 +61,12 @@ export function BoardView({ listId, onBack }: BoardViewProps) {
         if (!task) return;
         const overTask = tasks.find((t) => t.id === over.id);
         const target = overTask?.columnId ?? (over.id as ColumnId);
-        if (target !== task.columnId) moveTask(task.id, target);
+        if (target !== task.columnId) {
+            landed.add(task.id);
+            const rect = active.rect.current.translated;
+            if (target === 'done' && rect) burst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+            moveTask(task.id, target);
+        }
         else if (overTask) {
             const ids = column(target).map((t) => t.id);
             reorderTasks(arrayMove(ids, ids.indexOf(task.id), ids.indexOf(overTask.id)));
@@ -98,7 +105,7 @@ export function BoardView({ listId, onBack }: BoardViewProps) {
                     </div>
                 </div>
 
-                <div className={clsx('flex-1 min-h-0 grid gap-3 overflow-y-auto', grid ? 'grid-cols-1 min-[600px]:grid-cols-2 auto-rows-max' : 'grid-cols-1 min-[600px]:grid-cols-2 auto-rows-max min-[1100px]:auto-rows-fr min-[1100px]:grid-cols-4 min-[1100px]:overflow-hidden')}>
+                <div className={clsx('stagger flex-1 min-h-0 grid gap-3 overflow-y-auto', grid ? 'grid-cols-1 min-[600px]:grid-cols-2 auto-rows-max' : 'grid-cols-1 min-[600px]:grid-cols-2 auto-rows-max min-[1100px]:auto-rows-fr min-[1100px]:grid-cols-4 min-[1100px]:overflow-hidden')}>
                     {COLUMNS.map((c) => (
                         <KanbanColumn key={c.id} {...c} listId={listId} tasks={column(c.id)}
                             progress={c.id === 'today' ? { done: doneToday, total: doneToday + column('today').length } : undefined}
@@ -156,7 +163,7 @@ function KanbanColumn({ id, title, hint, listId, tasks, progress, headerAction }
     };
 
     return (
-        <section ref={setNodeRef} aria-label={title} className={clsx('panel flex flex-col min-h-[260px] overflow-hidden', id === 'today' && '!border-ink !bg-[#fff1c2] order-first min-[1100px]:order-none', isOver && '!border-tomato')}>
+        <section ref={setNodeRef} aria-label={title} className={clsx('panel flex flex-col min-h-[260px] overflow-hidden', id === 'today' && '!border-ink !bg-[#fff0bf] order-first min-[1100px]:order-none', isOver && '!border-tomato !bg-[#ffe3ee]')}>
             <div className="p-3 flex-1 min-h-0 flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
                     <h3 className="font-bold text-lg">{title} <span className="block text-sm font-normal text-mute">{hint}</span></h3>
@@ -207,7 +214,7 @@ function KanbanColumn({ id, title, hint, listId, tasks, progress, headerAction }
                 <SortableContext items={sorted.map((t) => t.id)} strategy={verticalListSortingStrategy}>
                     <div className="flex-1 min-h-0 overflow-y-auto space-y-2 pt-1">
                         {sorted.map((task) => <SortableTask key={task.id} task={task} />)}
-                        {sorted.length === 0 && <p className="py-6 text-center text-sm text-mute">{id === 'done' ? 'Finished tasks land here.' : 'Nothing here.'}</p>}
+                        {sorted.length === 0 && <div className="py-6 text-center text-sm text-mute"><Mascot className="w-11 h-11 mb-2 opacity-70" /><p>{id === 'done' ? 'Finished tasks land here.' : 'Nothing here.'}</p></div>}
                     </div>
                 </SortableContext>
             </div>

@@ -67,12 +67,12 @@ export default function AuthPage() {
                     <h1 className="text-4xl font-bold mb-2">
                         Prime-it
                                             </h1>
-                    <p className="text-mute">
+                    <p>
                         {isLogin ? "Log in to see your tasks." : "Make your account. It is free."}
                     </p>
                 </div>
 
-                <div className="panel !border-ink p-6 sm:p-8">
+                <div className="panel !border-ink p-6 sm:p-8 text-ink">
                     <form onSubmit={handleSubmit} className="space-y-4">
                         {error && (
                             <div className="p-3 bg-red-100 rounded-xl flex items-center gap-2 text-red-900 text-sm">

@@ -11,6 +11,7 @@ import { Note } from './Note';
 import { Wedge } from '../ui/Wedge';
 import { dayKey, parseDay, startOfDay, daysBefore } from '../../lib/logic';
 import { startOn } from '../../lib/prime';
+import { burst, centre } from '../../lib/fx';
 
 const DIFFICULTY = {
     easy: { label: 'Easy', color: 'text-green-900 bg-green-200', icon: Zap },
@@ -71,7 +72,7 @@ export function TaskCard({ task }: { task: Task }) {
 
                 <div {...noDrag} className="flex items-center gap-2 cursor-default">
                     {!done && (
-                        <button className="btn !px-0 w-11 shrink-0 !rounded-full !border-leaf" aria-label="Done" title="Done" onClick={() => { const r = completeTask(task.id); if (r) say(r.xp ? `Well done! +${r.xp} points` : 'Well done!'); }}><Check className="w-5 h-5 text-leaf" /></button>
+                        <button className="btn !px-0 w-11 shrink-0 !rounded-full !border-leaf" aria-label="Done" title="Done" onClick={(e) => { const at = centre(e.currentTarget); const r = completeTask(task.id); if (r) burst(...at, r.xp ? `+${r.xp}` : ''); if (r) say(r.xp ? `Well done! +${r.xp} points` : 'Well done!'); }}><Check className="w-5 h-5 text-leaf" /></button>
                     )}
                     {done ? <button className="btn flex-1" onClick={() => moveTask(task.id, 'today')}><RotateCcw className="w-4 h-4" /> Not done</button>
                         : task.columnId === 'today' ? <button className="btn btn-main flex-1" onClick={() => startOn(task.id, navigate)}><Play className="w-4 h-4 fill-current" /> Start</button>

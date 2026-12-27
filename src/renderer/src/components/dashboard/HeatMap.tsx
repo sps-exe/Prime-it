@@ -144,7 +144,7 @@ export function HeatMap() {
 
     // White to deep green: more minutes, darker square.
     const getColor = (intensity: number) =>
-        ['bg-ground', 'bg-green-200', 'bg-green-400', 'bg-green-600', 'bg-green-800'][intensity] ?? 'opacity-0';
+        ['bg-ground', 'bg-emerald-200', 'bg-emerald-400', 'bg-emerald-600', 'bg-emerald-800'][intensity] ?? 'opacity-0';
 
     const getWeekGap = (index: number) => {
         if (viewMode === 'month') return false;
@@ -236,7 +236,8 @@ export function HeatMap() {
                                         {week.map((day, dIndex) => (
                                             <div
                                                 key={`${wIndex}-${dIndex}`}
-                                                className={`w-2.5 h-2.5 rounded-sm group relative ${getColor(day.intensity)} ${day.intensity === 0 && visits[day.date] ? 'border-2 border-tomato' : ''}`}
+                                                style={{ animationDelay: `${wIndex * 12 + dIndex * 20}ms` }}
+                                                className={`cell w-2.5 h-2.5 rounded-sm group relative ${getColor(day.intensity)} ${day.intensity === 0 && visits[day.date] ? 'border-2 border-tomato' : ''}`}
                                                 title={day.date ? `${day.date}: ${day.value} min` : undefined}
                                             >
                                             </div>
@@ -254,7 +255,7 @@ export function HeatMap() {
                                         <div
                                             key={`${wIndex}-${dIndex}`}
                                             title={day.date ? `${day.date}: ${day.value} min` : undefined}
-                                            className={`${day.intensity === 0 && visits[day.date] ? '!border-tomato ' : ''}h-8 w-full rounded-md flex items-center justify-center text-sm transition-all duration-300 group relative border ${day.intensity === -1 ? 'border-transparent text-transparent' :
+                                            className={`cell ${day.intensity === 0 && visits[day.date] ? '!border-tomato ' : ''}h-8 w-full rounded-md flex items-center justify-center text-sm transition-all duration-300 group relative border ${day.intensity === -1 ? 'border-transparent text-transparent' :
                                                 day.intensity <= 2 ? `border-transparent ${getColor(day.intensity)}` :
                                                     `border-transparent text-white font-bold ${getColor(day.intensity)}`
                                                 }`}

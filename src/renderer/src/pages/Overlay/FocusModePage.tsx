@@ -6,12 +6,12 @@ import { clock, startOfDay } from '../../lib/logic';
 import { invoke, isDemo } from '../../lib/env';
 import type { Reward } from '../../types';
 import { Wedge } from '../../components/ui/Wedge';
+import { Mascot } from '../../components/ui/Mascot';
+import { burst } from '../../lib/fx';
 
 // --- CELEBRATION GIFS --- (Using direct GIPHY CDN URLs)
 const CELEBRATION_GIFS = [
-    "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExcG1qNTBhY2k5OHR2bWNlMXE5YjIyZ2g3dGl0OGluYjR0azRzdWNlbSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/artj9zsVs8MFy/giphy.gif", // Leo cheers
     "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExbTRlMjN3cWx1dnA0Z2E5YnJsZmMzZG96dGVlYjdwaTBpYnY4a3Q5biZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3oz8xAFtqoOUUrsh7W/giphy.gif", // Celebrate dance
-    "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExOWRtNWZ1cjVwb2tjNm04eGsyZWE3OXBpbGNzNGxyNW5vbnpjdTM0eiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xT9DPNb9JdOdO4GfKg/giphy.gif", // Champion
     "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExNTZ2aTE1aW54OXA3NnNxeHJobzJqaXpvcjVheHY5am1qazliazRlMCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o7abGQa0aRJUurpII/giphy.gif", // Yes!
     "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExcjd5MnV1ZmFqODM0NHdkcm54aXIzZnA3MmZhdnpkb2cxZnc3NWplYSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l0MYt5jPR6QX5pnqM/giphy.gif", // Happy
     "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExMXV6OXNudXQ3dWt4b2VqdGd3anBzMXR5OWNlc2FkMGV3aGw4OHF2YiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/26u4cqiYI30juCOGY/giphy.gif", // Excited
@@ -19,7 +19,6 @@ const CELEBRATION_GIFS = [
     "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExYnc5OThsdm40aWNnbHR6NDV3ajRqcWNyNGpuamNwNzQ0MjZyN2JpMSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xT0xeJpnrWC4XWblEk/giphy.gif", // Good job
     "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExNzZremhhM2dhbXk5ZnQ3cjIxbDB0bnJqbWpkN2F5NWI3OGxydGJnZiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3ohzdIuqJoo8QdKlnW/giphy.gif", // Clapping
     "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExOWh5OGF5NXF3cjE4cWZtYWhyMjB1ZGpvbWNiNzF6cTdkZHYwNTI4YyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/g9582DNuQppxC/giphy.gif", // Gatsby toast
-    "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExc3pqcm82azJqZWV0MnBuNnNtZW5hYWRrOXdhemZmeXZmbGRjbmw0dSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/XreQmk7ETCak0/giphy.gif", // Thumbs up
     "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExY3dhNGt0NzV3eDlsY2ZxZ2h4cG14djB5bjl1aWhrcnpjbGppMWpieSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/11sBLVxNs7v6WA/giphy.gif" // Minions
 ];
 
@@ -76,6 +75,7 @@ export default function FocusModePage() {
         if (!activeTask) return;
         const result = store.completeTask(activeTask.id); // saved right away
         if (!result) return;
+        burst(window.innerWidth / 2, window.innerHeight / 3, `+${result.xp}`, 70);
         setReward({ ...result, gif: CELEBRATION_GIFS[Math.floor(Math.random() * CELEBRATION_GIFS.length)] });
         setMini(false);
     };
@@ -96,7 +96,12 @@ export default function FocusModePage() {
         if (rest) store.startBreak(10 * 60);
     };
 
-    const time = <span className={`font-bold tabular-nums [font-stretch:condensed] ${over ? 'text-tomato' : onBreak ? 'text-leaf' : 'text-ink'}`}>{clock(timerState.remaining)}</span>;
+    // Each digit that changes drops into place; the others stay still.
+    const time = (
+        <span role="timer" aria-label={clock(timerState.remaining)} className={`font-bold tabular-nums [font-stretch:condensed] ${over ? 'text-tomato' : onBreak ? 'text-leaf' : 'text-ink'}`}>
+            {[...clock(timerState.remaining)].map((c, i) => <span aria-hidden key={`${i}${c}`} className="digit">{c}</span>)}
+        </span>
+    );
     // The disc empties with the clock; time over is a full red disc.
     const left = over ? 1 : timerState.duration ? timerState.remaining / timerState.duration : 0;
     const discColor = onBreak ? 'var(--color-leaf)' : 'var(--color-tomato)';
@@ -113,12 +118,12 @@ export default function FocusModePage() {
     if (reward) {
         const early = Math.floor((reward.estimate * 60 - reward.taken) / 60);
         return (
-            <div className="h-full overflow-y-auto relative flex flex-col items-center p-4">
+            <div className="h-full overflow-y-auto relative flex flex-col items-center p-4 text-ink">
                 {Array.from({ length: 24 }, (_, i) => (
-                    <span key={i} aria-hidden className="confetti" style={{ left: `${(i * 41) % 100}%`, animationDelay: `${(i % 8) * 0.3}s`, background: ['#cf3418', '#ffcb3d', '#17704a', '#17213a'][i % 4] }} />
+                    <span key={i} aria-hidden className="confetti" style={{ left: `${(i * 41) % 100}%`, animationDelay: `${(i % 8) * 0.3}s`, background: ['#ff2e7e', '#ffd23f', '#b8ff5c', '#fff6e9'][i % 4] }} />
                 ))}
-                <div className="relative panel !border-ink p-5 w-full max-w-sm my-auto text-center space-y-3">
-                    <h2 className="text-2xl font-bold">Well done!</h2>
+                <div className="stagger relative panel !border-ink p-5 w-full max-w-sm my-auto text-center space-y-3">
+                    <h2 className="text-4xl font-bold text-violet">Well done!</h2>
                     <p className="text-mute break-words">{reward.title}</p>
                     {!isDemo && <img src={reward.gif} alt="" className="w-full max-h-48 object-cover rounded-xl mx-auto" onError={(e) => (e.currentTarget.hidden = true)} />}
                     <p className="font-bold text-leaf">{early >= 1 && reward.taken >= 60 ? `You finished ${early} min early!` : 'You finished it!'}</p>
@@ -136,7 +141,7 @@ export default function FocusModePage() {
 
     if (mini) {
         return (
-            <div className="h-full overflow-y-auto p-2">
+            <div className="h-full overflow-y-auto p-2 text-ink">
                 <div className="panel !border-ink p-2 space-y-2">
                     <div className="flex items-center gap-2 px-1 drag">
                         <span className="flex-1 min-w-0 truncate font-bold">{title}</span>
@@ -160,23 +165,25 @@ export default function FocusModePage() {
     const list = activeTask && lists.find((l) => l.id === activeTask.listId);
     return (
         <div className="h-full w-full max-w-md mx-auto flex flex-col">
-            <header className="drag flex items-center justify-between gap-2 px-3 pt-3 pb-2">
+            <header className="drag flex items-center justify-between gap-2 px-3 pt-3 pb-2 [&_.btn]:text-ink">
                 <button className="btn" onClick={goHome}><Home className="w-4 h-4" /> Home</button>
-                <span className="text-sm text-mute">{doneTasks.length} of {todayTasks.length + doneTasks.length} done</span>
+                <span className="text-sm font-bold">{doneTasks.length} of {todayTasks.length + doneTasks.length} done</span>
                 <button className="btn" onClick={() => void invoke('minimize-window')}><Minus className="w-4 h-4" /> Hide</button>
             </header>
 
             <div className="flex-1 min-h-0 overflow-y-auto px-3 pb-3 space-y-3">
-                <section aria-label="Current task" className="panel !border-ink p-4 text-center space-y-2">
+                <section key={onBreak ? 'break' : activeTask?.id ?? 'none'} aria-label="Current task" className="enter panel !border-ink p-4 text-center space-y-2 text-ink">
                     {onBreak || activeTask ? (
                         <>
                             <h2 className="text-lg font-bold break-words">{title}</h2>
                             {list && !onBreak && <span className="inline-block text-sm px-2 py-0.5 rounded-full bg-ground">{list.name}</span>}
                             <div className="flex justify-center py-1">
+                                <span className={`relative inline-flex rounded-full ${timerState.isRunning ? 'pulse-rings' : ''}`} style={{ '--ring': discColor } as React.CSSProperties}>
                                 <Wedge part={left} color={discColor} className="w-44 h-44 !border-4">
                                     {/* dial marks every 5 minutes of an hour face */}
                                     <span className="absolute inset-0 rounded-full bg-[repeating-conic-gradient(var(--color-ink)_0_1.2deg,transparent_1.2deg_30deg)] [mask:radial-gradient(closest-side,transparent_86%,black_87%)]" />
                                 </Wedge>
+                                </span>
                             </div>
                             <div className="text-6xl leading-none">{time}</div>
                             <p className="text-sm text-mute">{over ? 'Time is up! Press Done, or add 5 minutes.' : timerState.isRunning ? 'Counting down…' : 'Press Start when you are ready.'}</p>
@@ -196,47 +203,48 @@ export default function FocusModePage() {
                         </>
                     ) : doneTasks.length > 0 ? (
                         <>
+                            <Mascot className="w-24 h-24" />
                             <h2 className="text-2xl font-bold">Woohoo!</h2>
                             <p className="text-mute">All tasks done for today.</p>
                             <button className="btn btn-main w-full" onClick={goHome}><Home className="w-4 h-4" /> Go relax</button>
                         </>
                     ) : (
-                        <p className="text-mute py-4">No task for today yet. Add one below.</p>
+                        <div className="py-4"><Mascot className="w-20 h-20 mb-3" /><p className="text-mute">No task for today yet. Add one below.</p></div>
                     )}
                 </section>
 
                 {newTaskTitle === null ? (
-                    <button className="btn w-full" onClick={() => setNewTaskTitle('')}><Plus className="w-4 h-4" /> Add task</button>
+                    <button className="btn w-full !text-ink" onClick={() => setNewTaskTitle('')}><Plus className="w-4 h-4" /> Add task</button>
                 ) : (
-                    <form onSubmit={addTask} onKeyDown={(e) => e.key === 'Escape' && setNewTaskTitle(null)} className="flex gap-2">
+                    <form onSubmit={addTask} onKeyDown={(e) => e.key === 'Escape' && setNewTaskTitle(null)} className="flex gap-2 text-ink">
                         <input autoFocus aria-label="New task" placeholder="What to do?" maxLength={120} className="field flex-1 min-w-0" value={newTaskTitle} onChange={(e) => setNewTaskTitle(e.target.value)} />
                         <button className="btn btn-main" disabled={!newTaskTitle.trim()}><Check className="w-4 h-4" /> Add</button>
                         <button type="button" className="btn !px-2" aria-label="Cancel" onClick={() => setNewTaskTitle(null)}><X className="w-4 h-4" /></button>
                     </form>
                 )}
 
-                {todayTasks.some((t) => t.id !== activeTaskId) && <h3 className="text-sm font-bold text-mute">Up next</h3>}
+                {todayTasks.some((t) => t.id !== activeTaskId) && <h3 className="text-sm font-bold">Up next</h3>}
                 {todayTasks.filter((t) => t.id !== activeTaskId).map((task) => (
-                    <button key={task.id} onClick={() => setActiveTask(task.id)} className="w-full flex items-center gap-3 p-3 rounded-xl bg-white border-2 border-line hover:border-ink text-left">
+                    <button key={task.id} onClick={() => setActiveTask(task.id)} className="pop-in w-full flex items-center gap-3 p-3 rounded-xl bg-white text-ink border-2 border-line hover:border-ink hover:translate-x-1 transition-[translate] text-left">
                         <Play className="w-4 h-4 shrink-0" />
                         <span className="flex-1 min-w-0 break-words">{task.title}</span>
                         <span className="text-sm text-mute whitespace-nowrap">{task.duration} min</span>
                     </button>
                 ))}
 
-                {doneTasks.length > 0 && <h3 className="text-sm font-bold text-mute">{doneTasks.length} done</h3>}
+                {doneTasks.length > 0 && <h3 className="text-sm font-bold">{doneTasks.length} done</h3>}
                 {doneTasks.map((task) => (
-                    <p key={task.id} className="flex items-center gap-3 px-3 text-mute">
-                        <Check className="w-4 h-4 shrink-0 text-leaf" /><span className="line-through break-words">{task.title}</span>
+                    <p key={task.id} className="pop-in flex items-center gap-3 px-3">
+                        <Check className="w-4 h-4 shrink-0 text-sun" /><span className="line-through break-words">{task.title}</span>
                     </p>
                 ))}
             </div>
 
-            <footer className="flex gap-2 p-3 border-t-2 border-line">
+            <footer className="flex gap-2 p-3 border-t-2 border-white/25 [&_.btn]:text-ink">
                 {activeTask && <button className="btn flex-1" onClick={() => setShowNotes(!showNotes)} aria-pressed={showNotes}><FileText className="w-4 h-4" /> Notes</button>}
                 <button className="btn flex-1" onClick={() => setMini(true)} disabled={!activeTask && !onBreak}><Minimize2 className="w-4 h-4" /> Tiny window</button>
             </footer>
-            {showNotes && <div className="px-3 pb-3">{notes}</div>}
+            {showNotes && <div className="px-3 pb-3 text-ink">{notes}</div>}
         </div>
     );
 }

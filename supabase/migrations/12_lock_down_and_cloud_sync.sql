@@ -1,5 +1,5 @@
 -- Closes the holes left by 04, 06, 07 and 10, and adds the table behind "Cloud sync & backup".
--- NOT yet applied to the live project. Safe to run more than once.
+-- Applied to the live project. Safe to run more than once.
 
 -- 1. Nobody can give themselves Pro: only the key function and the payment webhook write subscriptions.
 drop policy if exists "Users can insert own subscription" on public.subscriptions;

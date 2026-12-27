@@ -18,6 +18,8 @@ import { supabase } from './lib/supabase';
 import { verifySubscription } from './services/payment/lemonsqueezy';
 import { UpdateNotification } from './components/UpdateNotification';
 import { Notices } from './components/Notices';
+import { Celebrate } from './components/Celebrate';
+import { Mascot } from './components/ui/Mascot';
 import { hasAccounts, isDemo } from './lib/env';
 import { demoUser, localUser } from './lib/auth';
 import { startSync } from './lib/sync';
@@ -114,7 +116,7 @@ function App() {
     if (!isReady) {
         return (
             <div className="h-screen w-full flex items-center justify-center bg-ground">
-                <div className="text-ink text-lg animate-pulse">Loading…</div>
+                <div className="text-ink text-lg text-center"><Mascot className="w-16 h-16 mb-2" />Loading…</div>
             </div>
         );
     }
@@ -123,6 +125,7 @@ function App() {
         <HashRouter>
             <UpdateNotification />
             <Notices />
+            <Celebrate />
             <Routes>
                 {/* Onboarding Flow */}
                 <Route element={<OnboardingLayout />}>

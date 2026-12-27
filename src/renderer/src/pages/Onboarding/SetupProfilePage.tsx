@@ -62,12 +62,12 @@ export default function SetupProfilePage() {
                     <h1 className="text-4xl font-bold mb-2">
                         What should we call you?
                     </h1>
-                    <p className="text-mute">
+                    <p>
                         Type your name, then press the button.
                     </p>
                 </div>
 
-                <div className="panel !border-ink p-6 sm:p-8">
+                <div className="panel !border-ink p-6 sm:p-8 text-ink">
                     <form onSubmit={handleSubmit} className="space-y-4">
                         {error && (
                             <div className="p-3 bg-red-100 rounded-xl flex items-center gap-2 text-red-900 text-sm">

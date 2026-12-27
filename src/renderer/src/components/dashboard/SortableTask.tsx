@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from 'react';
+import { arrive, remember } from '../../lib/fx';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Task } from '../../types';
@@ -23,6 +25,14 @@ export function SortableTask({ task }: SortableTaskProps) {
         }
     });
 
+    // A card that changes column is flown there.
+    const card = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+        const el = card.current!;
+        arrive(task.id, el);
+        return () => remember(task.id, el);
+    }, [task.id]);
+
     const style = {
         transform: CSS.Transform.toString(transform),
         transition,
@@ -31,7 +41,7 @@ export function SortableTask({ task }: SortableTaskProps) {
 
     return (
         <div ref={setNodeRef} style={style} {...attributes} {...listeners} role="group" aria-label={task.title}>
-            <TaskCard task={task} />
+            <div ref={card} className="pop-in"><TaskCard task={task} /></div>
         </div>
     );
 }
