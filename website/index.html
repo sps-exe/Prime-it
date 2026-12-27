@@ -6,128 +6,151 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Prime-it: do one thing at a time</title>
     <meta name="description" content="A day planner for Windows and Mac: write it, start a timer, press done.">
-    <meta name="theme-color" content="#ffffff">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ffffff' stroke='%230c3438' stroke-width='3'/%3E%3Cpath d='M16 16V4A12 12 0 1 1 4 16Z' fill='%23d9432b'/%3E%3C/svg%3E">
+    <meta name="theme-color" content="#d2391f">
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
     <link rel="stylesheet" href="site.css">
 </head>
 
-<body class="home">
+<body>
     <a class="skip" href="#main">Skip to content</a>
     <nav aria-label="Main">
-        <div class="wrap">
-            <a class="brand" href="#main"><i id="progress" aria-hidden="true"></i>Prime-it</a>
-            <div class="links"><a href="#how">How it works</a><a href="#try">Try the timer</a><a href="#reports">Reports</a><a href="#pricing">Price</a></div>
-            <a class="btn small" href="#download">Download</a>
-        </div>
+        <a class="brand" href="#main"><img src="logo.svg" alt="" width="36" height="36">Prime-it</a>
+        <div class="links"><a href="#how">How it works</a><a href="#coach">AI Coach</a><a href="#reports">Reports</a><a href="#pricing">Price</a></div>
+        <a class="btn dark small" href="#download">Download</a>
     </nav>
 
     <main id="main">
-        <header class="wrap hero" id="download">
-            <h1 class="in">Do one thing at a time.</h1>
-            <p class="lead in">Prime-it is a day planner for Windows and Mac. Write your task, press Start, and watch the time run out.</p>
-            <div class="row in">
-                <a class="btn main" href="demo/">Try it in your browser</a>
-                <a class="btn" href="https://github.com/sps-exe/Prime-it/releases"><img src="img/apple.svg" alt="">Download for Mac</a>
-                <a class="btn" href="https://github.com/sps-exe/Prime-it/releases"><img src="img/windows.svg" alt="">Download for Windows</a>
-            </div>
-            <p class="note in">Free to use. The installers are unsigned, so your computer will warn you the first time.</p>
-            <div class="stand in">
-                <div class="window" id="window">
-                    <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
-                    <img src="dashboard.png" width="1920" height="1200" alt="The Prime-it home screen with today's next task and your lists">
+        <header class="hero" id="download">
+            <div class="rays" aria-hidden="true"></div>
+            <div class="wrap hero-in">
+                <div class="intro">
+                    <h1><span class="mask"><span>Do one</span></span> <span class="mask"><span class="gold">thing</span></span> <span class="mask"><span>at a time.</span></span></h1>
+                    <p class="lead">Write your task, press Start, and watch the time run out. A day planner for Windows and Mac.</p>
+                    <div class="row">
+                        <a class="btn cream" href="demo/">Try it in your browser</a>
+                        <a class="btn line" href="https://github.com/sps-exe/Prime-it/releases"><img src="img/apple.svg" alt="">Mac</a>
+                        <a class="btn line" href="https://github.com/sps-exe/Prime-it/releases"><img src="img/windows.svg" alt="">Windows</a>
+                    </div>
+                    <p class="note">Free to use. The installers are unsigned, so your computer will warn you the first time.</p>
+                </div>
+
+                <div class="timer">
+                    <svg id="dial" viewBox="-210 -210 420 420" role="slider" tabindex="0" aria-label="Timer minutes. Turn the dial or use the arrow keys." aria-valuemin="1" aria-valuemax="60" aria-valuenow="25">
+                        <circle cy="14" r="196" class="shade" />
+                        <circle r="196" class="rim" />
+                        <circle r="180" class="face" />
+                        <g id="ticks"></g>
+                        <path id="wedge" class="wedge" />
+                        <g id="knob"><circle r="42" class="knob" /><rect x="-5" y="-38" width="10" height="24" rx="5" class="pin" /></g>
+                        <path class="check" d="M-46 2 L-12 36 L52 -34" />
+                    </svg>
+                    <div class="clock" id="clock" role="timer">25:00</div>
+                    <form id="one">
+                        <input type="text" id="task" maxlength="40" value="Math homework" autocomplete="off" aria-label="What is the one thing?">
+                        <button class="btn gold-btn" id="start" type="submit">Start</button>
+                        <button class="btn cream" id="done" type="button" disabled>Done</button>
+                    </form>
+                    <p class="say" id="say" role="status">Turn the dial, then press Start. One minute passes each second here.</p>
                 </div>
             </div>
         </header>
 
-        <section class="how" id="how">
+        <section class="how" id="how" aria-label="How it works">
+            <article class="panel teal">
+                <div class="wrap">
+                    <div class="words"><b class="num">1</b><h2>Write it down</h2><p>Keep lists for school, work or home. Each has a board: Later, This Week, Today, Done. Add notes, small steps and due dates.</p></div>
+                    <div class="shot"><img src="img/tasks.png" width="1920" height="1200" alt="A list board with the columns Later, This Week, Today and Done"></div>
+                </div>
+            </article>
+            <article class="panel gold-bg">
+                <div class="wrap">
+                    <div class="words"><b class="num">2</b><h2>Press Start</h2><p>The window shrinks to a side panel that stays on top. The red disc shows the time left. Take a break when you want one.</p></div>
+                    <div class="shot tall"><img src="img/focus.png" width="540" height="1050" alt="The focus panel with a red disc and a countdown"></div>
+                </div>
+            </article>
+            <article class="panel mint">
+                <div class="wrap">
+                    <div class="words"><b class="num">3</b><h2>Press Done</h2><p>You get points and another day on your streak. Then pick the next task, or take ten minutes off.</p></div>
+                    <div class="shot tall"><img src="img/done.png" width="540" height="1050" alt="The Well done screen with points and a button for the next task"></div>
+                </div>
+            </article>
+        </section>
+
+        <section class="coach" id="coach">
+            <div class="wrap two">
+                <div class="up">
+                    <h2>Stuck? Ask the coach.</h2>
+                    <p class="lead">The AI Coach in Pro reads your task list and answers in plain words. It runs on Google Gemini with your own free key.</p>
+                    <div class="asks" role="group" aria-label="Example questions">
+                        <button type="button" class="ask on" data-ask="0">Plan my day</button>
+                        <button type="button" class="ask" data-ask="1">Break down my task</button>
+                        <button type="button" class="ask" data-ask="2">I feel stuck</button>
+                    </div>
+                </div>
+                <div class="chat up">
+                    <p class="me" id="me">Plan my day</p>
+                    <p class="bot" id="bot" aria-live="polite">Here is a simple order for today:
+1. Math homework, 45 min, while you are fresh
+2. Read chapter 4, 25 min
+3. Science poster, 45 min
+Take a 10 minute break after the first one.</p>
+                    <small>Example answers. In the app, the coach writes its own.</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="reports" id="reports">
             <div class="wrap">
-                <h2 class="reveal">Three steps, start to finish</h2>
-                <div class="story">
-                    <ol>
-                        <li class="step on">
-                            <h3>Write it down</h3>
-                            <p>Keep lists for school, work or home. Each has a board: Later, This Week, Today, Done. Add notes, small steps and due dates.</p>
-                            <img src="img/tasks.png" width="1920" height="1200" loading="lazy" alt="A list board with the columns Later, This Week, Today and Done">
-                        </li>
-                        <li class="step">
-                            <h3>Press Start</h3>
-                            <p>The window shrinks to a side panel that stays on top. The red disc shows the time left. Take a break when you want one.</p>
-                            <img class="tall" src="img/focus.png" width="540" height="1050" loading="lazy" alt="The focus panel with a red disc and a countdown">
-                        </li>
-                        <li class="step">
-                            <h3>Press Done</h3>
-                            <p>You get points and another day on your streak. Then pick the next task, or take ten minutes off.</p>
-                            <img class="tall" src="img/done.png" width="540" height="1050" loading="lazy" alt="The Well done screen with points and a button for the next task">
-                        </li>
-                    </ol>
-                    <div class="screen" aria-hidden="true">
-                        <img class="on" src="img/tasks.png" alt="">
-                        <img class="tall" src="img/focus.png" alt="">
-                        <img class="tall" src="img/done.png" alt="">
+                <h2 class="up">See where your time went</h2>
+                <p class="lead up">Time worked each day, tasks done, every session, and a PDF to keep. The numbers here are sample data.</p>
+                <dl class="stats">
+                    <div class="up"><dt>Days worked</dt><dd data-n="6">6</dd></div>
+                    <div class="up"><dt>Time worked</dt><dd><span data-n="4">4</span> h <span data-n="57">57</span> m</dd></div>
+                    <div class="up"><dt>Days in a row</dt><dd data-n="4">4</dd></div>
+                </dl>
+                <div class="graphs">
+                    <div class="card up" role="img" aria-label="Sample chart of time worked each day, highest on Wednesday">
+                        <h3>This week</h3>
+                        <div class="bars">
+                            <div><i style="--h:30%"></i><span>Mon</span></div><div><i style="--h:20%"></i><span>Tue</span></div><div><i style="--h:100%"></i><span>Wed</span></div><div><i style="--h:4%"></i><span>Thu</span></div><div><i style="--h:16%"></i><span>Fri</span></div><div><i style="--h:52%"></i><span>Sat</span></div><div><i style="--h:8%"></i><span>Sun</span></div>
+                        </div>
+                    </div>
+                    <div class="card up">
+                        <h3>Your streak</h3>
+                        <div class="squares" id="squares" aria-hidden="true"></div>
+                        <p>Each day you work turns a square green, and points move you up levels.</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="wrap try" id="try">
-            <div class="reveal">
-                <h2>Try the timer</h2>
-                <p class="lead">Name one task, turn the dial to set the minutes, and press Start. This preview runs fast: one minute passes each second.</p>
-            </div>
-            <div class="card timer reveal">
-                <form id="one">
-                    <label for="task">What is the one thing?</label>
-                    <div class="pair">
-                        <input type="text" id="task" maxlength="40" value="Math homework" autocomplete="off">
-                        <button class="btn main" id="start" type="submit">Start</button>
+        <section class="price" id="pricing">
+            <div class="wrap">
+                <h2 class="up">Pay once, or not at all</h2>
+                <p class="lead up">Free to use. Pro is one payment by UPI; the key is sent by email after a manual check.</p>
+                <div class="plans">
+                    <div class="plan free">
+                        <h3>Free</h3>
+                        <p class="sum">₹0</p>
+                        <ul><li>Lists and task board</li><li>Focus timer, points and streaks</li><li>Reports for the last 7 days</li></ul>
+                        <a class="btn dark" href="#download">Download free</a>
                     </div>
-                </form>
-                <div class="disc" id="disc" aria-hidden="true"><b></b></div>
-                <div class="clock" id="clock" role="timer">25:00</div>
-                <input type="range" id="minutes" min="1" max="60" value="25" aria-label="Minutes">
-                <button class="btn" id="done" type="button" disabled>Done</button>
-                <p class="note" id="say" role="status">Ready when you are.</p>
-            </div>
-        </section>
-
-        <section class="wrap reports" id="reports">
-            <h2 class="reveal">See where your time went</h2>
-            <p class="lead reveal">The pictures are from the app, filled with made-up sample data.</p>
-            <figure class="card reveal">
-                <img src="img/analytics.png" width="1920" height="1200" loading="lazy" alt="Reports showing days worked, tasks done, time worked and a daily chart">
-                <figcaption><b>Reports.</b> Time worked each day, tasks done, every session, and a PDF to keep.</figcaption>
-            </figure>
-            <div class="card heat reveal">
-                <div class="squares" id="squares" aria-hidden="true"></div>
-                <p><b>Streaks.</b> Each day you work turns a square green, and your points move you up levels. (This grid is a drawing.)</p>
-            </div>
-        </section>
-
-        <section class="wrap price" id="pricing">
-            <h2 class="reveal">Simple price</h2>
-            <p class="lead reveal">Free to use. Pro is one payment by UPI; the key is sent by email after a manual check.</p>
-            <div class="plans">
-                <div class="card reveal">
-                    <h3>Free</h3>
-                    <p class="sum">₹0</p>
-                    <ul><li>Lists and task board</li><li>Focus timer, points and streaks</li><li>Reports for the last 7 days</li></ul>
-                    <a class="btn" href="#download">Download free</a>
-                </div>
-                <div class="card pro reveal">
-                    <h3>Pro, paid once</h3>
-                    <p class="sum">₹399</p>
-                    <ul><li>Everything in Free</li><li>AI Coach, with your own free Google Gemini key</li><li>Reports for all your history</li><li>Cloud sync and backup</li></ul>
-                    <a class="btn main" href="#download">Get the app</a>
+                    <div class="plan pro">
+                        <h3>Pro, paid once</h3>
+                        <p class="sum">₹399</p>
+                        <ul><li>Everything in Free</li><li>AI Coach, with your own free Google Gemini key</li><li>Reports for all your history</li><li>Cloud sync and backup</li></ul>
+                        <a class="btn gold-btn" href="#download">Get the app</a>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <section class="wrap end">
-            <div class="reveal">
-                <h2>Start with one thing.</h2>
-                <div class="row">
-                    <a class="btn main" href="demo/">Try it in your browser</a>
-                    <a class="btn" href="https://github.com/sps-exe/Prime-it/releases">Download</a>
+        <section class="end">
+            <div class="wrap">
+                <h2 class="up">Start with one thing.</h2>
+                <div class="row up">
+                    <a class="btn gold-btn" href="demo/">Try it in your browser</a>
+                    <a class="btn line" href="https://github.com/sps-exe/Prime-it/releases">Download</a>
                 </div>
             </div>
         </section>
@@ -139,6 +162,8 @@
             <span class="row"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/sps-exe/Prime-it">Source</a></span>
         </div>
     </footer>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/ScrollTrigger.min.js"></script>
     <script src="site.js"></script>
 </body>
 

@@ -33,6 +33,6 @@ npm run build        # installers, in release/
 
 Node 22.6 or newer. Accounts and Pro need a Supabase project: copy `.env.example` to `.env` and run the files in `supabase/migrations` in order. Without it the app works on one computer, with no sign-in.
 
-Built with Electron, React, TypeScript, Vite, Zustand, Tailwind and Supabase. The website is plain HTML, CSS and JavaScript with no libraries. Installers are not code-signed, so Windows and macOS warn on first start.
+Built with Electron, React, TypeScript, Vite, Zustand, Tailwind and Supabase. The website is plain HTML, CSS and JavaScript with [GSAP](https://gsap.com) (in `website/vendor`, under GSAP's own licence). Installers are not code-signed, so Windows and macOS warn on first start.
 
 Copyright © 2026 Prime-it. All rights reserved.
