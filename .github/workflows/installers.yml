@@ -30,9 +30,10 @@ jobs:
         shell: bash
         run: npm run build:app && npx electron-builder --publish never
         env:
-          # Public client settings, set under Settings > Secrets and variables > Actions > Variables.
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          # Public client settings: they ship inside the app, and the database rules protect the data.
+          # A repository variable (Settings > Secrets and variables > Actions > Variables) overrides them.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://yzycunuzwevsrvbrvyiz.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || 'sb_publishable_9zGF26SwQJPlS9dYXkBWYw_1RBBSqcd' }}
           VITE_UPI_ID: ${{ vars.VITE_UPI_ID }}
           VITE_PAYEE_NAME: ${{ vars.VITE_PAYEE_NAME }}
           CSC_IDENTITY_AUTO_DISCOVERY: false
