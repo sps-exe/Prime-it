@@ -90,7 +90,7 @@ Known limit: the same task finished on two offline devices counts twice.
 ## Motion
 
 - **App:** CSS animations plus a small helper, `lib/fx.ts`, using the browser's Web Animations API (confetti, flying words, cards flying between columns). Every effect ignores the pointer, so it never delays a click. "Reduce motion" turns them off.
-- **Website:** plain HTML, CSS and JavaScript, with no libraries. A scroll value eases the app window upright, `IntersectionObserver` swaps the picture beside the step you are reading, and the timer runs on `setInterval` with real elapsed time. With reduced motion nothing moves.
+- **Website:** plain HTML, CSS and JavaScript with GSAP ScrollTrigger (local files). The dial is an SVG drawn by `site.js`: the red wedge is one path redrawn each frame with `requestAnimationFrame`. The three steps are pinned, and each colour card slides over the last. The coach answers on the page are fixed examples, not live AI. With reduced motion nothing is pinned or animated.
 
 ## Build and release
 
@@ -122,8 +122,6 @@ Known limit: the same task finished on two offline devices counts twice.
 9. **What would you improve?** Automate the UPI check with a payment gateway, check Pro on a server for the AI coach, code-sign installers, add screen tests.
 10. **How are animations kept smooth and harmless?** Mostly `transform` and `opacity`, nothing that captures the pointer, and a full reduced-motion fallback.
 
-## The colours: sea and tomato
+## The colours: a kitchen timer
 
-The theme is a complementary pair, two colours from opposite sides of the colour wheel: deep teal and tomato red. Opposites give the strongest contrast, so the thing you should press or watch stands out.
-
-The 60-30-10 rule sets how much of each to use: mostly white and very pale sea, then deep teal for text and one dark section, and only a little tomato for buttons and the timer. Green is kept for "done". The two main colours are never blended into each other, because mixing opposites gives brown.
+The subject is a timer, so the colours come from one: tomato red and deep teal (opposites on the colour wheel, so they contrast strongly), with marigold, mint and cream to support them. They are used as large solid blocks, one per part of the page, and never blended, because mixing opposites gives brown.
