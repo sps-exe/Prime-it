@@ -95,7 +95,8 @@ Known limit: the same task finished on two offline devices counts twice.
 ## Build and release
 
 - `npm run dev` runs Vite and Electron together. `npm run build` type-checks, builds and packages with electron-builder.
-- `.github/workflows/installers.yml`: on pushes to main and pull requests, Windows and macOS machines run lint, tests, a smoke test that opens the real app (`tests/smoke.mjs`), then build installers. A `v*` tag publishes them as a GitHub release.
+- `.github/workflows/installers.yml`: on pushes to main and pull requests, Windows and macOS machines run lint, tests, a smoke test that opens the real app (`tests/smoke.mjs`), then build installers. A `v*` tag publishes them as a GitHub release. File names carry no version, so the website can link to `releases/latest/download/...`.
+- `.github/workflows/keep-awake.yml`: asks the database one question twice a week, because a free Supabase project pauses after a quiet week. GitHub stops the schedule after 60 days without a commit.
 - `.github/workflows/pages.yml`: on a push to main, builds the demo and deploys `website` to GitHub Pages.
 - Public settings (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_UPI_ID`, `VITE_PAYEE_NAME`) are built into the app. Secrets must never be put in a `VITE_` variable.
 - The app checks GitHub releases for updates and asks before restarting.

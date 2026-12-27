@@ -17,7 +17,7 @@
       { "target": "dmg", "arch": ["x64", "arm64"] },
       { "target": "zip", "arch": ["x64", "arm64"] }
     ],
-    "artifactName": "${productName}-Mac-${version}-${arch}.${ext}",
+    "artifactName": "${productName}-Mac-${arch}.${ext}",
     "icon": "build/icon.icns"
   },
   "win": {
@@ -29,7 +29,7 @@
         ]
       }
     ],
-    "artifactName": "${productName}-Windows-${version}-Setup.${ext}",
+    "artifactName": "${productName}-Windows-Setup.${ext}",
     "icon": "build/icon.ico"
   },
   "nsis": {
