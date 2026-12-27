@@ -11,9 +11,7 @@ import { burst } from '../../lib/fx';
 
 // --- CELEBRATION GIFS --- (Using direct GIPHY CDN URLs)
 const CELEBRATION_GIFS = [
-    "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExcG1qNTBhY2k5OHR2bWNlMXE5YjIyZ2g3dGl0OGluYjR0azRzdWNlbSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/artj9zsVs8MFy/giphy.gif", // Leo cheers
     "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExbTRlMjN3cWx1dnA0Z2E5YnJsZmMzZG96dGVlYjdwaTBpYnY4a3Q5biZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3oz8xAFtqoOUUrsh7W/giphy.gif", // Celebrate dance
-    "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExOWRtNWZ1cjVwb2tjNm04eGsyZWE3OXBpbGNzNGxyNW5vbnpjdTM0eiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xT9DPNb9JdOdO4GfKg/giphy.gif", // Champion
     "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExNTZ2aTE1aW54OXA3NnNxeHJobzJqaXpvcjVheHY5am1qazliazRlMCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o7abGQa0aRJUurpII/giphy.gif", // Yes!
     "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExcjd5MnV1ZmFqODM0NHdkcm54aXIzZnA3MmZhdnpkb2cxZnc3NWplYSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l0MYt5jPR6QX5pnqM/giphy.gif", // Happy
     "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExMXV6OXNudXQ3dWt4b2VqdGd3anBzMXR5OWNlc2FkMGV3aGw4OHF2YiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/26u4cqiYI30juCOGY/giphy.gif", // Excited
@@ -21,7 +19,6 @@ const CELEBRATION_GIFS = [
     "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExYnc5OThsdm40aWNnbHR6NDV3ajRqcWNyNGpuamNwNzQ0MjZyN2JpMSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xT0xeJpnrWC4XWblEk/giphy.gif", // Good job
     "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExNzZremhhM2dhbXk5ZnQ3cjIxbDB0bnJqbWpkN2F5NWI3OGxydGJnZiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3ohzdIuqJoo8QdKlnW/giphy.gif", // Clapping
     "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExOWh5OGF5NXF3cjE4cWZtYWhyMjB1ZGpvbWNiNzF6cTdkZHYwNTI4YyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/g9582DNuQppxC/giphy.gif", // Gatsby toast
-    "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExc3pqcm82azJqZWV0MnBuNnNtZW5hYWRrOXdhemZmeXZmbGRjbmw0dSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/XreQmk7ETCak0/giphy.gif", // Thumbs up
     "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExY3dhNGt0NzV3eDlsY2ZxZ2h4cG14djB5bjl1aWhrcnpjbGppMWpieSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/11sBLVxNs7v6WA/giphy.gif" // Minions
 ];
 
