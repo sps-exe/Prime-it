@@ -11,7 +11,7 @@
     /* ---------- the sky ---------- */
     const sky = $('#sky'), ctx = sky.getContext('2d');
     // [scroll part, colour at the top, colour at the horizon]
-    const SKY = [[0, '#2a1267', '#ff6a2b'], [.18, '#3518b0', '#c2328f'], [.4, '#1c2bc4', '#6a35e8'], [.62, '#4a149a', '#ff4a5e'], [.8, '#24104f', '#a81f6c'], [1, '#0a0520', '#2a1158']];
+    const SKY = [[0, '#0a3d4a', '#e8743b'], [.18, '#0b5563', '#2f8f8c'], [.4, '#0a5f73', '#1d7f86'], [.62, '#0d4f5c', '#b8622c'], [.8, '#0b3542', '#b23a22'], [1, '#031619', '#0a333b']];
     const mix = (a, b, t) => `rgb(${[1, 3, 5].map((i) => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t)).join(',')})`;
     const stars = Array.from({ length: 90 }, (_, i) => [(i * 137.5) % 100 / 100, (i * 61.8) % 100 / 100, 1 + (i % 3) * .6, i]);
     let w = 0, h = 0, at = 0, shown = 0;
@@ -33,16 +33,16 @@
             ctx.fillRect(x * w, y * h * .8, r * 1.5, r * 1.5);
         }
         // The sun is the timer: its red part is the day that is left.
-        const x = w * (.07 + .86 * shown), y = h * (.93 - .74 * Math.sin(Math.PI * (.02 + .96 * shown))), r = Math.min(w, h) * .085;
+        const x = w * (.07 + .86 * shown), y = h * (.93 - .74 * Math.sin(Math.PI * (.02 + .96 * shown))), r = Math.min(w, h) * .065;
         ctx.globalAlpha = .22;
         const beat = calm ? 0 : Math.sin(time / 700) * r * .12;
-        for (const k of [2.4, 1.8, 1.35]) { ctx.fillStyle = night > .5 ? '#cbb8ff' : '#ffd23f'; ctx.beginPath(); ctx.arc(x, y, r * k + beat * k, 0, 7); ctx.fill(); }
+        for (const k of [2.4, 1.8, 1.35]) { ctx.fillStyle = night > .5 ? '#a8dde0' : '#ffc43d'; ctx.beginPath(); ctx.arc(x, y, r * k + beat * k, 0, 7); ctx.fill(); }
         ctx.globalAlpha = .9;
         ctx.fillStyle = '#fff6e9'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
-        ctx.fillStyle = night > .5 ? '#5b2be0' : '#e8175d'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r * .86, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - shown)); ctx.fill();
+        ctx.fillStyle = night > .5 ? '#0e6b78' : '#d63a1f'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r * .86, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - shown)); ctx.fill();
         ctx.globalAlpha = 1;
         // Rolling hills give the horizon depth and drift at their own speed.
-        for (const [k, col, amp] of [[1, 'rgba(20,10,46,.35)', 26], [1.7, 'rgba(20,10,46,.6)', 18]]) {
+        for (const [k, col, amp] of [[1, 'rgba(4,34,39,.35)', 26], [1.7, 'rgba(4,34,39,.6)', 18]]) {
             ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, h);
             for (let px = 0; px <= w + 40; px += 40) ctx.lineTo(px, h - 40 / k - amp - amp * Math.sin(px / (170 / k) + shown * 14 * k + (calm ? 0 : time / 4000 * k)));
             ctx.lineTo(w, h); ctx.fill();
@@ -68,7 +68,7 @@
         if (calm) return;
         for (let i = 0; i < n; i++) {
             const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 11;
-            bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6, r: Math.random() * 6, s: 6 + Math.random() * 8, c: ['#ffd23f', '#e8175d', '#b8ff5c', '#fff6e9', '#ff6a2b', '#8f6bff'][i % 6] });
+            bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6, r: Math.random() * 6, s: 6 + Math.random() * 8, c: ['#ffc43d', '#d63a1f', '#a9e5bb', '#fff6e9', '#ff6a2b', '#3fb5bd'][i % 6] });
         }
         if (raining) return;
         raining = true;
@@ -89,7 +89,7 @@
     let left = +range.value * 60, tick = null, last = 0;
     const draw = (green) => {
         disc.style.setProperty('--turn', `${left / 10}deg`);
-        disc.style.setProperty('--fill', green ? '#0b7a55' : 'var(--tomato)');
+        disc.style.setProperty('--fill', green ? '#217a45' : 'var(--tomato)');
         clock.textContent = `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`;
     };
     const stop = () => { clearInterval(tick); tick = null; start.textContent = 'Start'; timer.classList.remove('running'); };
@@ -131,7 +131,9 @@
     const turn = (e) => {
         const box = disc.getBoundingClientRect();
         const angle = Math.atan2(e.clientX - box.left - box.width / 2, box.top + box.height / 2 - e.clientY);
-        set(Math.round(((angle * 180) / Math.PI + 360) % 360 / 6) || 60);
+        const to = Math.round(((angle * 180) / Math.PI + 360) % 360 / 6) || 60, from = +range.value;
+        // A kitchen timer stops at the top: dragging past it must not jump between 1 and 60.
+        set(e.type === 'pointermove' && Math.abs(to - from) > 30 ? (from > 30 ? 60 : 1) : to);
     };
     disc.onpointerdown = (e) => { disc.setPointerCapture(e.pointerId); turn(e); };
     disc.onpointermove = (e) => { if (disc.hasPointerCapture(e.pointerId)) turn(e); };
@@ -150,17 +152,30 @@
     };
     cards.forEach((card) => { card.onclick = () => choose(card); });
     if (moving && window.Draggable) {
+        // Held cards lift and lean with the hand; the chosen one glides home so it never covers the ring.
+        const leans = new Map(cards.map((c) => [c, gsap.quickTo(c, 'skewX', { duration: .35, ease: 'power3.out' })]));
+        const lift = (card, up) => gsap.to(card, { scale: up ? 1.1 : 1, boxShadow: up ? '0 24px 30px rgba(4,34,39,.5)' : '0 6px 0 rgba(8,47,53,1)', duration: .25, ease: 'power2.out' });
+        const drop = (drag) => {
+            if (!drag.hitTest(keep, '40%')) return;
+            drag.tween?.kill();
+            choose(drag.target);
+            gsap.to(drag.target, { x: 0, y: 0, duration: .8, delay: .15, ease: 'power3.inOut', onUpdate: () => drag.update() });
+        };
         Draggable.create(cards, {
-            bounds: '#arena', inertia: true, edgeResistance: .7, zIndexBoost: true, minimumMovement: 6,
-            onDrag() { keep.classList.toggle('over', this.hitTest(keep, '40%')); gsap.to(this.target, { skewX: gsap.utils.clamp(-18, 18, this.deltaX * 1.2), duration: .2 }); },
-            onDragEnd() { gsap.to(this.target, { skewX: 0, duration: .8, ease: 'elastic.out(1, .3)' }); if (this.hitTest(keep, '40%')) { this.tween?.kill(); choose(this.target); } },
+            bounds: '#arena', inertia: true, edgeResistance: .75, zIndexBoost: true, minimumMovement: 6,
+            onPress() { lift(this.target, true); },
+            onRelease() { lift(this.target, false); leans.get(this.target)(0); },
+            onDrag() { keep.classList.toggle('over', this.hitTest(keep, '40%')); leans.get(this.target)(gsap.utils.clamp(-10, 10, this.deltaX * .7)); },
+            onDragEnd() { drop(this); },
+            onThrowUpdate() { keep.classList.toggle('over', this.hitTest(keep, '40%')); },
+            onThrowComplete() { if (!this.target.classList.contains('kept')) drop(this); keep.classList.remove('over'); },
             onClick() { choose(this.target); },
         });
         cards.forEach((card) => { card.onclick = (e) => { if (!e.detail) choose(card); }; }); // keyboard; pointers go through Draggable
     }
 
     /* ---------- a drawn year of work days ---------- */
-    const greens = ['#33245c', '#1f7a5c', '#35c07f', '#b8ff5c'];
+    const greens = ['#12474d', '#2f8f63', '#7cc98a', '#a9e5bb'];
     $('#squares').append(...Array.from({ length: 182 }, (_, i) => { const s = document.createElement('i'); s.dataset.c = greens[(i * 7 + Math.floor(i / 9)) % 4]; return s; }));
     const light = (s) => { s.style.background = s.dataset.c; };
 
@@ -200,7 +215,7 @@
     const [write, run, fin] = $$('.scene');
     const count = $('.count'), wedge = $('.wedge'), typed = $('.typed .you');
     const bitsBox = $('.burst');
-    bitsBox.append(...Array.from({ length: 36 }, (_, i) => { const b = document.createElement('i'); b.style.background = ['#ffd23f', '#e8175d', '#5b2be0', '#0b7a55'][i % 4]; return b; }));
+    bitsBox.append(...Array.from({ length: 36 }, (_, i) => { const b = document.createElement('i'); b.style.background = ['#ffc43d', '#d63a1f', '#0e6b78', '#217a45'][i % 4]; return b; }));
     const state = { secs: 1500, type: 0, pts: 0 };
     gsap.set([run, fin], { autoAlpha: 0 });
     const story = gsap.timeline({ defaults: { ease: 'power2.inOut' }, scrollTrigger: { trigger: '.day > .wrap', start: 'top top', end: '+=2600', pin: true, scrub: .6, anticipatePin: 1 } });
@@ -209,7 +224,7 @@
         .fromTo('.s-write .fake', { scale: 1 }, { scale: .9, duration: .12, yoyo: true, repeat: 1 })
         .fromTo('.cols .new', { y: -150, x: -90, scale: 1.8, rotation: -20, opacity: 0 }, { y: 0, x: 0, scale: 1, rotation: 0, opacity: 1, duration: .7, ease: 'back.out(1.6)' })
         .to(write, { autoAlpha: 0, scale: .6, rotationY: 40, xPercent: -30, duration: .6 }, '+=.3')
-        .fromTo(run, { autoAlpha: 0, xPercent: 40 }, { autoAlpha: 1, xPercent: 0, duration: .6 }, '<.25')
+        .fromTo(run, { autoAlpha: 0, xPercent: 40 }, { autoAlpha: 1, xPercent: 0, duration: .5 }, '>')
         .fromTo('.s-start .mock', { scaleX: 2, rotationY: -35 }, { scaleX: 1, rotationY: 0, duration: .7 }, '<')
         .fromTo(state, { secs: 1500 }, { secs: 0, duration: 2, ease: 'none', onUpdate: () => {
             count.textContent = `${Math.floor(state.secs / 60)}:${String(Math.floor(state.secs % 60)).padStart(2, '0')}`;
@@ -217,7 +232,7 @@
         } })
         .to('.s-start .go', { scale: 1.12, duration: .15, yoyo: true, repeat: 1 })
         .to(run, { autoAlpha: 0, scale: .7, yPercent: -20, duration: .5 })
-        .fromTo(fin, { autoAlpha: 0, scale: 1.4 }, { autoAlpha: 1, scale: 1, duration: .5 }, '<.2')
+        .fromTo(fin, { autoAlpha: 0, scale: 1.4 }, { autoAlpha: 1, scale: 1, duration: .5 }, '>')
         .fromTo('.tick', { scale: 0, rotation: -180 }, { scale: 1, rotation: 0, duration: .6, ease: 'back.out(3)' }, '<.1')
         .fromTo('.burst i', { x: 0, y: 0, opacity: 1 }, { x: (i) => Math.cos(i * 1.7) * (60 + (i % 5) * 26), y: (i) => Math.sin(i * 1.7) * (60 + (i % 4) * 34), rotation: (i) => i * 47, opacity: .9, duration: .9, ease: 'power3.out' }, '<')
         .fromTo(state, { pts: 0 }, { pts: 25, duration: .7, ease: 'none', onUpdate: () => { $('.points').textContent = Math.round(state.pts); } }, '<')
@@ -249,7 +264,7 @@
         const trail = Array.from({ length: 6 }, (_, i) => {
             const dot = document.createElement('i');
             dot.setAttribute('aria-hidden', 'true');
-            dot.style.cssText = `position:fixed;left:0;top:0;z-index:23;pointer-events:none;border-radius:50%;width:${16 - i * 2}px;height:${16 - i * 2}px;margin:${i - 8}px;background:${i % 2 ? '#e8175d' : '#ffd23f'};opacity:0`;
+            dot.style.cssText = `position:fixed;left:0;top:0;z-index:23;pointer-events:none;border-radius:50%;width:${16 - i * 2}px;height:${16 - i * 2}px;margin:${i - 8}px;background:${i % 2 ? '#d63a1f' : '#ffc43d'};opacity:0`;
             document.body.append(dot);
             return [gsap.quickTo(dot, 'x', { duration: .08 + i * .07 }), gsap.quickTo(dot, 'y', { duration: .08 + i * .07 }), dot];
         });

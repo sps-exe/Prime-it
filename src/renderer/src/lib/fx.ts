@@ -1,7 +1,7 @@
 // Small celebrations drawn with the browser's own animation API. None of them blocks a click:
 // every piece ignores the pointer and removes itself. All are skipped with reduced motion.
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const COLORS = ['#e8175d', '#ffd23f', '#5b2be0', '#0b7a55', '#ff6a2b'];
+const COLORS = ['#d63a1f', '#ffc43d', '#0e6b78', '#217a45', '#ff6a2b'];
 
 function piece(css: string, frames: Keyframe[], options: KeyframeAnimationOptions) {
     const el = document.createElement('span');
@@ -32,7 +32,7 @@ export function burst(x: number, y: number, word = '', count = 36) {
         ], { duration: 900 + (i % 5) * 100, easing: 'cubic-bezier(.15,.7,.4,1)' });
     }
     if (word) {
-        piece(`left:${x}px;top:${y}px;font-weight:700;font-size:1.75rem;color:#140a2e;background:#ffd23f;border:3px solid #140a2e;border-radius:99px;padding:0 .9rem;white-space:nowrap`, [
+        piece(`left:${x}px;top:${y}px;font-weight:700;font-size:1.75rem;color:#082f35;background:#ffc43d;border:3px solid #082f35;border-radius:99px;padding:0 .9rem;white-space:nowrap`, [
             { transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 },
             { transform: 'translate(-50%,-190%) scale(1.15)', opacity: 1, offset: 0.25 },
             { transform: 'translate(-50%,-260%) scale(1)', opacity: 1, offset: 0.8 },
@@ -46,7 +46,7 @@ export function flyText(text: string, from: Element, to: Element | null) {
     if (calm() || !to) return;
     const [x1, y1] = centre(from);
     const [x2, y2] = centre(to);
-    piece('left:0;top:0;font-weight:700;background:#ffd23f;color:#140a2e;border:3px solid #140a2e;border-radius:99px;padding:.25rem 1rem;max-width:16rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', [
+    piece('left:0;top:0;font-weight:700;background:#ffc43d;color:#082f35;border:3px solid #082f35;border-radius:99px;padding:.25rem 1rem;max-width:16rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', [
         { transform: `translate(${x1}px,${y1}px) translate(-50%,-50%)` },
         { transform: `translate(${(x1 + x2) / 2}px,${Math.min(y1, y2) - 90}px) translate(-50%,-50%) scale(1.3) rotate(-8deg)`, offset: 0.45 },
         { transform: `translate(${x2}px,${y2}px) translate(-50%,-50%) scale(.4) rotate(6deg)`, opacity: 0.2 },

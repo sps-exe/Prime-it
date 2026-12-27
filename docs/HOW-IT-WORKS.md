@@ -121,3 +121,9 @@ Known limit: the same task finished on two offline devices counts twice.
 8. **How do you know a webhook call is real?** HMAC-SHA256 over the raw body with a shared secret, then a check of the product id.
 9. **What would you improve?** Automate the UPI check with a payment gateway, check Pro on a server for the AI coach, code-sign installers, add screen tests.
 10. **How are animations kept smooth and harmless?** Mostly `transform` and `opacity`, nothing that captures the pointer, and a full reduced-motion fallback.
+
+## The colours: sea and tomato
+
+The theme is a complementary pair, two colours from opposite sides of the colour wheel: deep teal (the background) and tomato red (the timer). Opposites give the strongest contrast, so the thing you should press or watch stands out.
+
+The 60-30-10 rule sets how much of each to use: mostly pale or deep sea, then white and cream panels, and only a little tomato and marigold for buttons and the timer. Green is kept for "done". The sky moves from a teal dawn to a clear noon, an orange sunset and a dark night.

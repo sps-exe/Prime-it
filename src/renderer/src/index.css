@@ -5,14 +5,14 @@
   /* System fonts only, so the desktop app looks the same offline. Bahnschrift and DIN are dial lettering. */
   --font-sans: 'Bahnschrift', 'DIN Alternate', 'Segoe UI', system-ui, sans-serif;
   /* One day's sky at full volume, the same as the website. */
-  --color-ground: #f4ecff;
-  --color-ink: #140a2e;
-  --color-mute: #4d4270;
-  --color-line: #cfbdf5;
-  --color-tomato: #d01257;
-  --color-sun: #ffd23f;
-  --color-leaf: #0b7a55;
-  --color-violet: #5b2be0;
+  --color-ground: #eef5f1;
+  --color-ink: #082f35;
+  --color-mute: #3f5f63;
+  --color-line: #b9d6cf;
+  --color-tomato: #c8341b;
+  --color-sun: #ffc43d;
+  --color-leaf: #217a45;
+  --color-sea: #0e6b78;
   --color-cream: #fff6e9;
 }
 
@@ -25,7 +25,8 @@ body {
 
 button, select, summary, [role="button"] { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
-:focus-visible { outline: 3px solid #1d55d6; outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--color-sea); outline-offset: 2px; }
+.sky :focus-visible { outline-color: var(--color-sun); }
 
 /* A button is a thing you can press down: ink edge, solid ledge underneath. */
 @utility btn {
@@ -52,7 +53,7 @@ button:disabled { cursor: not-allowed; }
 @utility btn-main {
   background: var(--color-tomato);
   color: #fff;
-  &:hover:not(:disabled) { background: #a80e46; }
+  &:hover:not(:disabled) { background: #992510; }
 }
 @utility field {
   min-height: 2.75rem;
@@ -61,7 +62,7 @@ button:disabled { cursor: not-allowed; }
   background: #fff;
   padding: 0 1rem;
   color: var(--color-ink);
-  &::placeholder { color: #6a5f8c; }
+  &::placeholder { color: #557478; }
 }
 @utility panel {
   background: #fff;
@@ -92,13 +93,17 @@ dialog[open] { animation: pop 0.35s cubic-bezier(.2, 1.4, .4, 1) backwards; }
 .drop-in { animation: drop-in 0.45s cubic-bezier(.2, 1.6, .4, 1) backwards; }
 @keyframes drop-in { from { opacity: 0; transform: translateY(-140%) scale(0.8); } }
 
+/* A card in the hand lifts off the board. */
+.held { border-radius: 0.75rem; animation: lift 0.18s ease-out forwards; }
+@keyframes lift { to { rotate: 2.5deg; scale: 1.05; box-shadow: 0 18px 32px rgb(8 47 53 / 0.35); } }
+
 /* The disc glides from one second to the next instead of jumping. */
 @property --turn { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
 .wedge { transition: --turn 1s linear; }
 
 .pulse-rings::before, .pulse-rings::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 4px solid var(--ring, var(--color-tomato)); animation: ring 2.2s ease-out infinite; pointer-events: none; }
 .pulse-rings::after { animation-delay: 1.1s; }
-@keyframes ring { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(1.35); } }
+@keyframes ring { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(1.14); } }
 .digit { display: inline-block; animation: tick 0.3s ease-out backwards; }
 @keyframes tick { from { opacity: 0.2; transform: translateY(-0.35em); } }
 
@@ -122,7 +127,7 @@ dialog[open] { animation: pop 0.35s cubic-bezier(.2, 1.4, .4, 1) backwards; }
 .cell { animation: cell 0.4s ease-out backwards; }
 @keyframes cell { from { opacity: 0; transform: scale(0); } }
 
-.level-rays { position: absolute; width: 180vmax; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(rgb(255 210 63 / 0.35) 0 10deg, transparent 10deg 20deg); mask: radial-gradient(closest-side, #000 20%, transparent 70%); animation: spin 8s linear infinite, fade 2.6s both; }
+.level-rays { position: absolute; width: 180vmax; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(rgb(255 196 61 / 0.35) 0 10deg, transparent 10deg 20deg); mask: radial-gradient(closest-side, #000 20%, transparent 70%); animation: spin 8s linear infinite, fade 2.6s both; }
 .level-card { position: relative; animation: pop 0.6s cubic-bezier(.2, 1.8, .4, 1) backwards; }
 .level-up { animation: fade 2.6s both; }
 @keyframes fade { 0% { opacity: 0; } 10%, 80% { opacity: 1; } 100% { opacity: 0; } }

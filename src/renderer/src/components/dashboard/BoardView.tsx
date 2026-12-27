@@ -15,7 +15,7 @@ import { startOn } from '../../lib/prime';
 import { COLUMNS } from './columns';
 import {
     DndContext, DragOverlay, closestCorners, KeyboardSensor, PointerSensor, useSensor, useSensors,
-    useDroppable, DragStartEvent, DragEndEvent,
+    useDroppable, useDndContext, DragStartEvent, DragEndEvent,
 } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
 
@@ -119,7 +119,7 @@ export function BoardView({ listId, onBack }: BoardViewProps) {
                     ))}
                 </div>
 
-                <DragOverlay>{dragged ? <TaskCard task={dragged} /> : null}</DragOverlay>
+                <DragOverlay dropAnimation={{ duration: 260, easing: 'cubic-bezier(.2, 1, .3, 1)' }}>{dragged ? <div className="held cursor-grabbing"><TaskCard task={dragged} /></div> : null}</DragOverlay>
             </div>
         </DndContext>
     );
@@ -146,7 +146,10 @@ function KanbanColumn({ id, title, hint, listId, tasks, progress, headerAction }
     const [difficulty, setDifficulty] = useState<Difficulty>('medium');
     const addTask = useTaskStore((state) => state.addTask);
     const navigate = useNavigate();
-    const { setNodeRef, isOver } = useDroppable({ id });
+    const { setNodeRef } = useDroppable({ id });
+    // Light the column while the card is over it or over any card inside it.
+    const { over } = useDndContext();
+    const isOver = !!over && (over.id === id || tasks.some((t) => t.id === over.id));
     const usual = DIFFICULTIES.find((d) => d.id === difficulty)!.minutes;
 
     // Overdue first in Today, otherwise the order the user dragged them into.
@@ -163,7 +166,7 @@ function KanbanColumn({ id, title, hint, listId, tasks, progress, headerAction }
     };
 
     return (
-        <section ref={setNodeRef} aria-label={title} className={clsx('panel flex flex-col min-h-[260px] overflow-hidden', id === 'today' && '!border-ink !bg-[#fff0bf] order-first min-[1100px]:order-none', isOver && '!border-tomato !bg-[#ffe3ee]')}>
+        <section ref={setNodeRef} aria-label={title} className={clsx('panel flex flex-col min-h-[260px] overflow-hidden transition-colors duration-200', id === 'today' && '!border-ink !bg-[#fff0bf] order-first min-[1100px]:order-none', isOver && '!border-tomato !bg-[#ffe4dc]')}>
             <div className="p-3 flex-1 min-h-0 flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
                     <h3 className="font-bold text-lg">{title} <span className="block text-sm font-normal text-mute">{hint}</span></h3>
