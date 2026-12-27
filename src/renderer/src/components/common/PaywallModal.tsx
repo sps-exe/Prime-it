@@ -1,6 +1,7 @@
 import { X, Check, Loader2, CreditCard } from 'lucide-react';
 import { useState } from 'react';
 import { Modal } from '../ui/Modal';
+import { burst } from '../../lib/fx';
 import QRCode from 'react-qr-code';
 import { useUserStore } from '../../store/useUserStore';
 import { useTaskStore } from '../../store/useTaskStore';
@@ -36,6 +37,7 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
             if (error) throw error;
             if (data !== true) return setError('That key is wrong or already used.');
             setSuccess(true);
+            burst(window.innerWidth / 2, window.innerHeight / 2, 'Pro!', 80);
             useTaskStore.getState().setTier('lifetime');
         } catch (e) {
             console.error('Could not claim key:', e);

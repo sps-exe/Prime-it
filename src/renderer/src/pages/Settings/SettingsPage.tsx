@@ -71,7 +71,7 @@ export default function SettingsPage() {
     };
 
     return (
-        <div className="max-w-3xl mx-auto pb-6">
+        <div className="stagger max-w-3xl mx-auto pb-6">
             <h1 className="text-4xl font-bold mb-6">Settings</h1>
 
             {/* Profile Section */}
@@ -105,7 +105,7 @@ export default function SettingsPage() {
                     )}
 
                     {!isPremium() && (
-                        <div className="bg-[#fff1c2] border-2 border-ink rounded-xl p-4 flex flex-wrap gap-3 items-center justify-between">
+                        <div className="bg-[#fff0bf] border-2 border-ink rounded-xl p-4 flex flex-wrap gap-3 items-center justify-between">
                             <div>
                                 <div className="font-bold">Upgrade to Pro</div>
                                 <div className="text-sm text-mute">AI Coach, all your history, and cloud sync</div>

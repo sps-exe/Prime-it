@@ -7,6 +7,7 @@ import type { TaskState } from '../../store/useTaskStore';
 import { dayKey, daysBefore, startOfDay, minutesText as formatTime, liveStreak } from '../../lib/logic';
 import { escapeHtml } from '../../lib/report';
 import { HeatMap } from '../../components/dashboard/HeatMap';
+import { Mascot } from '../../components/ui/Mascot';
 import { ListBadge } from '../../components/dashboard/ListBadge';
 import { PaywallModal } from '../../components/common/PaywallModal';
 
@@ -98,14 +99,14 @@ export default function ReportsPage() {
                 <title>Prime-it - Focus Report</title>
                 <style>
                     * { margin: 0; padding: 0; box-sizing: border-box; }
-                    body { font-family: Bahnschrift, 'DIN Alternate', 'Segoe UI', sans-serif; padding: 40px; background: #fff; color: #17213a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                    body { font-family: Bahnschrift, 'DIN Alternate', 'Segoe UI', sans-serif; padding: 40px; background: #fff; color: #140a2e; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
                     h1 { font-size: 28px; margin-bottom: 8px; }
                     .subtitle { color: #666; margin-bottom: 24px; }
                     .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
-                    .stat-card { background: #e3edf7; padding: 20px; border-radius: 12px; }
+                    .stat-card { background: #f4ecff; padding: 20px; border-radius: 12px; }
                     .stat-label { font-size: 11px; color: #888;  margin-bottom: 8px; }
                     .stat-value { font-size: 28px; font-weight: 700; }
-                    .streak-banner { background: #ffcb3d; padding: 20px; border-radius: 12px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
+                    .streak-banner { background: #ffd23f; padding: 20px; border-radius: 12px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
                     .streak-value { font-size: 32px; font-weight: 700; }
                     .streak-label { font-size: 12px;   }
                     .sessions-table { width: 100%; border-collapse: collapse; margin-top: 24px; }
@@ -114,7 +115,7 @@ export default function ReportsPage() {
                     .chart-container { margin-top: 32px; padding: 20px; background: #f9f9f9; border-radius: 12px; }
                     .chart-title { font-size: 12px; color: #888;  margin-bottom: 16px; }
                     .chart-bars { display: flex; align-items: flex-end; justify-content: space-between; height: 120px; gap: 8px; }
-                    .chart-bar { background: #cf3418; border-radius: 4px 4px 0 0; }
+                    .chart-bar { background: #d01257; border-radius: 4px 4px 0 0; }
                     .chart-label { text-align: center; font-size: 10px; color: #888; margin-top: 8px; }
                 </style>
             </head>
@@ -265,7 +266,7 @@ export default function ReportsPage() {
                         {/* Streak Banner */}
                         <div className="bg-sun border-2 border-ink rounded-2xl p-4 flex items-center gap-4">
                             <div className="w-12 h-12 rounded-full bg-white border-2 border-ink flex items-center justify-center">
-                                <Flame className="w-6 h-6 text-tomato" />
+                                <Flame className="mascot w-6 h-6 text-tomato" />
                             </div>
                             <div>
                                 <div className="text-sm font-bold">Days in a row</div>
@@ -278,7 +279,7 @@ export default function ReportsPage() {
                         </div>
 
                         {/* Stats Grid */}
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div className="stagger grid grid-cols-2 lg:grid-cols-4 gap-3">
                             <StatCard
                                 icon={<Calendar className="w-5 h-5" />}
                                 label="Days worked"
@@ -312,8 +313,9 @@ export default function ReportsPage() {
                                 {chartData.map((day, i) => (
                                     <div key={i} className="flex-1 h-full flex flex-col justify-end items-center gap-2" title={formatTime(day.value)}>
                                         <div
-                                            className="w-full bg-tomato rounded-t-lg transition-all duration-500"
+                                            className="rise w-full bg-gradient-to-t from-violet to-tomato rounded-t-lg transition-[height] duration-500"
                                             style={{
+                                                animationDelay: `${i * 0.08}s`,
                                                 height: `${Math.max((day.value / maxChartValue) * 80, 2)}%`,
                                                 minHeight: day.value > 0 ? '8px' : '4px',
                                                 opacity: day.value > 0 ? 1 : 0.2
@@ -332,12 +334,12 @@ export default function ReportsPage() {
                         {/* Sessions List */}
                         {filteredSessions.length === 0 ? (
                             <div className="text-center py-16 text-mute">
-                                <Clock className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                                <Mascot className="w-20 h-20 mb-4" />
                                 <p className="font-bold">Nothing here yet</p>
                                 <p className="text-sm">Start a task and it shows up here.</p>
                             </div>
                         ) : (
-                            <div className="space-y-2">
+                            <div className="stagger space-y-2">
                                 {filteredSessions.slice().reverse().map(session => {
                                     const list = lists.find(l => l.id === session.listId);
                                     const startDate = new Date(session.startedAt);

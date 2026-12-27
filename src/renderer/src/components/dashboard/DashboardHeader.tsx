@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { Star, Flame } from 'lucide-react';
 import { useUserStore } from '../../store/useUserStore';
 import { useTaskStore } from '../../store/useTaskStore';
@@ -5,9 +6,29 @@ import { PremiumBadge } from '../common/PremiumBadge';
 import { Wedge } from '../ui/Wedge';
 import { LEVEL_THRESHOLDS, dayKey, liveStreak, minutesText } from '../../lib/logic';
 
+/** Points roll up to their new value. */
+function useRolling(value: number) {
+    const [shown, setShown] = useState(value);
+    const last = useRef(value);
+    useEffect(() => {
+        const from = last.current;
+        if (from === value || matchMedia('(prefers-reduced-motion: reduce)').matches) { last.current = value; return setShown(value); }
+        const start = performance.now();
+        let frame = requestAnimationFrame(function roll(now) {
+            const t = Math.min(1, (now - start) / 700);
+            last.current = Math.round(from + (value - from) * (1 - (1 - t) ** 3));
+            setShown(last.current);
+            if (t < 1) frame = requestAnimationFrame(roll);
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [value]);
+    return shown;
+}
+
 export function DashboardHeader() {
     const user = useUserStore((state) => state.user);
     const { xp, level } = useTaskStore();
+    const points = useRolling(xp);
     const streak = useTaskStore((state) => liveStreak(state.streak, state.lastStreakDate));
     const isPremium = useTaskStore((state) => state.isPremium());
     const worked = useTaskStore((state) => state.dailyFocusHistory[dayKey()] ?? 0);
@@ -36,11 +57,11 @@ export function DashboardHeader() {
                     <div className="panel !rounded-xl px-3 py-1.5" title="Points and level">
                         <div className="flex flex-wrap items-center gap-x-3 text-sm font-bold">
                             <span>Level {level}</span>
-                            <span className="flex items-center gap-1"><Star className="w-4 h-4 text-[#e2a300]" fill="currentColor" />{xp.toLocaleString()} points</span>
-                            <span className="flex items-center gap-1 text-tomato"><Flame className="w-4 h-4" />{streak} day{streak === 1 ? '' : 's'}</span>
+                            <span className="flex items-center gap-1"><Star className="w-4 h-4 text-[#e2a300]" fill="currentColor" />{points.toLocaleString()} points</span>
+                            <span className="flex items-center gap-1 text-tomato"><Flame className={streak ? 'w-4 h-4 mascot' : 'w-4 h-4'} />{streak} day{streak === 1 ? '' : 's'}</span>
                         </div>
                         <div className="h-2 mt-1 bg-ground rounded-full overflow-hidden">
-                            <div className="h-full bg-leaf" style={{ width: `${progress}%` }} />
+                            <div className="h-full w-full bg-gradient-to-r from-violet via-tomato to-sun origin-left transition-transform duration-700" style={{ transform: `scaleX(${progress / 100})` }} />
                         </div>
                     </div>
                 </div>

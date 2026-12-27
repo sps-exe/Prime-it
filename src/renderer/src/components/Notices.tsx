@@ -19,7 +19,7 @@ export function Notices() {
     return (
         <div className="fixed inset-x-0 top-3 z-[10000] flex flex-col items-center gap-2 px-3 pointer-events-none">
             {away > 0 && (
-                <div role="alertdialog" className="pointer-events-auto max-w-sm panel !border-ink p-4 text-center shadow-2xl">
+                <div role="alertdialog" className="drop-in pointer-events-auto max-w-sm panel !border-ink p-4 text-center shadow-2xl">
                     <p className="font-bold">The timer stopped: you were away {minutesText(away)}.</p>
                     <p className="text-sm text-mute mb-3">Were you working in that time?</p>
                     <div className="flex gap-2 justify-center">
@@ -29,7 +29,7 @@ export function Notices() {
                 </div>
             )}
             {notice && (
-                <div role="status" className="pointer-events-auto flex items-center gap-3 rounded-2xl bg-ink text-white py-2 pl-4 pr-2 shadow-2xl">
+                <div key={notice.text} role="status" className="drop-in pointer-events-auto flex items-center gap-3 rounded-2xl bg-ink text-white py-2 pl-4 pr-2 shadow-2xl">
                     <span className="text-sm">{notice.text}</span>
                     {notice.undo && (
                         <button className="btn btn-main" onClick={() => { notice.undo!(); clearNotice(); }}><Undo2 className="w-4 h-4" /> Undo</button>

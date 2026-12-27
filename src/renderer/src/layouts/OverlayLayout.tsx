@@ -1,8 +1,9 @@
 import { Outlet } from 'react-router-dom';
+import { skyNow } from '../lib/sky';
 
 export function OverlayLayout() {
     return (
-        <div className="h-screen w-full overflow-hidden bg-ground text-ink font-sans">
+        <div className="sky enter h-screen w-full overflow-hidden font-sans" style={{ background: skyNow() }}>
             <Outlet />
         </div>
     );

@@ -1,10 +1,11 @@
-import { Outlet, Navigate } from 'react-router-dom';
+import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import { BottomNav } from '../components/dashboard/BottomNav';
 import { DemoBar } from '../components/DemoBar';
 import { useUserStore } from '../store/useUserStore';
 
 export function DashboardLayout() {
     const { user, isOnboarded } = useUserStore();
+    const { pathname, search } = useLocation();
 
     // Redirect to the first-run guide if not signed in
     if (!user || !isOnboarded) {
@@ -16,7 +17,7 @@ export function DashboardLayout() {
             <DemoBar />
             {/* Main Scrollable Area */}
             <div className="flex-1 min-h-0 overflow-auto p-4 lg:p-6">
-                <div className="w-full max-w-7xl mx-auto h-full">
+                <div key={pathname + search} className="enter w-full max-w-7xl mx-auto h-full">
                     <Outlet />
                 </div>
             </div>

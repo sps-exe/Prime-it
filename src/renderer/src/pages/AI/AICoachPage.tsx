@@ -140,7 +140,7 @@ export default function AICoachPage() {
                 {messages.map((msg, idx) => (
                     <div
                         key={idx}
-                        className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                        className={`pop-in flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                     >
                         {msg.role === 'assistant' && (
                             <div className="w-8 h-8 rounded-full bg-sun flex items-center justify-center flex-shrink-0 border-2 border-ink">
@@ -169,7 +169,7 @@ export default function AICoachPage() {
                         </div>
                         <div className="bg-ground rounded-2xl rounded-tl-none px-4 py-3 flex items-center gap-2">
                             <Loader2 className="w-4 h-4 animate-spin" />
-                            <span className="text-sm text-mute">Thinking...</span>
+                            <span className="text-sm text-mute animate-pulse">Thinking...</span>
                         </div>
                     </div>
                 )}
@@ -218,7 +218,7 @@ export default function AICoachPage() {
             {/* API Key Modal */}
             {showKeyInput && (
                 <div className="absolute inset-0 bg-ink/60 flex items-center justify-center z-50 p-3 overflow-y-auto">
-                    <div className="panel !border-ink p-6 w-full max-w-md shadow-2xl m-auto">
+                    <div className="pop-in panel !border-ink p-6 w-full max-w-md shadow-2xl m-auto">
                         <div className="flex items-center gap-3 mb-4">
                             <div className="w-10 h-10 rounded-full bg-sun border-2 border-ink flex items-center justify-center">
                                 <Sparkles className="w-5 h-5" />

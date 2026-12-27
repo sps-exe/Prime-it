@@ -10,7 +10,7 @@ export function BottomNav() {
     const { pathname } = useLocation();
     const isPremium = useTaskStore((state) => state.isPremium());
     const [isPaywallOpen, setIsPaywallOpen] = useState(false);
-    const tab = (path: string) => clsx('btn max-[500px]:!flex-col max-[500px]:!gap-0.5 max-[500px]:!px-2 max-[500px]:!py-1 max-[500px]:!text-sm max-[500px]:!text-xs', pathname === path ? '!bg-sun' : '!border-transparent !shadow-none');
+    const tab = (path: string) => clsx('btn max-[500px]:!flex-col max-[500px]:!gap-0.5 max-[500px]:!px-2 max-[500px]:!py-1 max-[500px]:!text-sm max-[500px]:!text-xs', pathname === path ? '!bg-sun pop-in' : '!border-transparent !shadow-none');
 
     return (
         <>
