@@ -36,11 +36,11 @@ export function SortableTask({ task }: SortableTaskProps) {
     const style = {
         transform: CSS.Transform.toString(transform),
         transition,
-        opacity: isDragging ? 0.5 : 1,
+        opacity: isDragging ? 0.35 : 1,
     };
 
     return (
-        <div ref={setNodeRef} style={style} {...attributes} {...listeners} role="group" aria-label={task.title}>
+        <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="cursor-grab select-none" role="group" aria-label={task.title}>
             <div ref={card} className="pop-in"><TaskCard task={task} /></div>
         </div>
     );

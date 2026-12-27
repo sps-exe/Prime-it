@@ -99,14 +99,14 @@ export default function ReportsPage() {
                 <title>Prime-it - Focus Report</title>
                 <style>
                     * { margin: 0; padding: 0; box-sizing: border-box; }
-                    body { font-family: Bahnschrift, 'DIN Alternate', 'Segoe UI', sans-serif; padding: 40px; background: #fff; color: #140a2e; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                    body { font-family: Bahnschrift, 'DIN Alternate', 'Segoe UI', sans-serif; padding: 40px; background: #fff; color: #082f35; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
                     h1 { font-size: 28px; margin-bottom: 8px; }
                     .subtitle { color: #666; margin-bottom: 24px; }
                     .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
-                    .stat-card { background: #f4ecff; padding: 20px; border-radius: 12px; }
+                    .stat-card { background: #eef5f1; padding: 20px; border-radius: 12px; }
                     .stat-label { font-size: 11px; color: #888;  margin-bottom: 8px; }
                     .stat-value { font-size: 28px; font-weight: 700; }
-                    .streak-banner { background: #ffd23f; padding: 20px; border-radius: 12px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
+                    .streak-banner { background: #ffc43d; padding: 20px; border-radius: 12px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
                     .streak-value { font-size: 32px; font-weight: 700; }
                     .streak-label { font-size: 12px;   }
                     .sessions-table { width: 100%; border-collapse: collapse; margin-top: 24px; }
@@ -115,7 +115,7 @@ export default function ReportsPage() {
                     .chart-container { margin-top: 32px; padding: 20px; background: #f9f9f9; border-radius: 12px; }
                     .chart-title { font-size: 12px; color: #888;  margin-bottom: 16px; }
                     .chart-bars { display: flex; align-items: flex-end; justify-content: space-between; height: 120px; gap: 8px; }
-                    .chart-bar { background: #d01257; border-radius: 4px 4px 0 0; }
+                    .chart-bar { background: #c8341b; border-radius: 4px 4px 0 0; }
                     .chart-label { text-align: center; font-size: 10px; color: #888; margin-top: 8px; }
                 </style>
             </head>
@@ -313,7 +313,7 @@ export default function ReportsPage() {
                                 {chartData.map((day, i) => (
                                     <div key={i} className="flex-1 h-full flex flex-col justify-end items-center gap-2" title={formatTime(day.value)}>
                                         <div
-                                            className="rise w-full bg-gradient-to-t from-violet to-tomato rounded-t-lg transition-[height] duration-500"
+                                            className="rise w-full bg-gradient-to-t from-tomato to-sun rounded-t-lg transition-[height] duration-500"
                                             style={{
                                                 animationDelay: `${i * 0.08}s`,
                                                 height: `${Math.max((day.value / maxChartValue) * 80, 2)}%`,

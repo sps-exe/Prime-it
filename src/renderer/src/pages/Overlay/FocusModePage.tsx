@@ -120,10 +120,10 @@ export default function FocusModePage() {
         return (
             <div className="h-full overflow-y-auto relative flex flex-col items-center p-4 text-ink">
                 {Array.from({ length: 24 }, (_, i) => (
-                    <span key={i} aria-hidden className="confetti" style={{ left: `${(i * 41) % 100}%`, animationDelay: `${(i % 8) * 0.3}s`, background: ['#ff2e7e', '#ffd23f', '#b8ff5c', '#fff6e9'][i % 4] }} />
+                    <span key={i} aria-hidden className="confetti" style={{ left: `${(i * 41) % 100}%`, animationDelay: `${(i % 8) * 0.3}s`, background: ['#ff6b4a', '#ffc43d', '#a9e5bb', '#fff6e9'][i % 4] }} />
                 ))}
                 <div className="stagger relative panel !border-ink p-5 w-full max-w-sm my-auto text-center space-y-3">
-                    <h2 className="text-4xl font-bold text-violet">Well done!</h2>
+                    <h2 className="text-4xl font-bold text-sea">Well done!</h2>
                     <p className="text-mute break-words">{reward.title}</p>
                     {!isDemo && <img src={reward.gif} alt="" className="w-full max-h-48 object-cover rounded-xl mx-auto" onError={(e) => (e.currentTarget.hidden = true)} />}
                     <p className="font-bold text-leaf">{early >= 1 && reward.taken >= 60 ? `You finished ${early} min early!` : 'You finished it!'}</p>
@@ -177,9 +177,9 @@ export default function FocusModePage() {
                         <>
                             <h2 className="text-lg font-bold break-words">{title}</h2>
                             {list && !onBreak && <span className="inline-block text-sm px-2 py-0.5 rounded-full bg-ground">{list.name}</span>}
-                            <div className="flex justify-center py-1">
+                            <div className="flex justify-center py-3">
                                 <span className={`relative inline-flex rounded-full ${timerState.isRunning ? 'pulse-rings' : ''}`} style={{ '--ring': discColor } as React.CSSProperties}>
-                                <Wedge part={left} color={discColor} className="w-44 h-44 !border-4">
+                                <Wedge part={left} color={discColor} className="w-40 h-40 !border-4">
                                     {/* dial marks every 5 minutes of an hour face */}
                                     <span className="absolute inset-0 rounded-full bg-[repeating-conic-gradient(var(--color-ink)_0_1.2deg,transparent_1.2deg_30deg)] [mask:radial-gradient(closest-side,transparent_86%,black_87%)]" />
                                 </Wedge>

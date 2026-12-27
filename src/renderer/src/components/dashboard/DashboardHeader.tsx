@@ -61,7 +61,7 @@ export function DashboardHeader() {
                             <span className="flex items-center gap-1 text-tomato"><Flame className={streak ? 'w-4 h-4 mascot' : 'w-4 h-4'} />{streak} day{streak === 1 ? '' : 's'}</span>
                         </div>
                         <div className="h-2 mt-1 bg-ground rounded-full overflow-hidden">
-                            <div className="h-full w-full bg-gradient-to-r from-violet via-tomato to-sun origin-left transition-transform duration-700" style={{ transform: `scaleX(${progress / 100})` }} />
+                            <div className="h-full w-full bg-gradient-to-r from-tomato to-sun origin-left transition-transform duration-700" style={{ transform: `scaleX(${progress / 100})` }} />
                         </div>
                     </div>
                 </div>
