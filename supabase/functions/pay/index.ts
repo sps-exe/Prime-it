@@ -22,12 +22,13 @@ Deno.serve(async (req) => {
     try {
         const phone = await ask(db.from("upi_phone").select("key, last_seen").single());
 
-        // The owner's phone forwarding a bank SMS: the secret is in the address, the SMS is the body.
+        // The owner's phone forwarding a payment message: the secret is in the address, the message is the body.
         const key = new URL(req.url).searchParams.get("key");
         if (key !== null) {
             if (key !== phone.key) return reply({ error: "Wrong key" }, 401);
-            await ask(db.from("upi_phone").update({ last_seen: new Date().toISOString() }).eq("id", true));
             const credit = readCredit((await req.text()).slice(0, 2000));
+            // Automatic payment switches on only after a message that could really be read.
+            if (credit) await ask(db.from("upi_phone").update({ last_seen: new Date().toISOString() }).eq("id", true));
             const matched = credit ? await ask(db.rpc("upi_paid", { p_ref: credit.ref, p_paise: credit.paise })) : false;
             return reply({ read: credit !== null, matched });
         }

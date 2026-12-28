@@ -59,15 +59,15 @@ Two functions are `security definer` (they run with the owner's rights), so each
 
 ## Payment
 
-**Automatic UPI, with no payment company.** A UPI ID cannot tell a program that money arrived, but the bank's SMS can.
+**Automatic UPI, with no payment company.** A UPI ID cannot tell a program that money arrived, but the owner's phone can: it gets a Google Pay notification (or a bank SMS).
 
 1. The app asks the `pay` function what to pay. Each waiting buyer gets an amount nobody else has, from ₹398.01 to ₹398.99, and the QR code carries it.
 2. The buyer scans and pays with any UPI app.
-3. The owner's phone forwards the bank's "money received" SMS to the same function, at an address that holds a secret key.
-4. The function reads the amount and the 12-digit bank reference. `upi_paid` in the database turns Pro on for the buyer waiting on that amount. Each reference counts once.
+3. The owner's phone forwards the "money received" notification or SMS to the same function, at an address that holds a secret key.
+4. The function reads the amount and, from an SMS, the 12-digit bank reference. A notification has none, so one amount counts once in ten minutes. `upi_paid` in the database turns Pro on for the buyer waiting on that amount. Each reference counts once.
 5. The app asks every 5 seconds while the Pro screen is open, and once at the next start.
 
-**Setting up the phone, once.** Copy `key` from the `upi_phone` table. The address is `https://<project>.supabase.co/functions/v1/pay?key=<key>`, and the SMS text is sent to it as the body of a POST. iPhone: Shortcuts, Automation, "Message" containing "credited", run immediately, "Get Contents of URL". Android: an open-source SMS forwarder, filtered to the bank's sender. Automatic payment appears in the app after the first message arrives.
+**Setting up the phone, once.** Copy `key` from the `upi_phone` table. The address is `https://<project>.supabase.co/functions/v1/pay?key=<key>`, and the SMS text is sent to it as the body of a POST. Android with Google Pay: MacroDroid, trigger "Notification received" from Google Pay, action "HTTP request", POST the notification title and text. With bank SMS: an SMS forwarder, or on iPhone a Shortcuts automation. Automatic payment appears in the app after the first message that can be read.
 
 **Limits.** If the phone is off, nothing is confirmed until the SMS is forwarded. A buyer who changes the amount must be checked by hand. Anyone holding the key could fake a payment, so keep it private; to change it, edit the row.
 

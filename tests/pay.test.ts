@@ -16,7 +16,12 @@ test('other messages are ignored', () => {
         'A/C X1234 debited by 398.37 Ref No 612345678901, credited to SHOP',
         'You have received a collect request of Rs 398.37. Ref 612345678901',
         '612345678901 is your OTP for Rs 398.37 to be credited',
-        'Rs 398.37 credited. No reference here',
         'Hello',
     ]) assert.equal(readCredit(sms), null, sms);
+});
+
+test('Google Pay notifications have no reference, so one amount counts once in ten minutes', () => {
+    for (const note of ['Asha paid you ₹398.37', '₹398.37 received from Asha', 'Asha paid you ₹398.37 Tap to view'])
+        assert.deepEqual(readCredit(note, 1_200_000), { paise: 39837, ref: 'note-39837-2' }, note);
+    assert.equal(readCredit('You paid ₹398.37 to Asha'), null);
 });
