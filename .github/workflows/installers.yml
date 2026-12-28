@@ -34,8 +34,8 @@ jobs:
           # A repository variable (Settings > Secrets and variables > Actions > Variables) overrides them.
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://yzycunuzwevsrvbrvyiz.supabase.co' }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || 'sb_publishable_9zGF26SwQJPlS9dYXkBWYw_1RBBSqcd' }}
-          VITE_UPI_ID: ${{ vars.VITE_UPI_ID }}
-          VITE_PAYEE_NAME: ${{ vars.VITE_PAYEE_NAME }}
+          VITE_UPI_ID: ${{ vars.VITE_UPI_ID || 'sps.work29@oksbi' }}
+          VITE_PAYEE_NAME: ${{ vars.VITE_PAYEE_NAME || 'Shaurya' }}
           CSC_IDENTITY_AUTO_DISCOVERY: false
       - uses: actions/upload-artifact@v4
         with:

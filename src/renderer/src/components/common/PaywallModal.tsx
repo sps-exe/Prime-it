@@ -1,5 +1,5 @@
 import { X, Check, Loader2, CreditCard } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal } from '../ui/Modal';
 import { burst } from '../../lib/fx';
 import QRCode from 'react-qr-code';
@@ -7,7 +7,8 @@ import { useUserStore } from '../../store/useUserStore';
 import { useTaskStore } from '../../store/useTaskStore';
 import { supabase } from '../../lib/supabase';
 import { getCheckoutUrl, openCheckout } from '../../services/payment/lemonsqueezy';
-import { hasAccounts, isDemo } from '../../lib/env';
+import { askPayment, paymentStarted } from '../../services/payment/pay';
+import { hasAccounts, isDemo, openExternal } from '../../lib/env';
 
 interface PaywallModalProps {
     isOpen: boolean;
@@ -24,7 +25,52 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
     const [success, setSuccess] = useState(false);
     const user = useUserStore((state) => state.user);
 
+    // 'asking' until the server has answered; 'off' means payments are checked by hand.
+    const [auto, setAuto] = useState<'asking' | 'off' | 'ready' | 'waiting'>('asking');
+    const userId = user?.id;
+    const canPay = !isDemo && hasAccounts;
+
+    const turnOn = () => {
+        setSuccess(true);
+        burst(window.innerWidth / 2, window.innerHeight / 2, 'Pro!', 80);
+        useTaskStore.getState().setTier('lifetime');
+    };
+
+    useEffect(() => {
+        if (!isOpen || !canPay || !userId) return;
+        let open = true;
+        void askPayment(userId).then((answer) => {
+            if (!open) return;
+            if (answer?.state === 'active') turnOn();
+            else setAuto(answer?.state === 'unpaid' ? (paymentStarted(userId) ? 'waiting' : 'ready') : 'off');
+        });
+        return () => { open = false; };
+    }, [isOpen, canPay, userId]);
+
+    // The payment happens in the browser, so keep asking until it has arrived.
+    useEffect(() => {
+        if (!isOpen || auto !== 'waiting' || success || !userId) return;
+        let open = true;
+        const timer = setInterval(() => void askPayment(userId).then((answer) => {
+            if (open && answer?.state === 'active') turnOn();
+        }), 5000);
+        return () => { open = false; clearInterval(timer); };
+    }, [isOpen, auto, success, userId]);
+
     if (!isOpen) return null;
+
+    const startPaying = async () => {
+        if (!userId) return;
+        setIsLoading(true);
+        setError('');
+        const answer = await askPayment(userId, true);
+        setIsLoading(false);
+        if (answer?.state === 'active') turnOn();
+        else if (answer?.state === 'pay') {
+            openExternal(answer.url);
+            setAuto('waiting');
+        } else setError('Could not open the payment page. Are you online?');
+    };
 
     const activate = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -36,9 +82,7 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
             const { data, error } = await supabase.rpc('claim_license_key', { p_key: licenseKey.trim() });
             if (error) throw error;
             if (data !== true) return setError('That key is wrong or already used.');
-            setSuccess(true);
-            burst(window.innerWidth / 2, window.innerHeight / 2, 'Pro!', 80);
-            useTaskStore.getState().setTier('lifetime');
+            turnOn();
         } catch (e) {
             console.error('Could not claim key:', e);
             setError('Could not check the key. Are you online?');
@@ -50,7 +94,6 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
     const upiId = import.meta.env.VITE_UPI_ID;
     const payee = import.meta.env.VITE_PAYEE_NAME || 'Prime-it';
     const card = getCheckoutUrl();
-    const canPay = !isDemo && hasAccounts;
 
     return (
         <Modal label="Prime-it Pro" onClose={onClose}>
@@ -76,7 +119,18 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
                     </p>
                 ) : (
                     <>
-                        {upiId ? (
+                        {auto === 'asking' ? (
+                            <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> One moment…</p>
+                        ) : auto !== 'off' ? (
+                            <div className="space-y-2">
+                                <button className="btn btn-main w-full" disabled={isLoading} onClick={() => void startPaying()}>
+                                    {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : auto === 'waiting' ? 'Open the payment page again' : `Pay ₹${PRICE}`}
+                                </button>
+                                <p role="status" className="text-sm text-mute">
+                                    {auto === 'waiting' ? 'Waiting for your payment. Pro turns on here by itself.' : 'Ask a grown-up. Your browser opens a safe payment page, and Pro turns on by itself.'}
+                                </p>
+                            </div>
+                        ) : upiId ? (
                             <div className="flex gap-4 items-center max-[460px]:flex-col">
                                 <div className="bg-white p-2 rounded-xl shrink-0">
                                     <QRCode value={`upi://pay?pa=${upiId}&pn=${encodeURIComponent(payee)}&am=${PRICE}&cu=INR`} size={132} />
@@ -101,7 +155,7 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
                                 <input className="field w-full mt-1 font-mono tracking-wider" placeholder="PRO-XXXX-XXXX" value={licenseKey} onChange={(e) => setLicenseKey(e.target.value)} />
                             </label>
                             {error && <p role="alert" className="text-sm text-tomato">{error}</p>}
-                            <button className="btn btn-main w-full" disabled={isLoading || !licenseKey.trim()}>
+                            <button className={`btn w-full ${auto === 'off' ? 'btn-main' : ''}`} disabled={isLoading || !licenseKey.trim()}>
                                 {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Check className="w-4 h-4" /> Turn on Pro</>}
                             </button>
                         </form>
