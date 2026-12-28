@@ -130,6 +130,8 @@
             .to(p.previousElementSibling.querySelector('.wrap'), { scale: .9, y: -60, duration: 1, ease: 'power1.inOut' }, '<');
     });
     story.to({}, { duration: .4 });
+    // The section is pinned, so a jump from below would land on the last step: go to its start.
+    $$('a[href="#how"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: story.scrollTrigger.start, behavior: 'smooth' }); }));
     // The first picture arrives as the section scrolls in.
     gsap.fromTo(panels[0].querySelector('.shot'), { y: 160, rotation: -5, scale: .88 }, { y: 0, rotation: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: '.how', start: 'top bottom', end: 'top top', scrub: .5 } });
 

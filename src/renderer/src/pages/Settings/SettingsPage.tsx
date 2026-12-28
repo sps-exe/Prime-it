@@ -1,3 +1,4 @@
+import { version } from '../../../../../package.json';
 
 import { useState, useEffect } from 'react';
 import { useUserStore } from '../../store/useUserStore';
@@ -194,7 +195,7 @@ export default function SettingsPage() {
             </section>
 
             <div className="text-center text-sm text-mute">
-                v1.1.0
+                v{version}
             </div>
 
             <PaywallModal

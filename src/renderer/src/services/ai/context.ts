@@ -24,7 +24,7 @@ export function gatherUserContext(): string {
 
     return `
 User Context:
-- Current Streak: ${streak} days
+- Current Streak: ${streak} ${streak === 1 ? 'day' : 'days'}
 - Focus Time Today: ${Math.round(focusTimeToday / 60)} minutes
 - Tasks Completed Today: ${doneTasks.length}
 - Tasks Remaining Today: ${pendingTasks.length}

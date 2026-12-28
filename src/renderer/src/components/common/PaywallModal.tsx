@@ -33,7 +33,7 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
         setError('');
         try {
             // The server checks who is asking; the app cannot read the keys.
-            const { data, error } = await supabase.rpc('claim_license_key', { p_key: licenseKey.trim() });
+            const { data, error } = await supabase.rpc('claim_license_key', { p_key: licenseKey.replace(/\s/g, '').toUpperCase() });
             if (error) throw error;
             if (data !== true) return setError('That key is wrong or already used.');
             setSuccess(true);
@@ -67,7 +67,7 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
                     <button onClick={onClose} className="btn"><X className="w-4 h-4" /> Close</button>
                 </div>
                 <ul className="space-y-1">
-                    {['AI Coach (with your own free Google Gemini key)', 'Reports for all your history (free: last 7 days)', 'Cloud sync and backup'].map((f) => (
+                    {['AI Coach (with your own free Google Gemini key)', 'Reports for 30 days, a year and all time (free: last 7 days)', 'Cloud sync and backup'].map((f) => (
                         <li key={f} className="flex gap-2"><Check className="w-5 h-5 shrink-0 text-leaf" />{f}</li>
                     ))}
                 </ul>

@@ -69,7 +69,8 @@ export function rollover(tasks: Task[], now = Date.now()): Task[] {
         const due = task.scheduledDate !== undefined ? startOfDay(task.scheduledDate) : undefined;
         const since = Math.max(task.columnSince ?? task.createdAt, due ?? 0);
         let to: ColumnId = task.columnId;
-        if (due === today) to = 'today';
+        // A date that passed while the app was closed still brings the task in, once.
+        if (due !== undefined && (due === today || (due < today && (task.columnSince ?? task.createdAt) < due))) to = 'today';
         else if (to === 'today' && since < today) to = 'this-week';
         else if (to === 'this-week' && since < weekAgo) to = 'backlog';
         return to === task.columnId ? task : { ...task, columnId: to, columnSince: now, updatedAt: now };

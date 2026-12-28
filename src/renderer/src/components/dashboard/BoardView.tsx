@@ -14,7 +14,7 @@ import { daysBefore, parseMinutes, startOfDay } from '../../lib/logic';
 import { startOn } from '../../lib/prime';
 import { COLUMNS } from './columns';
 import {
-    DndContext, DragOverlay, closestCorners, KeyboardSensor, PointerSensor, useSensor, useSensors,
+    DndContext, DragOverlay, closestCorners, pointerWithin, KeyboardSensor, PointerSensor, useSensor, useSensors,
     useDroppable, useDndContext, DragStartEvent, DragEndEvent,
 } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
@@ -77,7 +77,7 @@ export function BoardView({ listId, onBack }: BoardViewProps) {
     const dragged = tasks.find((t) => t.id === activeId);
 
     return (
-        <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={(e: DragStartEvent) => setActiveId(e.active.id as string)} onDragEnd={handleDragEnd}>
+        <DndContext sensors={sensors} collisionDetection={(a) => { const hit = pointerWithin(a); return hit.length ? hit : closestCorners(a); }} onDragStart={(e: DragStartEvent) => setActiveId(e.active.id as string)} onDragEnd={handleDragEnd}>
             <div className="h-full w-full flex flex-col gap-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-3 min-w-0">
