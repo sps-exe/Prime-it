@@ -59,7 +59,16 @@ Two functions are `security definer` (they run with the owner's rights), so each
 
 ## Payment
 
-**UPI (checked by hand).** The Pro screen shows a UPI QR code with the price (₹399). The buyer pays, emails a screenshot to the support address, the owner checks the payment, adds a key in the Supabase SQL editor (`insert into public.license_keys (key) values ('...');`) and emails it. The buyer types it in and the app calls `claim_license_key`. The app has no key generator and never learns by itself whether money arrived.
+**Automatic (Razorpay).** Used when the server has the secrets `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. The code is `supabase/functions/pay`.
+
+1. The app calls the `pay` function with the user's sign-in token. The function reads the user id from that token, so nobody can pay or ask in another name.
+2. It looks in Razorpay for this user's payment link, or makes one. The price is fixed on the server.
+3. The browser opens Razorpay's page. The app asks again every 5 seconds while the Pro screen is open, and once at the next start.
+4. When Razorpay itself says the full amount was paid, the function writes the lifetime plan. The app's word is never trusted.
+
+After a refund, set that person's `subscriptions.status` to `revoked`; the same payment then cannot turn Pro on again.
+
+**UPI (checked by hand).** The fallback without those secrets, because a personal UPI ID cannot tell a program that money arrived. The Pro screen shows a UPI QR code with the price (₹399). The buyer pays, emails a screenshot to the support address, the owner checks the payment, adds a key in the Supabase SQL editor (`insert into public.license_keys (key) values ('...');`) and emails it. The buyer types it in and the app calls `claim_license_key`. The app has no key generator.
 
 **Card (LemonSqueezy), optional.** The "Pay by card" button appears only when the build has `VITE_LEMONSQUEEZY_MONTHLY_URL` or `..._YEARLY_URL`. **The installer workflow sets neither, so released installers do not show it.** The flow, if set up:
 
@@ -105,7 +114,7 @@ Known limit: the same task finished on two offline devices counts twice.
 ## What is not tested
 
 - Screens have no automated tests beyond the desktop smoke test's main path. Animations have none.
-- A real payment (UPI or card), the deployed webhook (only its decision function, `event.ts`, is tested) and a real Gemini reply.
+- A real payment (Razorpay, UPI or card), the deployed webhook (only its decision function, `event.ts`, is tested) and a real Gemini reply.
 - Sync against the live database with two real computers (the merge rules are tested).
 - Installing the update on a real machine. Installers are unsigned, and macOS auto-update needs signing.
 - Voice typing, which depends on the system.

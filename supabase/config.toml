@@ -1,3 +1,7 @@
 # LemonSqueezy sends no Supabase token; the function checks its signature itself.
 [functions.lemonsqueezy-webhook]
 verify_jwt = false
+
+# The app's own sign-in token is checked inside the function.
+[functions.pay]
+verify_jwt = false
