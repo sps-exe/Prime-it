@@ -7,8 +7,8 @@ import { useUserStore } from '../../store/useUserStore';
 import { useTaskStore } from '../../store/useTaskStore';
 import { supabase } from '../../lib/supabase';
 import { getCheckoutUrl, openCheckout } from '../../services/payment/lemonsqueezy';
-import { askPayment, paymentStarted } from '../../services/payment/pay';
-import { hasAccounts, isDemo, openExternal } from '../../lib/env';
+import { askPayment } from '../../services/payment/pay';
+import { hasAccounts, isDemo } from '../../lib/env';
 
 interface PaywallModalProps {
     isOpen: boolean;
@@ -25,8 +25,8 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
     const [success, setSuccess] = useState(false);
     const user = useUserStore((state) => state.user);
 
-    // 'asking' until the server has answered; 'off' means payments are checked by hand.
-    const [auto, setAuto] = useState<'asking' | 'off' | 'ready' | 'waiting'>('asking');
+    // 'asking' until the server has answered; 'off' means payments are checked by hand; a number is the paise to pay.
+    const [auto, setAuto] = useState<'asking' | 'off' | number>('asking');
     const userId = user?.id;
     const canPay = !isDemo && hasAccounts;
 
@@ -42,14 +42,14 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
         void askPayment(userId).then((answer) => {
             if (!open) return;
             if (answer?.state === 'active') turnOn();
-            else setAuto(answer?.state === 'unpaid' ? (paymentStarted(userId) ? 'waiting' : 'ready') : 'off');
+            else setAuto(answer?.state === 'pay' ? answer.paise : 'off');
         });
         return () => { open = false; };
     }, [isOpen, canPay, userId]);
 
     // The payment happens in the browser, so keep asking until it has arrived.
     useEffect(() => {
-        if (!isOpen || auto !== 'waiting' || success || !userId) return;
+        if (!isOpen || typeof auto !== 'number' || success || !userId) return;
         let open = true;
         const timer = setInterval(() => void askPayment(userId).then((answer) => {
             if (open && answer?.state === 'active') turnOn();
@@ -58,19 +58,6 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
     }, [isOpen, auto, success, userId]);
 
     if (!isOpen) return null;
-
-    const startPaying = async () => {
-        if (!userId) return;
-        setIsLoading(true);
-        setError('');
-        const answer = await askPayment(userId, true);
-        setIsLoading(false);
-        if (answer?.state === 'active') turnOn();
-        else if (answer?.state === 'pay') {
-            openExternal(answer.url);
-            setAuto('waiting');
-        } else setError('Could not open the payment page. Are you online?');
-    };
 
     const activate = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -121,14 +108,17 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
                     <>
                         {auto === 'asking' ? (
                             <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> One moment…</p>
-                        ) : auto !== 'off' ? (
-                            <div className="space-y-2">
-                                <button className="btn btn-main w-full" disabled={isLoading} onClick={() => void startPaying()}>
-                                    {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : auto === 'waiting' ? 'Open the payment page again' : `Pay ₹${PRICE}`}
-                                </button>
-                                <p role="status" className="text-sm text-mute">
-                                    {auto === 'waiting' ? 'Waiting for your payment. Pro turns on here by itself.' : 'Ask a grown-up. Your browser opens a safe payment page, and Pro turns on by itself.'}
-                                </p>
+                        ) : typeof auto === 'number' && upiId ? (
+                            <div className="flex gap-4 items-center max-[460px]:flex-col">
+                                <div className="bg-white p-2 rounded-xl shrink-0">
+                                    <QRCode value={`upi://pay?pa=${upiId}&pn=${encodeURIComponent(payee)}&am=${(auto / 100).toFixed(2)}&cu=INR`} size={132} />
+                                </div>
+                                <div className="text-sm space-y-2">
+                                    <p>Grown-up: scan and pay exactly</p>
+                                    <p className="text-2xl font-bold">₹{(auto / 100).toFixed(2)}</p>
+                                    <p role="status" className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin shrink-0" /> Waiting. Pro turns on by itself.</p>
+                                    <p className="text-mute">Paid and nothing after a few minutes? Email <span className="font-bold select-all break-all">{SUPPORT}</span>.</p>
+                                </div>
                             </div>
                         ) : upiId ? (
                             <div className="flex gap-4 items-center max-[460px]:flex-col">

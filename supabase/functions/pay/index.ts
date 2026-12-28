@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2"
-import { AMOUNT, pay, type Link } from "./pay.ts"
+import { readCredit } from "./pay.ts"
 
 const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "")
 
@@ -10,48 +10,37 @@ const headers = {
 };
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers });
 
-async function razorpay(path: string, body?: unknown) {
-    const res = await fetch(`https://api.razorpay.com/v1/payment_links${path}`, {
-        method: body ? "POST" : "GET",
-        headers: {
-            "Authorization": "Basic " + btoa(`${Deno.env.get("RAZORPAY_KEY_ID")}:${Deno.env.get("RAZORPAY_KEY_SECRET")}`),
-            "Content-Type": "application/json",
-        },
-        body: body ? JSON.stringify(body) : undefined,
-    });
-    if (!res.ok) throw new Error(`Razorpay answered ${res.status}: ${await res.text()}`);
-    return await res.json();
+async function ask<T>(query: PromiseLike<{ data: T; error: unknown }>): Promise<T> {
+    const { data, error } = await query;
+    if (error) throw error;
+    return data;
 }
 
 Deno.serve(async (req) => {
     if (req.method === "OPTIONS") return new Response(null, { headers });
     if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
     try {
+        const phone = await ask(db.from("upi_phone").select("key, last_seen").single());
+
+        // The owner's phone forwarding a bank SMS: the secret is in the address, the SMS is the body.
+        const key = new URL(req.url).searchParams.get("key");
+        if (key !== null) {
+            if (key !== phone.key) return reply({ error: "Wrong key" }, 401);
+            await ask(db.from("upi_phone").update({ last_seen: new Date().toISOString() }).eq("id", true));
+            const credit = readCredit((await req.text()).slice(0, 2000));
+            const matched = credit ? await ask(db.rpc("upi_paid", { p_ref: credit.ref, p_paise: credit.paise })) : false;
+            return reply({ read: credit !== null, matched });
+        }
+
         // The buyer is whoever the token belongs to, never a name sent by the app.
         const token = (req.headers.get("authorization") ?? "").replace(/^Bearer /i, "");
         const { data: { user } } = await db.auth.getUser(token);
         if (!user) return reply({ error: "Sign in first" }, 401);
-        if (!Deno.env.get("RAZORPAY_KEY_ID") || !Deno.env.get("RAZORPAY_KEY_SECRET")) return reply({ state: "off" });
-
-        const { check } = await req.json().catch(() => ({}));
-        return reply(await pay(user.id, check === true, {
-            find: async (reference) => (await razorpay(`?reference_id=${encodeURIComponent(reference)}`)).payment_links as Link[],
-            create: (reference) => razorpay("", {
-                amount: AMOUNT, currency: "INR", reference_id: reference,
-                description: "Prime-it Pro, paid once", notes: { user_id: user.id },
-            }),
-            plan: async () => {
-                const { data, error } = await db.from("subscriptions").select("status, variant_id, order_id").eq("id", user.id).maybeSingle();
-                if (error) throw error;
-                return data;
-            },
-            givePro: async (reference) => {
-                const { error } = await db.from("subscriptions").upsert({
-                    id: user.id, status: "active", variant_id: "lifetime_license", order_id: reference, renews_at: null, updated_at: new Date().toISOString(),
-                });
-                if (error) throw error;
-            },
-        }));
+        const plan = await ask(db.from("subscriptions").select("status, variant_id").eq("id", user.id).maybeSingle());
+        if (plan?.status === "active" && plan.variant_id === "lifetime_license") return reply({ state: "active" });
+        // Until a phone has sent its first message, nothing could confirm a payment.
+        if (!phone.last_seen) return reply({ state: "off" });
+        return reply({ state: "pay", paise: await ask(db.rpc("upi_order", { p_user: user.id })) });
     } catch (error) {
         console.error(error);
         return reply({ error: "Payment check failed" }, 500);
