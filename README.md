@@ -18,7 +18,7 @@
 - Lists with a board: Later, This Week, Today, Done. Notes, small steps, due dates, voice typing where the system allows it.
 - Timer as a side panel or tiny window, breaks, points, levels, streaks, activity map, reports with PDF.
 - Backup file you can save and load.
-- Pro (₹399 once: pay with any UPI app and it turns on by itself when the bank's SMS arrives, or with a key sent by hand): AI coach with your own Google Gemini key, reports for all history, cloud sync.
+- Pro (₹399 once, UPI, key sent by hand): AI coach with your own Google Gemini key, reports for all history, cloud sync.
 - Motion that follows what you do: cards fly between columns, finishing throws confetti, levelling up fills the screen. All of it is switched off by the system's "reduce motion" setting.
 
 ## Run it

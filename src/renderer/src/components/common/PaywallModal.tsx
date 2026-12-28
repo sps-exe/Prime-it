@@ -1,5 +1,5 @@
-import { X, Check, Loader2, CreditCard } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { X, Check, Loader2, CreditCard, Mail } from 'lucide-react';
+import { useState } from 'react';
 import { Modal } from '../ui/Modal';
 import { burst } from '../../lib/fx';
 import QRCode from 'react-qr-code';
@@ -7,8 +7,7 @@ import { useUserStore } from '../../store/useUserStore';
 import { useTaskStore } from '../../store/useTaskStore';
 import { supabase } from '../../lib/supabase';
 import { getCheckoutUrl, openCheckout } from '../../services/payment/lemonsqueezy';
-import { askPayment } from '../../services/payment/pay';
-import { hasAccounts, isDemo } from '../../lib/env';
+import { hasAccounts, isDemo, openExternal } from '../../lib/env';
 
 interface PaywallModalProps {
     isOpen: boolean;
@@ -25,38 +24,6 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
     const [success, setSuccess] = useState(false);
     const user = useUserStore((state) => state.user);
 
-    // 'asking' until the server has answered; 'off' means payments are checked by hand; a number is the paise to pay.
-    const [auto, setAuto] = useState<'asking' | 'off' | number>('asking');
-    const userId = user?.id;
-    const canPay = !isDemo && hasAccounts;
-
-    const turnOn = () => {
-        setSuccess(true);
-        burst(window.innerWidth / 2, window.innerHeight / 2, 'Pro!', 80);
-        useTaskStore.getState().setTier('lifetime');
-    };
-
-    useEffect(() => {
-        if (!isOpen || !canPay || !userId) return;
-        let open = true;
-        void askPayment(userId).then((answer) => {
-            if (!open) return;
-            if (answer?.state === 'active') turnOn();
-            else setAuto(answer?.state === 'pay' ? answer.paise : 'off');
-        });
-        return () => { open = false; };
-    }, [isOpen, canPay, userId]);
-
-    // The payment happens in the browser, so keep asking until it has arrived.
-    useEffect(() => {
-        if (!isOpen || typeof auto !== 'number' || success || !userId) return;
-        let open = true;
-        const timer = setInterval(() => void askPayment(userId).then((answer) => {
-            if (open && answer?.state === 'active') turnOn();
-        }), 5000);
-        return () => { open = false; clearInterval(timer); };
-    }, [isOpen, auto, success, userId]);
-
     if (!isOpen) return null;
 
     const activate = async (e: React.FormEvent) => {
@@ -69,7 +36,9 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
             const { data, error } = await supabase.rpc('claim_license_key', { p_key: licenseKey.trim() });
             if (error) throw error;
             if (data !== true) return setError('That key is wrong or already used.');
-            turnOn();
+            setSuccess(true);
+            burst(window.innerWidth / 2, window.innerHeight / 2, 'Pro!', 80);
+            useTaskStore.getState().setTier('lifetime');
         } catch (e) {
             console.error('Could not claim key:', e);
             setError('Could not check the key. Are you online?');
@@ -81,6 +50,11 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
     const upiId = import.meta.env.VITE_UPI_ID;
     const payee = import.meta.env.VITE_PAYEE_NAME || 'Prime-it';
     const card = getCheckoutUrl();
+    const canPay = !isDemo && hasAccounts;
+    const mail = `mailto:${SUPPORT}?subject=${encodeURIComponent('Prime-it Pro payment')}&body=${encodeURIComponent(`I paid ₹${PRICE}. My account is ${user?.email}.\n\nThe screenshot of the payment is attached.`)}`;
+    const step = (n: number, title: string) => (
+        <h3 className="flex items-center gap-2 font-bold"><span className="grid w-8 h-8 shrink-0 place-items-center rounded-full bg-ink text-white">{n}</span>{title}</h3>
+    );
 
     return (
         <Modal label="Prime-it Pro" onClose={onClose}>
@@ -106,46 +80,34 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
                     </p>
                 ) : (
                     <>
-                        {auto === 'asking' ? (
-                            <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> One moment…</p>
-                        ) : typeof auto === 'number' && upiId ? (
-                            <div className="flex gap-4 items-center max-[460px]:flex-col">
-                                <div className="bg-white p-2 rounded-xl shrink-0">
-                                    <QRCode value={`upi://pay?pa=${upiId}&pn=${encodeURIComponent(payee)}&am=${(auto / 100).toFixed(2)}&cu=INR`} size={132} />
+                        <div className="space-y-2">
+                            {step(1, `Scan and pay ₹${PRICE} (ask a grown-up)`)}
+                            {upiId ? (
+                                <div className="mx-auto w-fit rounded-xl border-2 border-ink bg-white p-3">
+                                    <QRCode value={`upi://pay?pa=${upiId}&pn=${encodeURIComponent(payee)}&am=${PRICE}&cu=INR`} size={150} />
                                 </div>
-                                <div className="text-sm space-y-2">
-                                    <p>Grown-up: scan and pay exactly</p>
-                                    <p className="text-2xl font-bold">₹{(auto / 100).toFixed(2)}</p>
-                                    <p role="status" className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin shrink-0" /> Waiting. Pro turns on by itself.</p>
-                                    <p className="text-mute">Paid and nothing after a few minutes? Email <span className="font-bold select-all break-all">{SUPPORT}</span>.</p>
-                                </div>
-                            </div>
-                        ) : upiId ? (
-                            <div className="flex gap-4 items-center max-[460px]:flex-col">
-                                <div className="bg-white p-2 rounded-xl shrink-0">
-                                    <QRCode value={`upi://pay?pa=${upiId}&pn=${encodeURIComponent(payee)}&am=${PRICE}&cu=INR`} size={132} />
-                                </div>
-                                <ol className="list-decimal list-inside text-sm space-y-1">
-                                    <li>Grown-up: scan and pay ₹{PRICE} with any UPI app.</li>
-                                    <li>Email a screenshot of the payment to <span className="font-bold select-all break-all">{SUPPORT}</span> from {user?.email}.</li>
-                                    <li>We check it by hand and email you a key.</li>
-                                </ol>
-                            </div>
-                        ) : (
-                            <p className="rounded-xl bg-ground p-3 text-sm">UPI payment is not set up in this copy. Ask <span className="font-bold select-all">{SUPPORT}</span> for a key.</p>
-                        )}
+                            ) : (
+                                <p className="rounded-xl bg-ground p-3 text-sm">This copy has no payment code. Write to us and we will tell you how to pay.</p>
+                            )}
+                        </div>
+                        <div className="space-y-2">
+                            {step(2, 'Send us a picture of the payment')}
+                            <button type="button" className="btn btn-main w-full" onClick={() => openExternal(mail)}><Mail className="w-4 h-4" /> Write the email</button>
+                            <p className="text-sm text-mute">Add the screenshot and press send. No email app? Write to <span className="font-bold select-all break-all">{SUPPORT}</span> from {user?.email}.</p>
+                        </div>
                         {card && (
                             <button className="btn w-full" onClick={() => void openCheckout({ checkoutUrl: card, userEmail: user?.email, userId: user?.id })}>
                                 <CreditCard className="w-4 h-4" /> Pay by card (opens your browser)
                             </button>
                         )}
                         <form onSubmit={activate} className="space-y-2">
+                            {step(3, 'We email you a key. Type it here.')}
                             <label className="block text-sm font-bold">
-                                Have a key?
-                                <input className="field w-full mt-1 font-mono tracking-wider" placeholder="PRO-XXXX-XXXX" value={licenseKey} onChange={(e) => setLicenseKey(e.target.value)} />
+                                Your key
+                                <input className="field w-full mt-1 font-mono tracking-wider" placeholder="PRO-XXXX-XXXX-XXXX" value={licenseKey} onChange={(e) => setLicenseKey(e.target.value)} />
                             </label>
                             {error && <p role="alert" className="text-sm text-tomato">{error}</p>}
-                            <button className={`btn w-full ${auto === 'off' ? 'btn-main' : ''}`} disabled={isLoading || !licenseKey.trim()}>
+                            <button className="btn btn-main w-full" disabled={isLoading || !licenseKey.trim()}>
                                 {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Check className="w-4 h-4" /> Turn on Pro</>}
                             </button>
                         </form>

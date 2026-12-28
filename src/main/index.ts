@@ -15,7 +15,7 @@ const PUBLIC = DEV_URL ? path.join(APP_ROOT, 'public') : RENDERER_DIST
 let win: BrowserWindow | null = null
 
 const openWeb = (url: string) => {
-  if (/^https:\/\//i.test(url)) void shell.openExternal(url)
+  if (/^(https:\/\/|mailto:)/i.test(url)) void shell.openExternal(url)
 }
 
 ipcMain.handle('open-external', (_, url: string) => openWeb(String(url)))
