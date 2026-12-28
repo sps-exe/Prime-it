@@ -2,6 +2,6 @@
 [functions.lemonsqueezy-webhook]
 verify_jwt = false
 
-# The app's own sign-in token is checked inside the function.
+# The buyer's sign-in token, or the phone's secret key, is checked inside the function.
 [functions.pay]
 verify_jwt = false

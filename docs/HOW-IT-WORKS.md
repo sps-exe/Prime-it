@@ -59,16 +59,19 @@ Two functions are `security definer` (they run with the owner's rights), so each
 
 ## Payment
 
-**Automatic (Razorpay).** Used when the server has the secrets `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. The code is `supabase/functions/pay`.
+**Automatic UPI, with no payment company.** A UPI ID cannot tell a program that money arrived, but the bank's SMS can.
 
-1. The app calls the `pay` function with the user's sign-in token. The function reads the user id from that token, so nobody can pay or ask in another name.
-2. It looks in Razorpay for this user's payment link, or makes one. The price is fixed on the server.
-3. The browser opens Razorpay's page. The app asks again every 5 seconds while the Pro screen is open, and once at the next start.
-4. When Razorpay itself says the full amount was paid, the function writes the lifetime plan. The app's word is never trusted.
+1. The app asks the `pay` function what to pay. Each waiting buyer gets an amount nobody else has, from ₹398.01 to ₹398.99, and the QR code carries it.
+2. The buyer scans and pays with any UPI app.
+3. The owner's phone forwards the bank's "money received" SMS to the same function, at an address that holds a secret key.
+4. The function reads the amount and the 12-digit bank reference. `upi_paid` in the database turns Pro on for the buyer waiting on that amount. Each reference counts once.
+5. The app asks every 5 seconds while the Pro screen is open, and once at the next start.
 
-After a refund, set that person's `subscriptions.status` to `revoked`; the same payment then cannot turn Pro on again.
+**Setting up the phone, once.** Copy `key` from the `upi_phone` table. The address is `https://<project>.supabase.co/functions/v1/pay?key=<key>`, and the SMS text is sent to it as the body of a POST. iPhone: Shortcuts, Automation, "Message" containing "credited", run immediately, "Get Contents of URL". Android: an open-source SMS forwarder, filtered to the bank's sender. Automatic payment appears in the app after the first message arrives.
 
-**UPI (checked by hand).** The fallback without those secrets, because a personal UPI ID cannot tell a program that money arrived. The Pro screen shows a UPI QR code with the price (₹399). The buyer pays, emails a screenshot to the support address, the owner checks the payment, adds a key in the Supabase SQL editor (`insert into public.license_keys (key) values ('...');`) and emails it. The buyer types it in and the app calls `claim_license_key`. The app has no key generator.
+**Limits.** If the phone is off, nothing is confirmed until the SMS is forwarded. A buyer who changes the amount must be checked by hand. Anyone holding the key could fake a payment, so keep it private; to change it, edit the row.
+
+**UPI (checked by hand).** The fallback until a phone is set up. The Pro screen shows a UPI QR code with the price (₹399). The buyer pays, emails a screenshot to the support address, the owner checks the payment, adds a key in the Supabase SQL editor (`insert into public.license_keys (key) values ('...');`) and emails it. The buyer types it in and the app calls `claim_license_key`. The app has no key generator.
 
 **Card (LemonSqueezy), optional.** The "Pay by card" button appears only when the build has `VITE_LEMONSQUEEZY_MONTHLY_URL` or `..._YEARLY_URL`. **The installer workflow sets neither, so released installers do not show it.** The flow, if set up:
 
@@ -114,7 +117,7 @@ Known limit: the same task finished on two offline devices counts twice.
 ## What is not tested
 
 - Screens have no automated tests beyond the desktop smoke test's main path. Animations have none.
-- A real payment (Razorpay, UPI or card), the deployed webhook (only its decision function, `event.ts`, is tested) and a real Gemini reply.
+- A real payment, and a real bank SMS reaching the server, the deployed webhook (only its decision function, `event.ts`, is tested) and a real Gemini reply.
 - Sync against the live database with two real computers (the merge rules are tested).
 - Installing the update on a real machine. Installers are unsigned, and macOS auto-update needs signing.
 - Voice typing, which depends on the system.
