@@ -1,3 +1,4 @@
+import { version } from '../../../../../package.json';
 
 import { useState, useEffect } from 'react';
 import { useUserStore } from '../../store/useUserStore';
@@ -84,9 +85,9 @@ export default function SettingsPage() {
                         <div className="w-16 h-16 shrink-0 rounded-full bg-sun border-2 border-ink flex items-center justify-center text-2xl font-bold">
                             {(user?.user_metadata?.first_name || user?.email || '?')[0].toUpperCase()}
                         </div>
-                        <div>
+                        <div className="min-w-0">
                             <div className="font-bold text-lg">{user?.user_metadata?.first_name || 'User'}</div>
-                            <div className="text-mute text-sm">{user?.email}</div>
+                            <div className="text-mute text-sm break-all">{user?.email}</div>
                             <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-ground text-sm font-medium">
                                 {isPremium() ? (
                                     <>
@@ -194,7 +195,7 @@ export default function SettingsPage() {
             </section>
 
             <div className="text-center text-sm text-mute">
-                v1.1.0
+                v{version}
             </div>
 
             <PaywallModal

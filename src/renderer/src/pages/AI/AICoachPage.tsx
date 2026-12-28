@@ -75,7 +75,7 @@ export default function AICoachPage() {
                 role: 'system',
                 content: `You are an expert productivity coach named 'Prime'.
                 ${context}
-                Keep responses under 3 sentences unless asked for a detailed plan. Use plain words.`
+                Keep responses under 3 sentences unless asked for a detailed plan. Use plain words. No markdown: no stars or headings.`
             };
 
             const history = messages.slice(1).map(m => ({ role: m.role, content: m.content }));
@@ -95,7 +95,7 @@ export default function AICoachPage() {
                 setMessages(prev => [...prev, { role: 'assistant', content: "Invalid API key. Please check your key and try again." }]);
                 setShowKeyInput(true);
             } else {
-                setMessages(prev => [...prev, { role: 'assistant', content: `${error?.message || 'Something went wrong'}. Please try again.` }]);
+                setMessages(prev => [...prev, { role: 'assistant', content: 'I could not reach Google just now. Check your internet and your key, then try again.' }]);
             }
         } finally {
             setIsLoading(false);
@@ -148,7 +148,7 @@ export default function AICoachPage() {
                             </div>
                         )}
                         <div
-                            className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${msg.role === 'user'
+                            className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap break-words ${msg.role === 'user'
                                 ? 'bg-ink text-white rounded-tr-none'
                                 : 'bg-ground rounded-tl-none'
                                 }`}
@@ -180,7 +180,7 @@ export default function AICoachPage() {
             <div className="p-4 border-t-2 border-line">
                 {/* Quick Prompts */}
                 {messages.length < 3 && (
-                    <div className="flex gap-2 mb-4 overflow-x-auto pb-2 scrollbar-hide">
+                    <div className="flex flex-wrap gap-2 mb-4 pb-2">
                         {QuickPrompts.map((qp, i) => (
                             <button
                                 key={i}

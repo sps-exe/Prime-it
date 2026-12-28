@@ -76,7 +76,7 @@ button:disabled { cursor: not-allowed; }
   .drag { -webkit-app-region: drag; }
 }
 
-.confetti { position: absolute; top: -12px; width: 8px; height: 14px; animation: fall 2.4s linear infinite; }
+.confetti { position: absolute; top: -16px; width: 8px; height: 14px; animation: fall 2.4s linear infinite; }
 @keyframes fall { to { transform: translateY(105vh) rotate(540deg); } }
 /* Motion. Everything starts from "backwards" so nothing stays transformed afterwards. */
 .enter { animation: enter 0.45s cubic-bezier(.2, 1.3, .4, 1) backwards; }

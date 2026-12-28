@@ -1,12 +1,18 @@
 import { ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
 import { useTaskStore } from '../../store/useTaskStore';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 export function HeatMap() {
     const dailyFocusHistory = useTaskStore((state) => state.dailyFocusHistory);
     const visits = useTaskStore((state) => state.visits);
     const [viewMode, setViewMode] = useState<'year' | 'month'>('year');
     const [currentDate, setCurrentDate] = useState(new Date());
+    // The newest weeks are on the right: show them first when the chart is wider than its card.
+    const scroller = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const box = scroller.current;
+        if (box) box.scrollLeft = currentDate.getFullYear() === new Date().getFullYear() ? box.scrollWidth : 0;
+    }, [viewMode, currentDate]);
 
     // Generate data
     const {
@@ -205,7 +211,7 @@ export function HeatMap() {
             </div>
 
             {/* Grid Container */}
-            <div className="relative z-10 w-full overflow-x-auto pb-2 scrollbar-hide">
+            <div ref={scroller} className="relative z-10 w-full overflow-x-auto pb-2">
                 <div className={`${viewMode === 'year' ? 'min-w-max' : 'w-full'}`}>
                     {/* Header Labels */}
                     {viewMode === 'year' && (

@@ -95,3 +95,11 @@ test('webhook: orders, other products and cancelled subscriptions', () => {
     const cancelled = change('subscription_cancelled', { attributes: { variant_id: 5, status: 'cancelled' } }, ['5']);
     assert.equal(cancelled.kind === 'update' && cancelled.row.status, 'active');
 });
+
+test('a task whose date passed while the app was closed comes to Today once', () => {
+    const day = 86_400_000, now = new Date(2026, 11, 29, 12).getTime();
+    const late = { id: '1', title: 'x', listId: 'default-1', columnId: 'backlog' as const, createdAt: now - 9 * day, columnSince: now - 5 * day, scheduledDate: now - 2 * day };
+    const once = rollover([late as never], now)[0];
+    assert.equal(once.columnId, 'today');
+    assert.equal(rollover([once], now + day)[0].columnId, 'this-week');
+});

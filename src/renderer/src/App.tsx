@@ -16,7 +16,6 @@ import { useUserStore } from './store/useUserStore';
 import { useTaskStore } from './store/useTaskStore';
 import { supabase } from './lib/supabase';
 import { verifySubscription } from './services/payment/lemonsqueezy';
-import { askPayment, paymentStarted } from './services/payment/pay';
 import { UpdateNotification } from './components/UpdateNotification';
 import { Notices } from './components/Notices';
 import { Celebrate } from './components/Celebrate';
@@ -31,8 +30,7 @@ async function openAccount(user: User) {
     useTaskStore.getState().switchOwner(user.id);
     useTaskStore.getState().markVisit();
     useTaskStore.getState().rolloverTasks();
-    let tier = await verifySubscription(user.id);
-    if (tier === 'free' && paymentStarted(user.id) && (await askPayment(user.id))?.state === 'active') tier = 'lifetime';
+    const tier = await verifySubscription(user.id);
     if (!tier || useTaskStore.getState().ownerId !== user.id) return;
     useUserStore.getState().setProfile({ email: user.email ?? '', tier });
     useTaskStore.getState().setTier(tier);

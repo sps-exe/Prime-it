@@ -12,16 +12,16 @@ interface CreateListModalProps {
 }
 
 const COLORS = [
-    { id: 'gradient', value: 'bg-gradient-to-tr from-pink-400 to-blue-500' },
     { id: 'blue', value: 'bg-blue-500' },
     { id: 'lime', value: 'bg-lime-400' },
-    { id: 'purple', value: 'bg-purple-500' },
     { id: 'teal', value: 'bg-teal-400' },
     { id: 'yellow', value: 'bg-yellow-400' },
     { id: 'black', value: 'bg-gray-900' },
     { id: 'red', value: 'bg-red-500' },
     { id: 'orange', value: 'bg-orange-500' },
 ];
+
+const TEAL = COLORS.find((c) => c.id === 'teal')!;
 
 const shrink = async (file: File) => {
     const image = await createImageBitmap(file);
@@ -34,14 +34,14 @@ const shrink = async (file: File) => {
 
 export function CreateListModal({ isOpen, onClose, onConfirm, listToEdit }: CreateListModalProps) {
     const [title, setTitle] = useState('');
-    const [selectedColor, setSelectedColor] = useState(COLORS[3]); // Default Purple
+    const [selectedColor, setSelectedColor] = useState(TEAL);
     const [icon, setIcon] = useState<string | undefined>();
 
     useEffect(() => {
         if (isOpen) {
             if (listToEdit) {
                 setTitle(listToEdit.name);
-                const colorObj = COLORS.find(c => c.value === listToEdit.color) || COLORS[3];
+                const colorObj = COLORS.find(c => c.value === listToEdit.color) || TEAL;
                 setSelectedColor(colorObj);
                 setIcon(listToEdit.icon);
             } else {
