@@ -1,5 +1,5 @@
 /* A kitchen timer's colours, always as solid blocks and never blended: tomato, deep teal, marigold, mint, cream. */
-:root { --tomato: #d2391f; --teal: #07393f; --gold: #ffbe3d; --mint: #c3ead8; --cream: #fff3da; --ink: #06282c; --ease: cubic-bezier(.2, .8, .2, 1); }
+:root { --tomato: #c8341b; --teal: #07393f; --gold: #ffbe3d; --mint: #c3ead8; --cream: #fff3da; --ink: #06282c; --ease: cubic-bezier(.2, .8, .2, 1); }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 html.motion { scroll-behavior: auto; }
@@ -66,9 +66,9 @@ h1 { font-size: clamp(3.5rem, 8.4vw, 7.75rem); line-height: .95; letter-spacing:
 .finished .check { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset .7s var(--ease); }
 .clock { font-size: clamp(2.75rem, 5vw, 3.75rem); font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1.2; margin-top: .5rem; }
 #one { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; max-width: 30rem; margin: .5rem auto; }
-#task { flex: 1 1 11rem; min-width: 0; min-height: 3.25rem; padding: 0 1.25rem; border: 2px solid rgb(255 243 218 / .7); border-radius: 99px; background: transparent; color: var(--cream); font: inherit; font-weight: 700; text-align: center; }
+#task { flex: 1 1 8rem; min-width: 0; min-height: 3.25rem; padding: 0 1.25rem; border: 2px solid rgb(255 243 218 / .7); border-radius: 99px; background: transparent; color: var(--cream); font: inherit; font-weight: 700; text-align: center; }
 .say { font-size: .92rem; min-height: 1.6em; margin: 0; overflow-wrap: anywhere; }
-.bit { position: fixed; z-index: 35; width: 10px; height: 16px; border-radius: 3px; pointer-events: none; }
+.bit { position: fixed; left: 0; top: 0; z-index: 35; width: 10px; height: 16px; border-radius: 3px; pointer-events: none; }
 
 .panel { min-height: 100svh; display: flex; align-items: center; padding: 6.5rem 0 3rem; overflow: hidden; }
 .panel > .wrap { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 3rem; align-items: center; }
@@ -77,7 +77,7 @@ h1 { font-size: clamp(3.5rem, 8.4vw, 7.75rem); line-height: .95; letter-spacing:
 .gold-bg { background: var(--gold); color: var(--ink); }
 .mint { background: var(--mint); color: var(--ink); }
 .num { display: inline-grid; place-items: center; width: 4rem; height: 4rem; margin-bottom: 1.5rem; border-radius: 50%; font-size: 2rem; background: var(--tomato); color: var(--cream); }
-.shot img { width: 100%; border-radius: 1.25rem; box-shadow: 0 40px 80px -20px rgb(6 40 44 / .55); }
+.shot img { width: 100%; max-height: 46svh; object-fit: contain; border-radius: 1.25rem; box-shadow: 0 40px 80px -20px rgb(6 40 44 / .55); }
 .shot.tall img { width: auto; max-height: min(74svh, 40rem); margin-inline: auto; }
 .motion .how { position: relative; height: 100svh; overflow: hidden; }
 .motion .panel { position: absolute; inset: 0; min-height: 0; }

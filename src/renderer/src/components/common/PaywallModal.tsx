@@ -89,6 +89,7 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
                             ) : (
                                 <p className="rounded-xl bg-ground p-3 text-sm">This copy has no payment code. Write to us and we will tell you how to pay.</p>
                             )}
+                            {upiId && <p className="text-center text-sm text-mute">Camera not working? Pay to <span className="font-bold select-all">{upiId}</span></p>}
                         </div>
                         <div className="space-y-2">
                             {step(2, 'Send us a picture of the payment')}

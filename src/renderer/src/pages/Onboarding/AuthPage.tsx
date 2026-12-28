@@ -133,7 +133,7 @@ export default function AuthPage() {
                         <p className="text-sm text-mute">
                             {isLogin ? "New here?" : "Have an account?"}
                             <button
-                                onClick={() => setIsLogin(!isLogin)}
+                                onClick={() => { setIsLogin(!isLogin); setError(null); }}
                                 className="ml-2 text-ink font-bold underline"
                             >
                                 {isLogin ? "Make an account" : "Log in"}

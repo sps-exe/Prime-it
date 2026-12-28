@@ -17,7 +17,7 @@ export function Notices() {
     }, [notice, clearNotice]);
 
     return (
-        <div className="fixed inset-x-0 top-3 z-[10000] flex flex-col items-center gap-2 px-3 pointer-events-none">
+        <div className="fixed inset-x-0 bottom-24 z-[10000] flex flex-col items-center gap-2 px-3 pointer-events-none">
             {away > 0 && (
                 <div role="alertdialog" className="drop-in pointer-events-auto max-w-sm panel !border-ink p-4 text-center shadow-2xl">
                     <p className="font-bold">The timer stopped: you were away {minutesText(away)}.</p>

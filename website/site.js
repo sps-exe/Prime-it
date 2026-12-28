@@ -65,7 +65,7 @@
                 { x: `+=${Math.cos(a) * far}`, y: `+=${Math.sin(a) * far}`, rotation: gsap.utils.random(-360, 360), scale: 0, duration: gsap.utils.random(.9, 1.5), ease: 'power3.out', onComplete: () => bit.remove() });
         }
     };
-    done.onclick = () => { stop(); left = 0; done.disabled = true; dial.classList.add('finished'); clock.textContent = 'Done!'; say.textContent = `${name()} is finished. In the app this earns points and keeps your streak.`; burst(); };
+    done.onclick = () => { stop(); left = 0; done.disabled = true; dial.classList.add('finished'); clock.textContent = 'Done!'; say.textContent = `${name()[0].toUpperCase()}${name().slice(1)} is finished. In the app this earns points and keeps your streak.`; burst(); };
     const turn = (e) => {
         const b = dial.getBoundingClientRect();
         const deg = (Math.atan2(e.clientX - b.left - b.width / 2, b.top + b.height / 2 - e.clientY) * 180 / Math.PI + 360) % 360;
@@ -80,7 +80,7 @@
         const step = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
         if (step) { e.preventDefault(); set(Math.min(60, Math.max(1, minutes + step))); }
     });
-    set(25, { duration: 1.8, delay: .5, ease: 'elastic.out(1, .7)' });
+    set(25, { duration: 1.8, delay: .5, ease: 'back.out(1.2)' });
 
     /* ---------- the coach ---------- */
     const answers = [

@@ -107,7 +107,7 @@ export function BoardView({ listId, onBack }: BoardViewProps) {
 
                 <div className={clsx('stagger flex-1 min-h-0 grid gap-3 overflow-y-auto', grid ? 'grid-cols-1 min-[600px]:grid-cols-2 auto-rows-max' : 'grid-cols-1 min-[600px]:grid-cols-2 auto-rows-max min-[1100px]:auto-rows-fr min-[1100px]:grid-cols-4 min-[1100px]:overflow-hidden')}>
                     {COLUMNS.map((c) => (
-                        <KanbanColumn key={c.id} {...c} listId={listId} tasks={column(c.id)}
+                        <KanbanColumn key={c.id} {...c} listId={listId} searching={Boolean(search)} tasks={column(c.id)}
                             progress={c.id === 'today' ? { done: doneToday, total: doneToday + column('today').length } : undefined}
                             headerAction={c.id === 'done' ? (
                                 <select aria-label="Which finished tasks" value={doneFilter} onChange={(e) => setDoneFilter(e.target.value as 'today' | 'weekly')} className="field !min-h-9 !px-2 text-sm">
@@ -131,7 +131,7 @@ const DIFFICULTIES: { id: Difficulty; label: string; minutes: number; icon: type
     { id: 'deep', label: 'Hard', minutes: 45, icon: Brain, on: '!bg-red-200' },
 ];
 
-function KanbanColumn({ id, title, hint, listId, tasks, progress, headerAction }: {
+function KanbanColumn({ id, title, hint, listId, tasks, progress, headerAction, searching }: {
     id: ColumnId;
     title: string;
     hint: string;
@@ -139,6 +139,7 @@ function KanbanColumn({ id, title, hint, listId, tasks, progress, headerAction }
     tasks: Task[];
     progress?: { done: number; total: number };
     headerAction?: React.ReactNode;
+    searching?: boolean;
 }) {
     const [isAdding, setIsAdding] = useState(false);
     const [newTaskTitle, setNewTaskTitle] = useState('');
@@ -217,7 +218,7 @@ function KanbanColumn({ id, title, hint, listId, tasks, progress, headerAction }
                 <SortableContext items={sorted.map((t) => t.id)} strategy={verticalListSortingStrategy}>
                     <div className="flex-1 min-h-0 overflow-y-auto space-y-2 pt-1">
                         {sorted.map((task) => <SortableTask key={task.id} task={task} />)}
-                        {sorted.length === 0 && <div className="py-6 text-center text-sm text-mute"><Mascot className="w-11 h-11 mb-2 opacity-70" /><p>{id === 'done' ? 'Finished tasks land here.' : 'Nothing here.'}</p></div>}
+                        {sorted.length === 0 && <div className="py-6 text-center text-sm text-mute"><Mascot className="w-11 h-11 mb-2 opacity-70" /><p>{searching ? 'No task with that name.' : id === 'done' ? 'Finished tasks land here.' : 'Nothing here.'}</p></div>}
                     </div>
                 </SortableContext>
             </div>

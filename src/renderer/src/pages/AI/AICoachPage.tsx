@@ -180,7 +180,7 @@ export default function AICoachPage() {
             <div className="p-4 border-t-2 border-line">
                 {/* Quick Prompts */}
                 {messages.length < 3 && (
-                    <div className="flex gap-2 mb-4 overflow-x-auto pb-2 scrollbar-hide">
+                    <div className="flex flex-wrap gap-2 mb-4 pb-2">
                         {QuickPrompts.map((qp, i) => (
                             <button
                                 key={i}
