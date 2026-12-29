@@ -34,7 +34,10 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
         try {
             // The server checks who is asking; the app cannot read the keys.
             const { data, error } = await supabase.rpc('claim_license_key', { p_key: licenseKey.replace(/\s/g, '').toUpperCase() });
-            if (error) throw error;
+            if (error) {
+                if (/not signed in/i.test(error.message)) return setError('Please sign in again, then type the key.');
+                throw error;
+            }
             if (data !== true) return setError('That key is wrong or already used.');
             setSuccess(true);
             burst(window.innerWidth / 2, window.innerHeight / 2, 'Pro!', 80);
@@ -81,10 +84,10 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
                 ) : (
                     <>
                         <div className="space-y-2">
-                            {step(1, `Scan and pay ₹${PRICE} (ask a grown-up)`)}
+                            {step(1, `Scan and pay ₹${PRICE}`)}
                             {upiId ? (
                                 <div className="mx-auto w-fit rounded-xl border-2 border-ink bg-white p-3">
-                                    <QRCode value={`upi://pay?pa=${upiId}&pn=${encodeURIComponent(payee)}&am=${PRICE}&cu=INR`} size={150} />
+                                    <QRCode value={`upi://pay?pa=${upiId}&pn=${encodeURIComponent(payee)}&am=${PRICE}&cu=INR&tn=${encodeURIComponent('Prime-it Pro')}`} size={150} />
                                 </div>
                             ) : (
                                 <p className="rounded-xl bg-ground p-3 text-sm">This copy has no payment code. Write to us and we will tell you how to pay.</p>
