@@ -83,7 +83,7 @@ export function BoardView({ listId, onBack }: BoardViewProps) {
                     <div className="flex items-center gap-3 min-w-0">
                         <button onClick={onBack} className="btn"><ArrowLeft className="w-4 h-4" /> Home</button>
                         <ListBadge list={activeList} />
-                        <h1 className="font-bold text-xl truncate">{activeList.name}</h1>
+                        <h1 className="min-w-0 font-bold text-xl leading-tight line-clamp-2 break-words">{activeList.name}</h1>
                         <span className="text-sm text-mute whitespace-nowrap">{inList.length} task{inList.length === 1 ? '' : 's'}</span>
                     </div>
 

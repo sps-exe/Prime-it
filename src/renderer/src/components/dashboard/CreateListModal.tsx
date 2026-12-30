@@ -75,7 +75,7 @@ export function CreateListModal({ isOpen, onClose, onConfirm, listToEdit }: Crea
                     </h2>
 
                     {/* Picture for the list: shrunk to 64px so it stays small in storage */}
-                    <label className="flex flex-col items-center mb-5 cursor-pointer">
+                    <label className="relative flex flex-col items-center mb-5 cursor-pointer rounded-xl focus-within:outline-3 focus-within:outline-sea">
                         {icon
                             ? <img src={icon} alt="" className="w-16 h-16 rounded-full object-cover mb-2" />
                             : <span className="w-16 h-16 rounded-full bg-ground border-2 border-ink flex items-center justify-center mb-2"><ImageIcon className="w-6 h-6" /></span>}

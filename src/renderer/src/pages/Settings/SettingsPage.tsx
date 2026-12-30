@@ -130,7 +130,7 @@ export default function SettingsPage() {
                 <div className="panel p-5 sm:p-6">
                     <div className="flex items-start gap-4">
                         <div className="flex-1 min-w-0">
-                            <label className="block text-sm font-medium text-mute mb-2">AI Coach key (grown-ups)</label>
+                            <label className="block text-sm font-medium text-mute mb-2">Your Google Gemini key (under 18? Ask an adult)</label>
                             <div className="flex gap-2">
                                 <div className="relative flex-1 min-w-0">
                                     <Key className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-mute" />
@@ -172,7 +172,7 @@ export default function SettingsPage() {
                         </div>
                         <div className="flex flex-wrap gap-2">
                             <button onClick={handleExportData} className="btn"><Download className="w-4 h-4" /> Save backup</button>
-                            <label className="btn cursor-pointer">
+                            <label className="btn cursor-pointer relative focus-within:outline-3 focus-within:outline-sea">
                                 <Upload className="w-4 h-4" /> Load backup
                                 <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => { void handleRestore(e.target.files?.[0]); e.target.value = ''; }} />
                             </label>

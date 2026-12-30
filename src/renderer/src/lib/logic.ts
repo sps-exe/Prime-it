@@ -73,7 +73,8 @@ export function rollover(tasks: Task[], now = Date.now()): Task[] {
         if (due !== undefined && (due === today || (due < today && (task.columnSince ?? task.createdAt) < due))) to = 'today';
         else if (to === 'today' && since < today) to = 'this-week';
         else if (to === 'this-week' && since < weekAgo) to = 'backlog';
-        return to === task.columnId ? task : { ...task, columnId: to, columnSince: now, updatedAt: now };
+        // Not an edit: stamping it would let a computer that was closed for days overwrite newer work when it syncs.
+        return to === task.columnId ? task : { ...task, columnId: to, columnSince: now };
     });
 }
 

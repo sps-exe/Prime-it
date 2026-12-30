@@ -18,7 +18,7 @@ export function BottomNav() {
                 <button onClick={() => navigate('/dashboard')} className={tab('/dashboard')}><Home className="w-4 h-4" /> Home</button>
                 <button onClick={() => navigate('/reports')} className={tab('/reports')}><BarChart3 className="w-4 h-4" /> Reports</button>
                 <button onClick={() => (isPremium ? navigate('/ai') : setIsPaywallOpen(true))} className={tab('/ai')}>
-                    <Sparkles className="w-4 h-4" /> AI Coach {!isPremium && <Lock className="w-3.5 h-3.5 text-tomato" aria-label="Pro" />}
+                    <Sparkles className="w-4 h-4" /> <span className="whitespace-nowrap">AI Coach {!isPremium && <Lock className="inline w-3.5 h-3.5 text-tomato" aria-label="Pro" />}</span>
                 </button>
                 <button onClick={() => navigate('/settings')} className={tab('/settings')}><Settings className="w-4 h-4" /> Settings</button>
             </nav>

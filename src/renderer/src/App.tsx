@@ -57,6 +57,8 @@ function App() {
             const { setUser, setSession, completeOnboarding } = useUserStore.getState();
             useTaskStore.getState().markVisit();
             useTaskStore.getState().rolloverTasks();
+            // A clock that is still running must be on screen.
+            if (useTaskStore.getState().timerState.isRunning && ['', '#/'].includes(window.location.hash)) window.location.hash = '#/focus';
             if (isDemo) {
                 setUser(demoUser);
                 completeOnboarding();
@@ -93,6 +95,16 @@ function App() {
             closed = true;
             subscription?.unsubscribe();
         };
+    }, []);
+
+    // In the browser, two tabs share one list, so each reads what the other saved.
+    useEffect(() => {
+        if (!isDemo) return;
+        const reread = (e: StorageEvent) => {
+            if (e.key?.endsWith('prime-it-task-storage')) void useTaskStore.persist.rehydrate();
+        };
+        window.addEventListener('storage', reread);
+        return () => window.removeEventListener('storage', reread);
     }, []);
 
     // The clock runs on every page, and the day rolls over while the app stays open.

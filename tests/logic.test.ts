@@ -103,3 +103,13 @@ test('a task whose date passed while the app was closed comes to Today once', ()
     assert.equal(once.columnId, 'today');
     assert.equal(rollover([once], now + day)[0].columnId, 'this-week');
 });
+
+test('a computer that was closed for days does not overwrite newer work when it syncs', () => {
+    const then = daysBefore(3, now);
+    const stale = task('essay', { updatedAt: then, columnSince: then });
+    const done = { ...stale, columnId: 'done' as const, updatedAt: daysBefore(2, now) };
+    const merged = (other: Task) => mergeData({ ...emptyData(), tasks: rollover([stale], now) }, { ...emptyData(), tasks: [other] }).tasks[0];
+    assert.equal(merged(done).columnId, 'done');
+    assert.equal(merged({ ...stale, title: 'Essay, final', updatedAt: daysBefore(2, now) }).title, 'Essay, final');
+    assert.equal(mergeData({ ...emptyData(), tasks: rollover([stale], now) }, { ...emptyData(), deleted: { essay: daysBefore(2, now) } }).tasks.length, 0);
+});

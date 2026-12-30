@@ -33,7 +33,11 @@ const DEMO = 'prime-it-demo:';
 export const storage: StateStorage = {
     getItem: async (name) => {
         try {
-            if (!bridge) return localStorage.getItem(DEMO + name);
+            if (!bridge) {
+                const saved = localStorage.getItem(DEMO + name);
+                if (saved) JSON.parse(saved); // unreadable text must start fresh, not leave the app loading
+                return saved;
+            }
             const value = await bridge.getStoreValue(name);
             return value ? JSON.stringify(value) : null;
         } catch (e) {

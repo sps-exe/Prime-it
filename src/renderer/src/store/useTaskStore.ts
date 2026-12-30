@@ -189,6 +189,7 @@ export const useTaskStore = create<TaskState>()(
                     lists: s.lists.filter((l) => l.id !== listId),
                     tasks: s.tasks.filter((t) => t.listId !== listId),
                     deleted: { ...s.deleted, ...Object.fromEntries([listId, ...tasks.map((t) => t.id)].map((id) => [id, now])) },
+                    ...(tasks.some((t) => t.id === s.activeTaskId) ? { activeTaskId: null, timerState: idleTimer } : {}),
                 }));
                 get().say(`Deleted list "${list.name}" and ${tasks.length} task(s)`, () => set((s) => ({
                     lists: [...s.lists, { ...list, updatedAt: Date.now() }],
@@ -318,6 +319,13 @@ export const useTaskStore = create<TaskState>()(
             merge: (persisted, current) => {
                 const p = (persisted ?? {}) as Partial<TaskState>;
                 const state = { ...current, ...p };
+                // A damaged value falls back to the empty one instead of breaking every page.
+                const fallback = current as unknown as Record<string, unknown>;
+                for (const [key, value] of Object.entries(state)) {
+                    const good = fallback[key];
+                    if (Array.isArray(good) ? !Array.isArray(value) : good && typeof good === 'object' && (!value || typeof value !== 'object'))
+                        (state as unknown as Record<string, unknown>)[key] = good;
+                }
                 // A timer saved by version 1 has no `since`.
                 state.timerState = { ...idleTimer, ...p.timerState, ...(p.timerState && p.timerState.since === undefined ? { isRunning: false } : {}) };
                 state.tasks = markRewarded(state.tasks);

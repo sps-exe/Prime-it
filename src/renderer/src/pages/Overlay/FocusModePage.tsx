@@ -213,6 +213,8 @@ export default function FocusModePage() {
                     )}
                 </section>
 
+                {showNotes && <div ref={(box) => box?.scrollIntoView({ block: 'nearest' })} className="text-ink">{notes}</div>}
+
                 {newTaskTitle === null ? (
                     <button className="btn w-full !text-ink" onClick={() => setNewTaskTitle('')}><Plus className="w-4 h-4" /> Add task</button>
                 ) : (
@@ -244,7 +246,6 @@ export default function FocusModePage() {
                 {activeTask && <button className="btn flex-1" onClick={() => setShowNotes(!showNotes)} aria-pressed={showNotes}><FileText className="w-4 h-4" /> Notes</button>}
                 <button className="btn flex-1" onClick={() => setMini(true)} disabled={!activeTask && !onBreak}><Minimize2 className="w-4 h-4" /> Tiny window</button>
             </footer>
-            {showNotes && <div className="px-3 pb-3 text-ink">{notes}</div>}
         </div>
     );
 }

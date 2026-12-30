@@ -76,7 +76,7 @@ export default function DashboardPage() {
                                                 <MoreVertical className="w-4 h-4" />
                                             </button>
                                             {openMenuId === list.id && (
-                                                <div className="absolute right-0 top-12 w-48 panel !border-ink !rounded-xl shadow-xl z-40 overflow-hidden">
+                                                <div ref={(menu) => menu?.scrollIntoView({ block: 'nearest' })} className="scroll-mb-28 absolute right-0 top-12 w-48 panel !border-ink !rounded-xl shadow-xl z-40 overflow-hidden">
                                                     <button className={item} onClick={() => { setEditingList(list); setIsCreateModalOpen(true); }}><Edit2 className="w-4 h-4" /> Edit list</button>
                                                     <button className={item} onClick={() => { if (!full()) duplicateList(list.id); }}><Copy className="w-4 h-4" /> Copy list</button>
                                                     <button className={item} onClick={() => toggleArchiveList(list.id)}>

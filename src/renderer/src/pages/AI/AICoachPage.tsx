@@ -24,7 +24,8 @@ export default function AICoachPage() {
     };
 
     useEffect(() => {
-        scrollToBottom();
+        // With only the greeting there is nothing below it, and scrolling would cut its top off.
+        if (messages.length > 1) scrollToBottom();
     }, [messages]);
 
     // Initial greeting
@@ -225,7 +226,7 @@ export default function AICoachPage() {
                             </div>
                             <div>
                                 <h3 className="text-lg font-bold">Connect AI Coach</h3>
-                                <p className="text-sm text-leaf font-medium">Free from Google. A grown-up should do this.</p>
+                                <p className="text-sm text-leaf font-medium">Free from Google. If you are under 18, ask an adult.</p>
                             </div>
                         </div>
 
